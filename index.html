@@ -19,6 +19,8 @@
       --purple: #7c3aed;
       --rose: #e11d48;
       --cyan: #0891b2;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
     }
 
     * {
@@ -157,6 +159,10 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: all 0.15s ease;
     }
 
@@ -173,6 +179,21 @@
 
     .btn-primary:hover {
       background: #1d4ed8;
+    }
+
+    .btn-wa {
+      background: var(--wa);
+      color: #ffffff;
+      border-color: var(--wa);
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+
+    .btn-wa:hover {
+      background: var(--wa-hover);
+      border-color: var(--wa-hover);
     }
 
     /* API Config Drawer */
@@ -578,6 +599,42 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-origin {
+      padding: 8px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .card-origin-label {
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card-origin-link {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-origin-link:hover {
+      text-decoration: underline;
     }
 
     .price {
@@ -1138,6 +1195,7 @@
 
   <script>
     const DEFAULT_APPS_SCRIPT_URL = "";
+    const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
 
     const FACTOR_CIERRE_ESTIMADO = 0.86;
 
@@ -1233,6 +1291,36 @@
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .trim();
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getOriginUrl(item) {
+      const base =
+        window.location && /^https?:\/\//i.test(window.location.href)
+          ? window.location.origin + window.location.pathname
+          : SELLIT_PUBLIC_URL;
+      const cleanBase = String(base || SELLIT_PUBLIC_URL).replace(/\/+$/, "");
+      return item && item.id ? `${cleanBase}/?id=${encodeURIComponent(item.id)}` : `${cleanBase}/`;
+    }
+
+    function buildWhatsAppUrl(item) {
+      const phone = String(item.telefono || "").replace(/\D/g, "");
+      const originUrl = getOriginUrl(item);
+      const msg = [
+        `Hola ${item.corredor || "asesor"}, vi tu publicación en SELLit sobre: ${item.tipo} en ${item.ubicacion}.`,
+        "¿Sigue disponible?",
+        `Salió de SELLit: ${originUrl}`
+      ].join("\n");
+      const encoded = encodeURIComponent(msg);
+      return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
 
     function detectarCategoriaReal(raw) {
@@ -1510,6 +1598,9 @@
               ? `<span class="chip">$${it.precioM2.toLocaleString("en-US")}/m²</span>`
               : "";
 
+          const originUrl = getOriginUrl(it);
+          const waUrl = buildWhatsAppUrl(it);
+
           return `
             <article class="card">
               <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
@@ -1542,8 +1633,18 @@
                     ${formatMoney(it.precio)}
                     <small>${it.operacion}</small>
                   </div>
-                  <button class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
+                  <div class="card-actions">
+                    <a class="btn-wa" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
+                  </div>
                 </div>
+              </div>
+
+              <div class="card-origin">
+                <span class="card-origin-label">Salió de SELLit</span>
+                <a class="card-origin-link" href="${escapeAttr(originUrl)}" target="_blank" rel="noopener noreferrer">
+                  ${originUrl.replace(/^https?:\/\//, "")}
+                </a>
               </div>
             </article>
           `;
@@ -1689,7 +1790,7 @@
         `${it.categoria} · ${it.operacion.toUpperCase()} · ${it.tipo.toUpperCase()}`;
       document.getElementById("modalTitle").textContent = `${it.tipo} en ${it.ubicacion}`;
       document.getElementById("modalSub").textContent =
-        `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"}`;
+        `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"} · Salió de SELLit (${getOriginUrl(it).replace(/^https?:\/\//, "")})`;
 
       const imgEl = document.getElementById("modalImg");
       if (it.imagenUrl) {
@@ -1718,10 +1819,7 @@
 
       const waBtn = document.getElementById("modalWhatsappBtn");
       if (it.telefono) {
-        const msg = encodeURIComponent(
-          `Hola ${it.corredor}, vi tu publicación en SELLit sobre: ${it.tipo} en ${it.ubicacion}. ¿Sigue disponible?`
-        );
-        waBtn.href = `https://wa.me/${it.telefono}?text=${msg}`;
+        waBtn.href = buildWhatsAppUrl(it);
         waBtn.style.display = "inline-block";
       } else {
         waBtn.style.display = "none";
