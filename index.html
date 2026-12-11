@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SELLit · Valoración y Comparativa en Tiempo Real</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card-top: #263547;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --blue: #2563eb;
+      --emerald: #059669;
+      --purple: #7c3aed;
+      --rose: #e11d48;
+      --cyan: #0891b2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Fondo industrial sutil solo en la parte superior */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 250px;
+      background-image:
+        linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(30, 41, 59, 0.42) 62%, rgba(241, 245, 249, 1) 100%),
+        repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.14) 0px, rgba(148, 163, 184, 0.14) 1px, transparent 1px, transparent 64px),
+        repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.10) 0px, rgba(148, 163, 184, 0.10) 1px, transparent 1px, transparent 48px),
+        radial-gradient(circle at 82% 28%, rgba(37, 99, 235, 0.22), transparent 46%),
+        linear-gradient(120deg, #1e293b 0%, #334155 55%, #0f172a 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header,
+    .config-bar,
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .logo .brand-blue {
+      color: var(--blue);
+    }
+
+    .logo .brand-black {
+      color: var(--text);
+    }
+
+    .slogan {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-pill.loading {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .status-pill.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .status-pill.loading .dot { background: #f59e0b; }
+    .status-pill.error .dot { background: #ef4444; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    /* API Config Drawer */
+    .config-bar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .config-bar.open { display: flex; }
+
+    .config-bar input {
+      flex: 1;
+      min-width: 280px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 20px 28px 48px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1160px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.45);
+    }
+
+    .results-meta {
+      font-size: 13px;
+      color: #e2e8f0;
+      font-weight: 500;
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.45);
+    }
+
+    /* Toolbar & Filters */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1.9fr 1fr 1.15fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 1020px) {
+      .filters-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .filters-row { grid-template-columns: 1fr; }
+    }
+
+    .filters-extra-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .cat-checks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .check-pill:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+
+    .check-pill input {
+      accent-color: var(--blue);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .price-range-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-range-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .price-input {
+      width: 118px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 12px;
+      background: #f8fafc;
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .filters-row input,
+    .filters-row select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--text);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .filters-row input:hover,
+    .filters-row select:hover,
+    .price-input:hover {
+      background: #ffffff;
+      border-color: #94a3b8;
+    }
+
+    .filters-row input:focus,
+    .filters-row select:focus,
+    .price-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .filters-row .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+    }
+
+    .card-media {
+      position: relative;
+      height: 165px;
+      background: var(--card-top);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .card-media.has-img::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.55) 0%,
+        rgba(15, 23, 42, 0.15) 50%,
+        rgba(15, 23, 42, 0.65) 100%
+      );
+      z-index: 2;
+    }
+
+    .media-top-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 3;
+    }
+
+    .badge-op {
+      background: var(--amber);
+      color: #1e293b;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-cat {
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .badge-cat.req {
+      background: #7c3aed;
+      border-color: #a78bfa;
+    }
+
+    .badge-cat.vendida { background: #e11d48; }
+
+    .media-center {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 92%;
+    }
+
+    .type-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .type-galpon { background: #d97706; }
+    .type-casa { background: #059669; }
+    .type-apartamento { background: #2563eb; }
+    .type-local { background: #7c3aed; }
+    .type-oficina { background: #0891b2; }
+    .type-terreno { background: #b45309; }
+    .type-otro { background: #475569; }
+
+    .media-zona {
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .kicker-zona {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #b45309;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .agent-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 52px;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .price {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .price small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Sidebar Comparative Panel */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .sidebar-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .sidebar-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .comp-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .comp-tab {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .comp-tab.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    .comp-scope-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .comp-scope-reset {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .kpi-box.closing {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-box.closing .kpi-label { color: #1d4ed8; }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .bands-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .bands-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .bands-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .bands-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .band-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 4px;
+    }
+
+    .band-item.mid {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .band-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .band-item.mid .band-tag { color: var(--blue); }
+
+    .band-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .band-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #94a3b8 0%, #2563eb 50%, #059669 100%);
+      margin-top: 10px;
+    }
+
+    .zone-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .zone-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .zone-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .zone-table tr { cursor: pointer; }
+    .zone-table tr:hover { background: #f8fafc; }
+    .zone-table tr.active-zone { background: #eff6ff; }
+
+    .dist-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .dist-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+
+    .dist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .dist-row { cursor: pointer; }
+
+    .dist-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 3px;
+      color: #334155;
+    }
+
+    .dist-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .dist-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .sidebar-footnote {
+      font-size: 11px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    /* Pagination */
+    .pagination {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      background: #0f172a;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-desc {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      color: #1e293b;
+      margin: 12px 0;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo"><span class="brand-blue">SELL</span><span class="brand-black">it</span></div>
+      <div class="slogan">Valoración y Comparativa en Tiempo Real · Inteligencia de Mercado Inmobiliario</div>
+    </div>
+
+    <div class="header-controls">
+      <div id="statusPill" class="status-pill loading">
+        <span class="dot"></span>
+        <span id="statusText">Cargando datos...</span>
+      </div>
+      <button class="btn" id="toggleConfigBtn">Configurar URL</button>
+      <button class="btn btn-primary" id="reloadBtn">Actualizar</button>
+    </div>
+  </header>
+
+  <div id="configBar" class="config-bar">
+    <strong style="font-size:12px;">URL Web App (/exec):</strong>
+    <input
+      type="text"
+      id="apiUrlInput"
+      placeholder="https://script.google.com/macros/s/TU_ID/exec"
+    />
+    <button class="btn btn-primary" id="saveUrlBtn">Guardar y Conectar</button>
+  </div>
+
+  <main class="container">
+    <section>
+      <div class="section-head">
+        <h1>Ficha Técnica de Propiedades y Requerimientos de Asesores</h1>
+        <div class="results-meta">
+          <span id="resultsCount">Mostrando 0 de 0</span> ·
+          <span id="pageIndicator">Página 1</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters-row">
+          <select id="typeSelect" aria-label="Tipo de inmueble">
+            <option value="TODOS">Tipo de inmueble (Todos)</option>
+            <option value="Galpon">Galpon</option>
+            <option value="Casa">Casa</option>
+            <option value="Apartamento">Apartamento</option>
+            <option value="Townhouse">Townhouse</option>
+            <option value="Quinta">Quinta</option>
+            <option value="Casa Quinta">Casa Quinta</option>
+            <option value="Apartoquinta">Apartoquinta</option>
+            <option value="Villa">Villa</option>
+            <option value="Penthouse">Penthouse</option>
+            <option value="Anexo">Anexo</option>
+            <option value="Habitacion">Habitación</option>
+            <option value="Local">Local</option>
+            <option value="Oficina">Oficina</option>
+            <option value="Consultorio">Consultorio</option>
+            <option value="Fondo de Comercio">Fondo de Comercio</option>
+            <option value="Terreno">Terreno</option>
+            <option value="Parcela">Parcela</option>
+            <option value="Finca">Finca</option>
+            <option value="Hacienda">Hacienda</option>
+            <option value="Granja">Granja</option>
+            <option value="Edificio">Edificio</option>
+            <option value="Hotel">Hotel</option>
+            <option value="Posada">Posada</option>
+          </select>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Buscar por zona, urbanización, m², corredor o palabra clave..."
+          />
+          <select id="opFilter">
+            <option value="">Operación (Todas)</option>
+            <option value="Venta">Venta</option>
+            <option value="Alquiler">Alquiler</option>
+          </select>
+          <select id="zonaFilter">
+            <option value="">Ubicación / Zona (Todas)</option>
+          </select>
+          <select id="imgFilter">
+            <option value="">Fotos (Todas)</option>
+            <option value="CON_FOTO">Solo con foto</option>
+            <option value="SIN_FOTO">Sin foto</option>
+          </select>
+          <button class="btn" id="clearFiltersBtn">Limpiar</button>
+        </div>
+
+        <div class="filters-extra-row">
+          <div class="cat-checks">
+            <label class="check-pill">
+              <input type="checkbox" id="chkInventario" checked />
+              <span>Inventario</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" id="chkRequerimiento" checked />
+              <span>Requerimiento</span>
+            </label>
+          </div>
+
+          <div class="price-range-group">
+            <span class="price-range-label">Precio (USD):</span>
+            <input type="number" id="minPriceInput" class="price-input" placeholder="Mín. USD" min="0" step="100" />
+            <span class="price-range-label">a</span>
+            <input type="number" id="maxPriceInput" class="price-input" placeholder="Máx. USD" min="0" step="100" />
+          </div>
+        </div>
+      </div>
+
+      <div id="cardsGrid" class="cards-grid"></div>
+
+      <div class="pagination">
+        <button class="btn" id="prevPageBtn">← Anterior</button>
+        <span id="pageInfo" style="font-size:13px;font-weight:600;">1 / 1</span>
+        <button class="btn" id="nextPageBtn">Siguiente →</button>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>Comparativa en Tiempo Real</h2>
+        <div class="sidebar-hint">Selecciona tipo y ciudad/zona para ver su referencia exacta</div>
+      </div>
+
+      <div class="comp-tabs" id="compTabs">
+        <button class="comp-tab active" data-ctype="Galpon">Galpones</button>
+        <button class="comp-tab" data-ctype="Casa">Casas</button>
+        <button class="comp-tab" data-ctype="Apartamento">Apartamentos</button>
+        <button class="comp-tab" data-ctype="Local">Locales</button>
+        <button class="comp-tab" data-ctype="Terreno">Terrenos</button>
+      </div>
+
+      <div class="comp-scope-bar">
+        <span id="compScopeLabel">Segmento: Galpones · Todas las ciudades</span>
+        <button type="button" class="comp-scope-reset" id="resetCompZoneBtn" style="display:none;">Ver todas</button>
+      </div>
+
+      <div class="kpi-grid-2">
+        <div class="kpi-box">
+          <div class="kpi-label">Mercado (USD/m²)</div>
+          <div class="kpi-value" id="avgUsdM2">$0</div>
+          <div class="kpi-sub" id="compSampleMeta">0 muestras válidas</div>
+        </div>
+        <div class="kpi-box closing">
+          <div class="kpi-label">Cierre Est. (-14%)</div>
+          <div class="kpi-value" id="closingUsdM2">$0</div>
+          <div class="kpi-sub" id="closingMeta">Mediana ajustada</div>
+        </div>
+      </div>
+
+      <div class="bands-box">
+        <div class="bands-header">
+          <span class="bands-title">Bandas de cierre estimadas</span>
+          <span style="font-size:10px;color:#64748b;font-weight:700;">USD/m²</span>
+        </div>
+        <div class="bands-grid">
+          <div class="band-item">
+            <div class="band-tag">Oportunidad (P25)</div>
+            <div class="band-num" id="bandLow">$0</div>
+          </div>
+          <div class="band-item mid">
+            <div class="band-tag">Mercado (P50)</div>
+            <div class="band-num" id="bandMid">$0</div>
+          </div>
+          <div class="band-item">
+            <div class="band-tag">Premium (P75)</div>
+            <div class="band-num" id="bandHigh">$0</div>
+          </div>
+        </div>
+        <div class="band-bar"></div>
+      </div>
+
+      <div>
+        <table class="zone-table">
+          <thead>
+            <tr>
+              <th>Ciudad / Zona</th>
+              <th>Muestras</th>
+              <th style="text-align:right;">Cierre / m²</th>
+            </tr>
+          </thead>
+          <tbody id="zoneStatsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="dist-box">
+        <div class="dist-title">Distribución USD/m² por Ciudad / Zona</div>
+        <div class="dist-list" id="zoneChartList"></div>
+      </div>
+
+      <div class="sidebar-footnote">
+        Cálculo segmentado por tipo de inmueble y ciudad/zona, calibrado con referencias de portales (RE/MAX VE, Sky Group, MercadoLibre) y cierre real estimado (-14% sobre oferta publicada).
+      </div>
+    </aside>
+  </main>
+
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span id="modalBadges" style="font-size:11px;font-weight:800;color:#2563eb;"></span>
+          <h3 id="modalTitle" style="font-size:19px;margin-top:4px;"></h3>
+          <p id="modalSub" style="font-size:12px;color:#64748b;margin-top:2px;"></p>
+        </div>
+        <button class="btn" id="closeModalBtn">Cerrar ✕</button>
+      </div>
+      <img id="modalImg" class="modal-img" alt="Imagen de propiedad" style="display:none;" />
+      <div id="modalMetrics" class="chips-row"></div>
+      <div id="modalDesc" class="modal-desc"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div id="modalContact" style="font-size:13px;font-weight:700;"></div>
+        <a id="modalWhatsappBtn" class="btn btn-primary" target="_blank" rel="noopener">Contactar por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_APPS_SCRIPT_URL = "";
+
+    const FACTOR_CIERRE_ESTIMADO = 0.86;
+
+    const RANGO_REFERENCIA_TIPO = {
+      Galpon: { min: 70, max: 1350, refPortalM2: 340 },
+      Casa: { min: 150, max: 3200, refPortalM2: 920 },
+      Apartamento: { min: 180, max: 3500, refPortalM2: 950 },
+      Local: { min: 180, max: 4500, refPortalM2: 1100 },
+      Oficina: { min: 180, max: 3800, refPortalM2: 980 },
+      Terreno: { min: 15, max: 1800, refPortalM2: 220 }
+    };
+
+    const PATRON_REQUERIMIENTO =
+      /\b(requiero|requerimos|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente)\b/i;
+
+    const PATRON_RESIDENCIAL_EXPLICITO =
+      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|apartamento|apartamentos|apto|aptos|apartaestudio|penthouse|habitacion|habitación|habitaciones|cuartos)\b/i;
+
+    const PATRON_GALPON_REAL =
+      /\b(galpon|galpón|galpones|galponero|nave\s+industrial|naves\s+industriales|centro\s+de\s+almacenaje|galpon\s+de\s+almacenamiento|galpón\s+de\s+almacenamiento|centro\s+industrial|cc\s+industrial|complejo\s+industrial|parque\s+industrial|deposito\s+industrial|depósito\s+industrial|almacen\s+industrial|almacén\s+industrial|warehouse|cavas\s+de\s+refrigeracion|cavas\s+de\s+refrigeración|gandolas)\b/i;
+
+    const PATRON_LOCAL =
+      /\b(local|locales|local\s+comercial|locales\s+comerciales|centro\s+comercial|c\.c\.|fondo\s+de\s+comercio|retail)\b/i;
+    const PATRON_OFICINA = /\b(oficina|oficinas|consultorio|consultorios)\b/i;
+    const PATRON_APTO =
+      /\b(apartamento|apartamentos|apto|aptos|apartaestudio|penthouse)\b/i;
+    const PATRON_CASA =
+      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|habitacion|habitación)\b/i;
+    const PATRON_TERRENO =
+      /\b(terreno|parcela|lote|finca|hacienda|fundo|granja|solar)\b/i;
+
+    const MAPA_TIPO_NORMALIZADO = {
+      galpon: "Galpon",
+      casa: "Casa",
+      apartamento: "Apartamento",
+      townhouse: "Townhouse",
+      quinta: "Quinta",
+      "casa quinta": "Casa Quinta",
+      apartoquinta: "Apartoquinta",
+      villa: "Villa",
+      penthouse: "Penthouse",
+      anexo: "Anexo",
+      habitacion: "Habitacion",
+      local: "Local",
+      oficina: "Oficina",
+      consultorio: "Consultorio",
+      "fondo de comercio": "Fondo de Comercio",
+      terreno: "Terreno",
+      parcela: "Parcela",
+      finca: "Finca",
+      hacienda: "Hacienda",
+      granja: "Granja",
+      edificio: "Edificio",
+      hotel: "Hotel",
+      posada: "Posada"
+    };
+
+    const MAPA_COMP_TIPO = {
+      Galpon: "Galpon",
+      Casa: "Casa",
+      Townhouse: "Casa",
+      Quinta: "Casa",
+      "Casa Quinta": "Casa",
+      Apartoquinta: "Casa",
+      Villa: "Casa",
+      Anexo: "Casa",
+      Habitacion: "Casa",
+      Apartamento: "Apartamento",
+      Penthouse: "Apartamento",
+      Local: "Local",
+      "Fondo de Comercio": "Local",
+      Edificio: "Local",
+      Hotel: "Local",
+      Posada: "Local",
+      Terreno: "Terreno",
+      Parcela: "Terreno",
+      Finca: "Terreno",
+      Hacienda: "Terreno",
+      Granja: "Terreno"
+    };
+
+    let allItems = [];
+    let filteredItems = [];
+    let currentTypeTab = "TODOS";
+    let compType = "Galpon";
+    let compZone = "";
+    let currentPage = 1;
+    const PAGE_SIZE = 24;
+
+    function norm(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function detectarCategoriaReal(raw) {
+      const catHoja = String(raw.Categoria || raw.categoria || "").toUpperCase().trim();
+      if (catHoja === "REQUERIMIENTO" || catHoja === "VENDIDA") {
+        return catHoja;
+      }
+      const texto = norm(
+        [
+          raw.Categoria || "",
+          raw.Operacion || "",
+          raw.Tipo_Inmueble || "",
+          raw.Zona || "",
+          raw.Descripcion || ""
+        ].join(" ")
+      );
+      if (PATRON_REQUERIMIENTO.test(texto)) {
+        return "REQUERIMIENTO";
+      }
+      return catHoja || "INVENTARIO";
+    }
+
+    function inferirTipoReal(raw) {
+      const tipoHoja = String(raw.Tipo_Inmueble || raw.tipo_inmueble || "").trim();
+      const desc = String(raw.Descripcion || raw.descripcion || "");
+      const zona = String(raw.Zona || raw.zona || "");
+      const textoDesc = norm(desc);
+      const textoCompleto = norm([tipoHoja, zona, desc].join(" "));
+
+      const tieneResidencialEnDesc = PATRON_RESIDENCIAL_EXPLICITO.test(textoDesc);
+      const tieneGalponEnDesc = PATRON_GALPON_REAL.test(textoDesc);
+      const tieneGalponEnCompleto = PATRON_GALPON_REAL.test(textoCompleto);
+
+      const tNorm = norm(tipoHoja);
+      if (MAPA_TIPO_NORMALIZADO[tNorm]) {
+        if (MAPA_TIPO_NORMALIZADO[tNorm] === "Galpon" && tieneResidencialEnDesc && !tieneGalponEnDesc) {
+          return "Casa";
+        }
+        return MAPA_TIPO_NORMALIZADO[tNorm];
+      }
+
+      if (tieneResidencialEnDesc && !tieneGalponEnDesc) {
+        if (/\bapartoquinta\b/i.test(textoDesc)) return "Apartoquinta";
+        if (/\bcasa\s+quinta\b/i.test(textoDesc)) return "Casa Quinta";
+        if (/\btownhouse\b/i.test(textoDesc)) return "Townhouse";
+        if (/\bpenthouse\b/i.test(textoDesc)) return "Penthouse";
+        if (/\bquinta\b/i.test(textoDesc)) return "Quinta";
+        if (/\bvilla\b/i.test(textoDesc)) return "Villa";
+        if (/\banexo\b/i.test(textoDesc)) return "Anexo";
+        if (/\bhabitacion\b/i.test(textoDesc)) return "Habitacion";
+        if (PATRON_APTO.test(textoDesc)) return "Apartamento";
+        return "Casa";
+      }
+
+      if (PATRON_APTO.test(textoCompleto) && !tieneGalponEnDesc) return "Apartamento";
+      if (PATRON_CASA.test(textoCompleto) && !tieneGalponEnDesc) return "Casa";
+      if (PATRON_LOCAL.test(textoCompleto) && !tieneGalponEnDesc) return "Local";
+      if (PATRON_OFICINA.test(textoCompleto) && !tieneGalponEnDesc) return "Oficina";
+      if (tieneGalponEnCompleto && !tieneResidencialEnDesc) return "Galpon";
+      if (PATRON_TERRENO.test(textoCompleto) && !tieneGalponEnDesc) return "Terreno";
+
+      return tipoHoja || "Inmueble";
+    }
+
+    function esUbicacionLimpia(valor) {
+      const s = String(valor || "").trim();
+      if (!s || norm(s) === "sin ubicacion") return false;
+      if (s.length > 48) return false;
+      if (/[✅🟢🔵🟡🔴📍📌🏢🏠🔑💰★☆]/.test(s)) return false;
+      if (/\b(venta|alquiler|se alquila|se vende|solicitud|solicito|busco|metraje|habitaciones|baños|estacionamiento|oportunidad de inversion|sky group|remac|remax)\b/i.test(s)) {
+        return false;
+      }
+      return true;
+    }
+
+    function extraerUbicacionVisible(raw) {
+      const zona = String(raw.Zona || raw.zona || "").trim();
+      const ciudad = String(raw.Ciudad_Municipio || raw.ciudad_municipio || "").trim();
+
+      const zonaOk = esUbicacionLimpia(zona);
+      const ciudadOk = esUbicacionLimpia(ciudad);
+
+      if (zonaOk && ciudadOk && norm(zona) !== norm(ciudad)) {
+        return `${zona} · ${ciudad}`;
+      }
+      if (zonaOk) return zona;
+      if (ciudadOk) return ciudad;
+
+      const desc = String(raw.Descripcion || "");
+      const m = desc.match(
+        /\b(?:urb\.?|urbanizacion|urbanización|res\.?|residencias|c\.c\.?|sector)\s+([a-z0-9áéíóúñü\s-]{3,28})/i
+      );
+      if (m && esUbicacionLimpia(m[0])) return m[0].trim();
+      return "Sin ubicación";
+    }
+
+    function normalizarImagenUrl(url) {
+      const u = String(url || "").trim();
+      if (!u) return "";
+      const m =
+        u.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+        u.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+        u.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) {
+        return "https://lh3.googleusercontent.com/d/" + m[1];
+      }
+      return /^https?:\/\//i.test(u) ? u : "";
+    }
+
+    function normalizarRegistro(raw, index) {
+      const tipo = inferirTipoReal(raw);
+      const categoria = detectarCategoriaReal(raw);
+      const operacion = String(raw.Operacion || "DISPONIBLE").trim() || "DISPONIBLE";
+      const ubicacion = extraerUbicacionVisible(raw);
+      const m2 = Number(raw.Metraje_M2) || 0;
+      const terrenoM2 = Number(raw.Metraje_Terreno_M2) || 0;
+      const precio = Number(raw.Precio_USD) || 0;
+      const precioM2 =
+        Number(raw.Precio_M2_USD) ||
+        (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
+
+      return {
+        id: raw.ID || "ROW-" + index,
+        fecha: raw.Fecha || "",
+        categoria,
+        operacion,
+        tipo,
+        ubicacion,
+        zona: String(raw.Zona || ubicacion).trim(),
+        ciudad: String(raw.Ciudad_Municipio || "").trim(),
+        m2,
+        terrenoM2,
+        precio,
+        precioM2,
+        corredor: String(raw.Corredor || "Corredor").trim(),
+        telefono: String(raw.Telefono || "").replace(/\D/g, ""),
+        origen: String(raw.Origen || "").trim(),
+        descripcion: String(raw.Descripcion || "").trim(),
+        imagenUrl: normalizarImagenUrl(raw.Imagen_URL)
+      };
+    }
+
+    function getBadgeTypeClass(tipo) {
+      const t = norm(tipo);
+      if (t === "galpon") return "type-galpon";
+      if (["casa", "townhouse", "quinta", "casa quinta", "apartoquinta", "villa", "anexo", "habitacion"].includes(t)) {
+        return "type-casa";
+      }
+      if (["apartamento", "penthouse"].includes(t)) return "type-apartamento";
+      if (["local", "fondo de comercio", "edificio", "hotel", "posada"].includes(t)) return "type-local";
+      if (["oficina", "consultorio"].includes(t)) return "type-oficina";
+      if (["terreno", "parcela", "finca", "hacienda", "granja"].includes(t)) return "type-terreno";
+      return "type-otro";
+    }
+
+    function formatMoney(num) {
+      if (!num || num <= 0) return "Consultar";
+      return "$" + Number(num).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    function percentile(sortedArr, p) {
+      if (!sortedArr.length) return 0;
+      const idx = (sortedArr.length - 1) * p;
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      if (lo === hi) return sortedArr[lo];
+      return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
+    }
+
+    function setStatus(state, text) {
+      const pill = document.getElementById("statusPill");
+      pill.className = "status-pill " + (state || "");
+      document.getElementById("statusText").textContent = text;
+    }
+
+    function populateZonaFilter() {
+      const select = document.getElementById("zonaFilter");
+      const current = select.value;
+      const counts = new Map();
+      allItems.forEach((it) => {
+        if (esUbicacionLimpia(it.ubicacion)) {
+          counts.set(it.ubicacion, (counts.get(it.ubicacion) || 0) + 1);
+        }
+      });
+
+      const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      select.innerHTML = '<option value="">Ubicación / Zona (Todas)</option>';
+      sorted.forEach(([z, c]) => {
+        const opt = document.createElement("option");
+        opt.value = z;
+        opt.textContent = `${z} (${c})`;
+        select.appendChild(opt);
+      });
+      select.value = current;
+    }
+
+    function applyFilters() {
+      const q = norm(document.getElementById("searchInput").value);
+      const op = norm(document.getElementById("opFilter").value);
+      const zona = document.getElementById("zonaFilter").value;
+      const imgF = document.getElementById("imgFilter").value;
+      const showInv = document.getElementById("chkInventario").checked;
+      const showReq = document.getElementById("chkRequerimiento").checked;
+      const minP = parseFloat(document.getElementById("minPriceInput").value);
+      const maxP = parseFloat(document.getElementById("maxPriceInput").value);
+
+      filteredItems = allItems.filter((it) => {
+        const esReq = it.categoria === "REQUERIMIENTO";
+        if (esReq && !showReq) return false;
+        if (!esReq && !showInv) return false;
+
+        if (currentTypeTab !== "TODOS") {
+          if (norm(it.tipo) !== norm(currentTypeTab)) return false;
+        }
+
+        if (op && !norm(it.operacion).includes(op)) return false;
+        if (zona && it.ubicacion !== zona) return false;
+        if (imgF === "CON_FOTO" && !it.imagenUrl) return false;
+        if (imgF === "SIN_FOTO" && it.imagenUrl) return false;
+
+        if (!isNaN(minP) && minP > 0 && (!it.precio || it.precio < minP)) return false;
+        if (!isNaN(maxP) && maxP > 0 && (!it.precio || it.precio > maxP)) return false;
+
+        if (q) {
+          const blob = norm(
+            [it.tipo, it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
+          );
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      currentPage = 1;
+      renderCards();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const total = filteredItems.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const slice = filteredItems.slice(start, start + PAGE_SIZE);
+
+      document.getElementById("resultsCount").textContent =
+        `Mostrando ${total === 0 ? 0 : start + 1}–${Math.min(start + PAGE_SIZE, total)} de ${total.toLocaleString("en-US")}`;
+      document.getElementById("pageIndicator").textContent = `Página ${currentPage} de ${totalPages}`;
+      document.getElementById("pageInfo").textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+
+      if (slice.length === 0) {
+        grid.innerHTML =
+          '<div class="empty-state"><strong>No hay fichas con estos filtros.</strong><p style="margin-top:6px;font-size:13px;">Prueba cambiando el tipo de inmueble o limpiando la búsqueda.</p></div>';
+        return;
+      }
+
+      grid.innerHTML = slice
+        .map((it, idx) => {
+          const catClass =
+            it.categoria === "REQUERIMIENTO"
+              ? "req"
+              : it.categoria === "VENDIDA"
+                ? "vendida"
+                : "";
+          const m2Chip =
+            it.m2 > 0
+              ? `<span class="chip">${it.m2.toLocaleString("en-US")} m²</span>`
+              : it.terrenoM2 > 0
+                ? `<span class="chip">${it.terrenoM2.toLocaleString("en-US")} m² terr.</span>`
+                : "";
+          const pm2Chip =
+            it.precioM2 > 0 && norm(it.operacion).includes("venta")
+              ? `<span class="chip">$${it.precioM2.toLocaleString("en-US")}/m²</span>`
+              : "";
+
+          return `
+            <article class="card">
+              <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
+                ${
+                  it.imagenUrl
+                    ? `<img src="${it.imagenUrl}" alt="${it.tipo}" loading="lazy" onerror="this.remove(); this.parentElement.classList.remove('has-img');" />`
+                    : ""
+                }
+                <div class="media-top-badges">
+                  <span class="badge-op">${it.operacion}</span>
+                  <span class="badge-cat ${catClass}">${it.categoria}</span>
+                </div>
+                <div class="media-center">
+                  <span class="type-pill ${getBadgeTypeClass(it.tipo)}">${it.tipo}</span>
+                  <span class="media-zona">${it.ubicacion}</span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="kicker-zona">${it.ubicacion}</div>
+                <div class="card-title">${it.tipo} · ${it.ubicacion}</div>
+                <div class="chips-row">
+                  ${m2Chip}
+                  ${pm2Chip}
+                </div>
+                <div class="agent-box">${it.corredor}${it.telefono ? " · " + it.telefono : ""}</div>
+                <p class="card-desc">${it.descripcion || "Sin descripción detallada."}</p>
+                <div class="card-footer">
+                  <div class="price">
+                    ${formatMoney(it.precio)}
+                    <small>${it.operacion}</small>
+                  </div>
+                  <button class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderComparative() {
+      const rango = RANGO_REFERENCIA_TIPO[compType] || RANGO_REFERENCIA_TIPO.Galpon;
+
+      const baseTipo = allItems.filter(
+        (it) =>
+          it.categoria === "INVENTARIO" &&
+          norm(it.tipo) === norm(compType) &&
+          norm(it.operacion).includes("venta") &&
+          it.precio > 0 &&
+          it.m2 >= 20 &&
+          it.precioM2 >= rango.min &&
+          it.precioM2 <= rango.max
+      );
+
+      const muestrasSegmento = compZone
+        ? baseTipo.filter((it) => it.ubicacion === compZone)
+        : baseTipo.filter((it) => esUbicacionLimpia(it.ubicacion));
+
+      const sortedVals = muestrasSegmento.map((x) => x.precioM2).sort((a, b) => a - b);
+
+      const medianaMercado = sortedVals.length > 0 ? Math.round(percentile(sortedVals, 0.5)) : 0;
+      const closingMediana =
+        medianaMercado > 0 ? Math.round(medianaMercado * FACTOR_CIERRE_ESTIMADO) : 0;
+
+      const p25 = Math.round(percentile(sortedVals, 0.25) * FACTOR_CIERRE_ESTIMADO);
+      const p50 = Math.round(percentile(sortedVals, 0.5) * FACTOR_CIERRE_ESTIMADO);
+      const p75 = Math.round(percentile(sortedVals, 0.75) * FACTOR_CIERRE_ESTIMADO);
+
+      const tipoLabel =
+        compType === "Galpon"
+          ? "Galpones"
+          : compType === "Casa"
+            ? "Casas"
+            : compType === "Apartamento"
+              ? "Apartamentos"
+              : compType === "Local"
+                ? "Locales"
+                : "Terrenos";
+
+      document.getElementById("compScopeLabel").textContent = compZone
+        ? `${tipoLabel} · ${compZone}`
+        : `${tipoLabel} · Todas las ciudades`;
+      document.getElementById("resetCompZoneBtn").style.display = compZone ? "inline" : "none";
+
+      document.getElementById("avgUsdM2").textContent =
+        medianaMercado > 0 ? `$${medianaMercado.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("closingUsdM2").textContent =
+        closingMediana > 0 ? `$${closingMediana.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("compSampleMeta").textContent = compZone
+        ? `${muestrasSegmento.length} muestras en ${compZone}`
+        : `${muestrasSegmento.length} muestras con ubicación`;
+
+      document.getElementById("bandLow").textContent = p25 > 0 ? `$${p25.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("bandMid").textContent = p50 > 0 ? `$${p50.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("bandHigh").textContent = p75 > 0 ? `$${p75.toLocaleString("en-US")}` : "N/D";
+
+      const byZone = new Map();
+      baseTipo
+        .filter((it) => esUbicacionLimpia(it.ubicacion))
+        .forEach((it) => {
+          const z = it.ubicacion;
+          if (!byZone.has(z)) byZone.set(z, []);
+          byZone.get(z).push(it.precioM2);
+        });
+
+      const rows = Array.from(byZone.entries())
+        .map(([z, vals]) => {
+          const ord = vals.slice().sort((a, b) => a - b);
+          const med = Math.round(percentile(ord, 0.5));
+          return {
+            zona: z,
+            count: ord.length,
+            marketMed: med,
+            closingMed: Math.round(med * FACTOR_CIERRE_ESTIMADO)
+          };
+        })
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 8);
+
+      const tbody = document.getElementById("zoneStatsBody");
+      const chartList = document.getElementById("zoneChartList");
+
+      if (rows.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="3" style="color:#64748b;padding:10px 4px;">Sin suficientes muestras en venta para este tipo.</td></tr>';
+        chartList.innerHTML =
+          '<div style="font-size:11px;color:#64748b;">No hay datos suficientes para graficar este segmento.</div>';
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
+            <tr class="${compZone === r.zona ? "active-zone" : ""}" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+              <td><strong>${r.zona}</strong></td>
+              <td>${r.count}</td>
+              <td style="text-align:right;font-weight:700;">$${r.closingMed.toLocaleString("en-US")}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const maxVal = Math.max(...rows.map((r) => r.marketMed), 1);
+      chartList.innerHTML = rows
+        .map((r) => {
+          const pct = Math.max(8, Math.round((r.marketMed / maxVal) * 100));
+          return `
+            <div class="dist-row" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+              <div class="dist-meta">
+                <span><strong>${r.zona}</strong> (${r.count})</span>
+                <span><strong>$${r.marketMed.toLocaleString("en-US")}/m²</strong></span>
+              </div>
+              <div class="dist-track">
+                <div class="dist-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function filterByZoneFromSidebar(zona) {
+      compZone = compZone === zona ? "" : zona;
+      currentTypeTab = compType;
+      document.getElementById("typeSelect").value = compType;
+      document.getElementById("zonaFilter").value = compZone;
+      applyFilters();
+      renderComparative();
+    }
+
+    function openDetail(filteredIdx) {
+      const it = filteredItems[filteredIdx];
+      if (!it) return;
+
+      document.getElementById("modalBadges").textContent =
+        `${it.categoria} · ${it.operacion.toUpperCase()} · ${it.tipo.toUpperCase()}`;
+      document.getElementById("modalTitle").textContent = `${it.tipo} en ${it.ubicacion}`;
+      document.getElementById("modalSub").textContent =
+        `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"}`;
+
+      const imgEl = document.getElementById("modalImg");
+      if (it.imagenUrl) {
+        imgEl.src = it.imagenUrl;
+        imgEl.style.display = "block";
+        imgEl.onerror = () => { imgEl.style.display = "none"; };
+      } else {
+        imgEl.style.display = "none";
+      }
+
+      const cierreEstM2 =
+        it.precioM2 > 0 ? Math.round(it.precioM2 * FACTOR_CIERRE_ESTIMADO) : 0;
+
+      const metrics = [
+        `<span class="chip">Precio: ${formatMoney(it.precio)}</span>`,
+        it.m2 > 0 ? `<span class="chip">Construcción: ${it.m2} m²</span>` : "",
+        it.terrenoM2 > 0 ? `<span class="chip">Terreno: ${it.terrenoM2} m²</span>` : "",
+        it.precioM2 > 0 ? `<span class="chip">Mercado: $${it.precioM2}/m²</span>` : "",
+        cierreEstM2 > 0 ? `<span class="chip">Cierre est.: ~$${cierreEstM2}/m²</span>` : ""
+      ].filter(Boolean);
+      document.getElementById("modalMetrics").innerHTML = metrics.join("");
+
+      document.getElementById("modalDesc").textContent = it.descripcion || "Sin descripción.";
+      document.getElementById("modalContact").textContent =
+        `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`;
+
+      const waBtn = document.getElementById("modalWhatsappBtn");
+      if (it.telefono) {
+        const msg = encodeURIComponent(
+          `Hola ${it.corredor}, vi tu publicación en SELLit sobre: ${it.tipo} en ${it.ubicacion}. ¿Sigue disponible?`
+        );
+        waBtn.href = `https://wa.me/${it.telefono}?text=${msg}`;
+        waBtn.style.display = "inline-block";
+      } else {
+        waBtn.style.display = "none";
+      }
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    async function loadData() {
+      const savedUrl =
+        localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL;
+      document.getElementById("apiUrlInput").value = savedUrl;
+
+      if (!savedUrl) {
+        setStatus("error", "Falta URL /exec");
+        document.getElementById("configBar").classList.add("open");
+        return;
+      }
+
+      setStatus("loading", "Conectando...");
+      try {
+        const resp = await fetch(savedUrl);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        if (!Array.isArray(data)) throw new Error("Respuesta no válida");
+
+        allItems = data.map((r, i) => normalizarRegistro(r, i)).reverse();
+        setStatus("", `Conectado · ${allItems.length.toLocaleString("en-US")} reg.`);
+        populateZonaFilter();
+        applyFilters();
+        renderComparative();
+      } catch (err) {
+        setStatus("error", "Error de conexión");
+        console.error(err);
+      }
+    }
+
+    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
+      document.getElementById("configBar").classList.toggle("open");
+    });
+
+    document.getElementById("saveUrlBtn").addEventListener("click", () => {
+      const val = document.getElementById("apiUrlInput").value.trim();
+      localStorage.setItem("sellit_apps_script_url", val);
+      document.getElementById("configBar").classList.remove("open");
+      loadData();
+    });
+
+    document.getElementById("reloadBtn").addEventListener("click", loadData);
+
+    document.getElementById("typeSelect").addEventListener("change", (e) => {
+      currentTypeTab = e.target.value;
+      const mappedComp = MAPA_COMP_TIPO[currentTypeTab];
+      if (mappedComp) {
+        compType = mappedComp;
+        document.querySelectorAll("#compTabs .comp-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ctype === compType);
+        });
+        renderComparative();
+      }
+      applyFilters();
+    });
+
+    document.querySelectorAll("#compTabs .comp-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#compTabs .comp-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        compType = btn.dataset.ctype;
+        renderComparative();
+      });
+    });
+
+    document.getElementById("resetCompZoneBtn").addEventListener("click", () => {
+      compZone = "";
+      document.getElementById("zonaFilter").value = "";
+      applyFilters();
+      renderComparative();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", applyFilters);
+    document.getElementById("opFilter").addEventListener("change", applyFilters);
+    document.getElementById("zonaFilter").addEventListener("change", () => {
+      compZone = document.getElementById("zonaFilter").value;
+      applyFilters();
+      renderComparative();
+    });
+    document.getElementById("imgFilter").addEventListener("change", applyFilters);
+    document.getElementById("chkInventario").addEventListener("change", applyFilters);
+    document.getElementById("chkRequerimiento").addEventListener("change", applyFilters);
+    document.getElementById("minPriceInput").addEventListener("input", applyFilters);
+    document.getElementById("maxPriceInput").addEventListener("input", applyFilters);
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("opFilter").value = "";
+      document.getElementById("zonaFilter").value = "";
+      document.getElementById("imgFilter").value = "";
+      document.getElementById("chkInventario").checked = true;
+      document.getElementById("chkRequerimiento").checked = true;
+      document.getElementById("minPriceInput").value = "";
+      document.getElementById("maxPriceInput").value = "";
+      compZone = "";
+      currentTypeTab = "TODOS";
+      document.getElementById("typeSelect").value = "TODOS";
+      applyFilters();
+      renderComparative();
+    });
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCards();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCards();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
