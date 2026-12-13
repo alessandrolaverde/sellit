@@ -267,7 +267,7 @@
 
     .filters-row {
       display: grid;
-      grid-template-columns: 1.35fr 1.9fr 1fr 1.15fr 1fr auto;
+      grid-template-columns: 1.35fr 2fr 1.05fr 1.25fr auto;
       gap: 10px;
       align-items: center;
     }
@@ -442,7 +442,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.32) 0%, rgba(15, 23, 42, 0.45) 100%);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.30) 0%, rgba(15, 23, 42, 0.42) 100%);
       z-index: 2;
     }
 
@@ -1051,11 +1051,6 @@
           <select id="zonaFilter">
             <option value="">Ubicación / Zona (Todas)</option>
           </select>
-          <select id="imgFilter">
-            <option value="">Fotos (Todas)</option>
-            <option value="CON_FOTO">Solo con foto</option>
-            <option value="SIN_FOTO">Sin foto</option>
-          </select>
           <button class="btn" id="clearFiltersBtn">Limpiar</button>
         </div>
 
@@ -1191,7 +1186,7 @@
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
-    const ANCHO_MINIMO_NITIDO_PX = 120;
+    const ANCHO_MINIMO_NITIDO_PX = 320;
 
     const RANGO_REFERENCIA_TIPO = {
       Galpon: { min: 70, max: 1350, refPortalM2: 340 },
@@ -1455,7 +1450,7 @@
       if (!imgEl) return;
       const w = Number(imgEl.naturalWidth) || 0;
       const h = Number(imgEl.naturalHeight) || 0;
-      if (w < ANCHO_MINIMO_NITIDO_PX || h < 90) {
+      if (w < ANCHO_MINIMO_NITIDO_PX || h < 140) {
         imgEl.style.display = "none";
         if (imgEl.parentElement) {
           imgEl.parentElement.classList.remove("has-img");
@@ -1572,7 +1567,6 @@
       const q = norm(document.getElementById("searchInput").value);
       const op = norm(document.getElementById("opFilter").value);
       const zona = document.getElementById("zonaFilter").value;
-      const imgF = document.getElementById("imgFilter").value;
       const showInv = document.getElementById("chkInventario").checked;
       const showReq = document.getElementById("chkRequerimiento").checked;
       const minP = parseFloat(document.getElementById("minPriceInput").value);
@@ -1587,8 +1581,6 @@
 
         if (op && !norm(it.operacion).includes(op)) return false;
         if (zona && it.ubicacion !== zona) return false;
-        if (imgF === "CON_FOTO" && !it.imagenUrl) return false;
-        if (imgF === "SIN_FOTO" && it.imagenUrl) return false;
 
         if (!isNaN(minP) && minP > 0 && (!it.precio || it.precio < minP)) return false;
         if (!isNaN(maxP) && maxP > 0 && (!it.precio || it.precio > maxP)) return false;
@@ -1960,7 +1952,6 @@
       applyFilters();
       renderComparative();
     });
-    document.getElementById("imgFilter").addEventListener("change", applyFilters);
     document.getElementById("chkInventario").addEventListener("change", applyFilters);
     document.getElementById("chkRequerimiento").addEventListener("change", applyFilters);
     document.getElementById("minPriceInput").addEventListener("input", applyFilters);
@@ -1970,7 +1961,6 @@
       document.getElementById("searchInput").value = "";
       document.getElementById("opFilter").value = "";
       document.getElementById("zonaFilter").value = "";
-      document.getElementById("imgFilter").value = "";
       document.getElementById("chkInventario").checked = true;
       document.getElementById("chkRequerimiento").checked = true;
       document.getElementById("minPriceInput").value = "";
