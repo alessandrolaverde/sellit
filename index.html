@@ -410,7 +410,7 @@
 
     .card-media {
       position: relative;
-      height: 165px;
+      height: 175px;
       background: var(--card-top);
       display: flex;
       flex-direction: column;
@@ -428,15 +428,21 @@
       height: 100%;
       object-fit: cover;
       object-position: center;
-      filter: none;
+      image-rendering: auto;
+      opacity: 0;
+      transition: opacity 0.2s ease;
       z-index: 1;
+    }
+
+    .card-media.has-img img {
+      opacity: 1;
     }
 
     .card-media.has-img::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.34);
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.32) 0%, rgba(15, 23, 42, 0.45) 100%);
       z-index: 2;
     }
 
@@ -1008,7 +1014,7 @@
         <div class="filters-row">
           <select id="typeSelect" aria-label="Tipo de inmueble">
             <option value="TODOS">Tipo de inmueble (Todos)</option>
-            <option value="Galpon">Galpon</option>
+            <option value="Galpon">Galpón</option>
             <option value="Casa">Casa</option>
             <option value="Apartamento">Apartamento</option>
             <option value="Townhouse">Townhouse</option>
@@ -1185,6 +1191,7 @@
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
+    const ANCHO_MINIMO_NITIDO_PX = 120;
 
     const RANGO_REFERENCIA_TIPO = {
       Galpon: { min: 70, max: 1350, refPortalM2: 340 },
@@ -1216,6 +1223,7 @@
 
     const MAPA_TIPO_NORMALIZADO = {
       galpon: "Galpon",
+      "nave industrial": "Galpon",
       casa: "Casa",
       apartamento: "Apartamento",
       townhouse: "Townhouse",
@@ -1289,6 +1297,12 @@
         .replace(/'/g, "&#39;");
     }
 
+    function formatearTipoVisible_(tipo) {
+      const t = norm(tipo);
+      if (t === "galpon" || t === "nave industrial") return "Galpón";
+      return String(tipo || "Inmueble").trim() || "Inmueble";
+    }
+
     function getOriginUrl(item) {
       const base =
         window.location && /^https?:\/\//i.test(window.location.href)
@@ -1301,8 +1315,9 @@
     function buildWhatsAppUrl(item) {
       const phone = String(item.telefono || "").replace(/\D/g, "");
       const originUrl = getOriginUrl(item);
+      const tipoTexto = formatearTipoVisible_(item.tipo);
       const msg = [
-        `Hola ${item.corredor || "asesor"}, vi tu publicación en SELLit sobre: ${item.tipo} en ${item.ubicacion}.`,
+        `Hola ${item.corredor || "asesor"}, vi tu publicación en SELLit sobre: ${tipoTexto} en ${item.ubicacion}.`,
         "¿Sigue disponible?",
         `Salió de SELLit: ${originUrl}`
       ].join("\n");
@@ -1372,6 +1387,18 @@
       return tipoHoja || "Inmueble";
     }
 
+    function coincideConTipoFiltro_(item, tipoSeleccionado) {
+      if (!tipoSeleccionado || tipoSeleccionado === "TODOS") return true;
+      const sel = norm(tipoSeleccionado);
+      const tipoIt = norm(item.tipo);
+      if (tipoIt === sel) return true;
+      if (sel === "galpon") {
+        const blob = norm([item.tipo, item.ubicacion, item.descripcion].join(" "));
+        return PATRON_GALPON_REAL.test(blob) && !PATRON_RESIDENCIAL_EXPLICITO.test(blob);
+      }
+      return false;
+    }
+
     function esUbicacionLimpia(valor) {
       const s = String(valor || "").trim();
       if (!s || norm(s) === "sin ubicacion") return false;
@@ -1419,38 +1446,31 @@
       if (!u) return "";
       const driveId = extraerDriveId_(u);
       if (driveId) {
-        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
       }
       return /^https?:\/\//i.test(u) ? u : "";
     }
 
-    function construirRespaldosImagen_(rawImg, driveId) {
-      const lista = [];
-      const u = String(rawImg || "").trim();
-      if (driveId) {
-        lista.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
-        lista.push(`https://lh3.googleusercontent.com/d/${driveId}`);
-        lista.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w800`);
+    function evaluarPortadaCargada_(imgEl) {
+      if (!imgEl) return;
+      const w = Number(imgEl.naturalWidth) || 0;
+      const h = Number(imgEl.naturalHeight) || 0;
+      if (w < ANCHO_MINIMO_NITIDO_PX || h < 90) {
+        imgEl.style.display = "none";
+        if (imgEl.parentElement) {
+          imgEl.parentElement.classList.remove("has-img");
+        }
+        return;
       }
-      if (/^https?:\/\//i.test(u)) {
-        lista.push(u);
+      imgEl.style.display = "block";
+      if (imgEl.parentElement) {
+        imgEl.parentElement.classList.add("has-img");
       }
-      return Array.from(new Set(lista)).join("|");
     }
 
     function manejarErrorImagen_(imgEl) {
       if (!imgEl) return;
-      const colaRaw = imgEl.getAttribute("data-fallbacks") || "";
-      const cola = colaRaw ? colaRaw.split("|").filter(Boolean) : [];
-      while (cola.length > 0) {
-        const nextUrl = cola.shift();
-        if (nextUrl && imgEl.src !== nextUrl) {
-          imgEl.setAttribute("data-fallbacks", cola.join("|"));
-          imgEl.src = nextUrl;
-          return;
-        }
-      }
-      imgEl.style.opacity = "0";
+      imgEl.style.display = "none";
       if (imgEl.parentElement) {
         imgEl.parentElement.classList.remove("has-img");
       }
@@ -1471,9 +1491,7 @@
       const rawImg = String(
         raw.Imagen_URL || raw.imagen_url || raw.Imagen || raw.Foto_URL || raw.Url_Imagen || ""
       ).trim();
-      const driveId = extraerDriveId_(rawImg);
       const imagenUrl = normalizarImagenUrl(rawImg);
-      const imagenFallbacks = construirRespaldosImagen_(rawImg, driveId);
 
       return {
         id: raw.ID || "ROW-" + index,
@@ -1492,8 +1510,7 @@
         telefono: String(raw.Telefono || "").replace(/\D/g, ""),
         origen: String(raw.Origen || "").trim(),
         descripcion: String(raw.Descripcion || "").trim(),
-        imagenUrl,
-        imagenFallbacks
+        imagenUrl
       };
     }
 
@@ -1566,9 +1583,7 @@
         if (esReq && !showReq) return false;
         if (!esReq && !showInv) return false;
 
-        if (currentTypeTab !== "TODOS") {
-          if (norm(it.tipo) !== norm(currentTypeTab)) return false;
-        }
+        if (!coincideConTipoFiltro_(it, currentTypeTab)) return false;
 
         if (op && !norm(it.operacion).includes(op)) return false;
         if (zona && it.ubicacion !== zona) return false;
@@ -1580,7 +1595,7 @@
 
         if (q) {
           const blob = norm(
-            [it.tipo, it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
+            [it.tipo, formatearTipoVisible_(it.tipo), it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
           );
           if (!blob.includes(q)) return false;
         }
@@ -1615,6 +1630,7 @@
 
       grid.innerHTML = slice
         .map((it, idx) => {
+          const tipoVisible = formatearTipoVisible_(it.tipo);
           const catClass =
             it.categoria === "REQUERIMIENTO"
               ? "req"
@@ -1637,10 +1653,10 @@
 
           return `
             <article class="card">
-              <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
+              <div class="card-media">
                 ${
                   it.imagenUrl
-                    ? `<img src="${escapeAttr(it.imagenUrl)}" data-fallbacks="${escapeAttr(it.imagenFallbacks || "")}" alt="${escapeAttr(it.tipo)}" decoding="async" onload="this.style.opacity='1'; this.parentElement.classList.add('has-img');" onerror="manejarErrorImagen_(this)" />`
+                    ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(tipoVisible)}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />`
                     : ""
                 }
                 <div class="media-top-badges">
@@ -1648,14 +1664,14 @@
                   <span class="badge-cat ${catClass}">${escapeAttr(it.categoria)}</span>
                 </div>
                 <div class="media-center">
-                  <span class="type-pill ${getBadgeTypeClass(it.tipo)}">${escapeAttr(it.tipo)}</span>
+                  <span class="type-pill ${getBadgeTypeClass(it.tipo)}">${escapeAttr(tipoVisible)}</span>
                   <span class="media-zona">${escapeAttr(it.ubicacion)}</span>
                 </div>
               </div>
 
               <div class="card-body">
                 <div class="kicker-zona">${escapeAttr(it.ubicacion)}</div>
-                <div class="card-title">${escapeAttr(it.tipo)} · ${escapeAttr(it.ubicacion)}</div>
+                <div class="card-title">${escapeAttr(tipoVisible)} · ${escapeAttr(it.ubicacion)}</div>
                 <div class="chips-row">
                   ${m2Chip}
                   ${pm2Chip}
@@ -1692,7 +1708,7 @@
       const baseTipo = allItems.filter(
         (it) =>
           it.categoria === "INVENTARIO" &&
-          norm(it.tipo) === norm(compType) &&
+          coincideConTipoFiltro_(it, compType) &&
           norm(it.operacion).includes("venta") &&
           it.precio > 0 &&
           it.m2 >= 20 &&
@@ -1820,29 +1836,19 @@
       const it = filteredItems[filteredIdx];
       if (!it) return;
 
+      const tipoVisible = formatearTipoVisible_(it.tipo);
+
       document.getElementById("modalBadges").textContent =
-        `${it.categoria} · ${it.operacion.toUpperCase()} · ${it.tipo.toUpperCase()}`;
-      document.getElementById("modalTitle").textContent = `${it.tipo} en ${it.ubicacion}`;
+        `${it.categoria} · ${it.operacion.toUpperCase()} · ${tipoVisible.toUpperCase()}`;
+      document.getElementById("modalTitle").textContent = `${tipoVisible} en ${it.ubicacion}`;
       document.getElementById("modalSub").textContent =
         `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"} · Salió de SELLit (${getOriginUrl(it).replace(/^https?:\/\//, "")})`;
 
       const imgEl = document.getElementById("modalImg");
       if (it.imagenUrl) {
-        const colaInicial = it.imagenFallbacks ? it.imagenFallbacks.split("|").filter(Boolean) : [];
-        imgEl.setAttribute("data-fallbacks", colaInicial.join("|"));
         imgEl.src = it.imagenUrl;
         imgEl.style.display = "block";
         imgEl.onerror = () => {
-          const colaRaw = imgEl.getAttribute("data-fallbacks") || "";
-          const cola = colaRaw ? colaRaw.split("|").filter(Boolean) : [];
-          while (cola.length > 0) {
-            const nextUrl = cola.shift();
-            if (nextUrl && imgEl.src !== nextUrl) {
-              imgEl.setAttribute("data-fallbacks", cola.join("|"));
-              imgEl.src = nextUrl;
-              return;
-            }
-          }
           imgEl.style.display = "none";
         };
       } else {
