@@ -37,7 +37,6 @@
       position: relative;
     }
 
-    /* Fondo industrial sutil solo en la parte superior */
     body::before {
       content: "";
       position: absolute;
@@ -62,7 +61,6 @@
       z-index: 1;
     }
 
-    /* Header */
     header {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
@@ -196,7 +194,6 @@
       border-color: var(--wa-hover);
     }
 
-    /* API Config Drawer */
     .config-bar {
       background: #f8fafc;
       border-bottom: 1px solid var(--border);
@@ -218,7 +215,6 @@
       font-size: 13px;
     }
 
-    /* Main Layout */
     .container {
       max-width: 1520px;
       margin: 0 auto;
@@ -257,7 +253,6 @@
       text-shadow: 0 1px 3px rgba(15, 23, 42, 0.45);
     }
 
-    /* Toolbar & Filters */
     .toolbar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -391,7 +386,6 @@
       white-space: nowrap;
     }
 
-    /* Cards Grid */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
@@ -414,7 +408,6 @@
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
     }
 
-    /* Portada limpia: una sola imagen sin desenfoque ni capas duplicadas */
     .card-media {
       position: relative;
       height: 165px;
@@ -648,7 +641,6 @@
       color: var(--muted);
     }
 
-    /* Sidebar Comparative Panel */
     .sidebar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -902,7 +894,6 @@
       line-height: 1.4;
     }
 
-    /* Pagination */
     .pagination {
       margin-top: 22px;
       display: flex;
@@ -911,7 +902,6 @@
       gap: 10px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1194,9 +1184,7 @@
   <script>
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-
     const FACTOR_CIERRE_ESTIMADO = 0.86;
-    const ANCHO_MINIMO_PORTADA_PX = 240;
 
     const RANGO_REFERENCIA_TIPO = {
       Galpon: { min: 70, max: 1350, refPortalM2: 340 },
@@ -1416,25 +1404,38 @@
       return "Sin ubicación";
     }
 
-    function normalizarImagenUrl(url) {
+    function extraerDriveId_(url) {
       const u = String(url || "").trim();
       if (!u) return "";
       const m =
         u.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
         u.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
         u.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-      if (m && m[1]) {
-        return "https://lh3.googleusercontent.com/d/" + m[1];
+      return m && m[1] ? m[1] : "";
+    }
+
+    function normalizarImagenUrl(url) {
+      const u = String(url || "").trim();
+      if (!u) return "";
+      const driveId = extraerDriveId_(u);
+      if (driveId) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
       }
       return /^https?:\/\//i.test(u) ? u : "";
     }
 
-    function validarResolucionPortada(imgEl) {
-      if (!imgEl || !imgEl.parentElement) return;
-      if (imgEl.naturalWidth < ANCHO_MINIMO_PORTADA_PX || imgEl.naturalHeight < 120) {
-        imgEl.parentElement.classList.remove("has-img");
-        imgEl.remove();
+    function manejarErrorImagen_(imgEl) {
+      if (!imgEl) return;
+      const fallback = imgEl.getAttribute("data-fallback") || "";
+      if (fallback && imgEl.src !== fallback) {
+        imgEl.setAttribute("data-fallback", "");
+        imgEl.src = fallback;
+        return;
       }
+      if (imgEl.parentElement) {
+        imgEl.parentElement.classList.remove("has-img");
+      }
+      imgEl.remove();
     }
 
     function normalizarRegistro(raw, index) {
@@ -1448,6 +1449,11 @@
       const precioM2 =
         Number(raw.Precio_M2_USD) ||
         (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
+
+      const rawImg = String(raw.Imagen_URL || "").trim();
+      const driveId = extraerDriveId_(rawImg);
+      const imagenUrl = normalizarImagenUrl(rawImg);
+      const imagenFallback = driveId ? `https://lh3.googleusercontent.com/d/${driveId}` : "";
 
       return {
         id: raw.ID || "ROW-" + index,
@@ -1466,7 +1472,8 @@
         telefono: String(raw.Telefono || "").replace(/\D/g, ""),
         origen: String(raw.Origen || "").trim(),
         descripcion: String(raw.Descripcion || "").trim(),
-        imagenUrl: normalizarImagenUrl(raw.Imagen_URL)
+        imagenUrl,
+        imagenFallback
       };
     }
 
@@ -1613,7 +1620,7 @@
               <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
                 ${
                   it.imagenUrl
-                    ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(it.tipo)}" loading="lazy" decoding="async" onload="validarResolucionPortada(this)" onerror="this.parentElement.classList.remove('has-img'); this.remove();" />`
+                    ? `<img src="${escapeAttr(it.imagenUrl)}" data-fallback="${escapeAttr(it.imagenFallback || "")}" alt="${escapeAttr(it.tipo)}" loading="lazy" decoding="async" onerror="manejarErrorImagen_(this)" />`
                     : ""
                 }
                 <div class="media-top-badges">
@@ -1801,9 +1808,18 @@
 
       const imgEl = document.getElementById("modalImg");
       if (it.imagenUrl) {
+        imgEl.setAttribute("data-fallback", it.imagenFallback || "");
         imgEl.src = it.imagenUrl;
         imgEl.style.display = "block";
-        imgEl.onerror = () => { imgEl.style.display = "none"; };
+        imgEl.onerror = () => {
+          const fb = imgEl.getAttribute("data-fallback") || "";
+          if (fb && imgEl.src !== fb) {
+            imgEl.setAttribute("data-fallback", "");
+            imgEl.src = fb;
+          } else {
+            imgEl.style.display = "none";
+          }
+        };
       } else {
         imgEl.style.display = "none";
       }
