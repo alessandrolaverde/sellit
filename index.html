@@ -414,6 +414,7 @@
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
     }
 
+    /* Portada limpia: una sola imagen sin desenfoque ni capas duplicadas */
     .card-media {
       position: relative;
       height: 165px;
@@ -433,6 +434,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
+      filter: none;
       z-index: 1;
     }
 
@@ -440,12 +443,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(15, 23, 42, 0.55) 0%,
-        rgba(15, 23, 42, 0.15) 50%,
-        rgba(15, 23, 42, 0.65) 100%
-      );
+      background: rgba(15, 23, 42, 0.32);
       z-index: 2;
     }
 
@@ -1198,6 +1196,7 @@
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
 
     const FACTOR_CIERRE_ESTIMADO = 0.86;
+    const ANCHO_MINIMO_PORTADA_PX = 240;
 
     const RANGO_REFERENCIA_TIPO = {
       Galpon: { min: 70, max: 1350, refPortalM2: 340 },
@@ -1430,6 +1429,14 @@
       return /^https?:\/\//i.test(u) ? u : "";
     }
 
+    function validarResolucionPortada(imgEl) {
+      if (!imgEl || !imgEl.parentElement) return;
+      if (imgEl.naturalWidth < ANCHO_MINIMO_PORTADA_PX || imgEl.naturalHeight < 120) {
+        imgEl.parentElement.classList.remove("has-img");
+        imgEl.remove();
+      }
+    }
+
     function normalizarRegistro(raw, index) {
       const tipo = inferirTipoReal(raw);
       const categoria = detectarCategoriaReal(raw);
@@ -1606,32 +1613,32 @@
               <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
                 ${
                   it.imagenUrl
-                    ? `<img src="${it.imagenUrl}" alt="${it.tipo}" loading="lazy" onerror="this.remove(); this.parentElement.classList.remove('has-img');" />`
+                    ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(it.tipo)}" loading="lazy" decoding="async" onload="validarResolucionPortada(this)" onerror="this.parentElement.classList.remove('has-img'); this.remove();" />`
                     : ""
                 }
                 <div class="media-top-badges">
-                  <span class="badge-op">${it.operacion}</span>
-                  <span class="badge-cat ${catClass}">${it.categoria}</span>
+                  <span class="badge-op">${escapeAttr(it.operacion)}</span>
+                  <span class="badge-cat ${catClass}">${escapeAttr(it.categoria)}</span>
                 </div>
                 <div class="media-center">
-                  <span class="type-pill ${getBadgeTypeClass(it.tipo)}">${it.tipo}</span>
-                  <span class="media-zona">${it.ubicacion}</span>
+                  <span class="type-pill ${getBadgeTypeClass(it.tipo)}">${escapeAttr(it.tipo)}</span>
+                  <span class="media-zona">${escapeAttr(it.ubicacion)}</span>
                 </div>
               </div>
 
               <div class="card-body">
-                <div class="kicker-zona">${it.ubicacion}</div>
-                <div class="card-title">${it.tipo} · ${it.ubicacion}</div>
+                <div class="kicker-zona">${escapeAttr(it.ubicacion)}</div>
+                <div class="card-title">${escapeAttr(it.tipo)} · ${escapeAttr(it.ubicacion)}</div>
                 <div class="chips-row">
                   ${m2Chip}
                   ${pm2Chip}
                 </div>
-                <div class="agent-box">${it.corredor}${it.telefono ? " · " + it.telefono : ""}</div>
-                <p class="card-desc">${it.descripcion || "Sin descripción detallada."}</p>
+                <div class="agent-box">${escapeAttr(it.corredor)}${it.telefono ? " · " + escapeAttr(it.telefono) : ""}</div>
+                <p class="card-desc">${escapeAttr(it.descripcion || "Sin descripción detallada.")}</p>
                 <div class="card-footer">
                   <div class="price">
                     ${formatMoney(it.precio)}
-                    <small>${it.operacion}</small>
+                    <small>${escapeAttr(it.operacion)}</small>
                   </div>
                   <div class="card-actions">
                     <a class="btn-wa" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -1643,7 +1650,7 @@
               <div class="card-origin">
                 <span class="card-origin-label">Salió de SELLit</span>
                 <a class="card-origin-link" href="${escapeAttr(originUrl)}" target="_blank" rel="noopener noreferrer">
-                  ${originUrl.replace(/^https?:\/\//, "")}
+                  ${escapeAttr(originUrl.replace(/^https?:\/\//, ""))}
                 </a>
               </div>
             </article>
@@ -1746,7 +1753,7 @@
         .map(
           (r) => `
             <tr class="${compZone === r.zona ? "active-zone" : ""}" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
-              <td><strong>${r.zona}</strong></td>
+              <td><strong>${escapeAttr(r.zona)}</strong></td>
               <td>${r.count}</td>
               <td style="text-align:right;font-weight:700;">$${r.closingMed.toLocaleString("en-US")}</td>
             </tr>
@@ -1761,7 +1768,7 @@
           return `
             <div class="dist-row" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
               <div class="dist-meta">
-                <span><strong>${r.zona}</strong> (${r.count})</span>
+                <span><strong>${escapeAttr(r.zona)}</strong> (${r.count})</span>
                 <span><strong>$${r.marketMed.toLocaleString("en-US")}/m²</strong></span>
               </div>
               <div class="dist-track">
