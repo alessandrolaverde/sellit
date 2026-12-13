@@ -1186,7 +1186,7 @@
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
-    const ANCHO_MINIMO_NITIDO_PX = 1;
+    const ANCHO_MINIMO_NITIDO_PX = 160;
 
     const RANGO_REFERENCIA_TIPO = {
       Galpon: { min: 70, max: 1350, refPortalM2: 340 },
@@ -1441,9 +1441,21 @@
       if (!u) return "";
       const driveId = extraerDriveId_(u);
       if (driveId) {
-        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+        return `https://lh3.googleusercontent.com/d/${driveId}=w1200`;
       }
       return /^https?:\/\//i.test(u) ? u : "";
+    }
+
+    function obtenerFallbackImagen_(imgEl) {
+      if (!imgEl || !imgEl.src) return "";
+      if (imgEl.dataset.fallbackTried === "1") return "";
+      const driveId = extraerDriveId_(imgEl.src);
+      if (!driveId) return "";
+      imgEl.dataset.fallbackTried = "1";
+      if (imgEl.src.includes("lh3.googleusercontent.com")) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
+      }
+      return `https://lh3.googleusercontent.com/d/${driveId}=w1200`;
     }
 
     function evaluarPortadaCargada_(imgEl) {
@@ -1451,6 +1463,11 @@
       const w = Number(imgEl.naturalWidth) || 0;
       const h = Number(imgEl.naturalHeight) || 0;
       if (w < ANCHO_MINIMO_NITIDO_PX || h < 1) {
+        const fb = obtenerFallbackImagen_(imgEl);
+        if (fb) {
+          imgEl.src = fb;
+          return;
+        }
         imgEl.style.display = "none";
         if (imgEl.parentElement) {
           imgEl.parentElement.classList.remove("has-img");
@@ -1465,6 +1482,11 @@
 
     function manejarErrorImagen_(imgEl) {
       if (!imgEl) return;
+      const fb = obtenerFallbackImagen_(imgEl);
+      if (fb) {
+        imgEl.src = fb;
+        return;
+      }
       imgEl.style.display = "none";
       if (imgEl.parentElement) {
         imgEl.parentElement.classList.remove("has-img");
@@ -1848,11 +1870,31 @@
 
       const imgEl = document.getElementById("modalImg");
       if (it.imagenUrl) {
-        imgEl.src = it.imagenUrl;
-        imgEl.style.display = "block";
+        imgEl.dataset.fallbackTried = "";
+        imgEl.onload = () => {
+          const w = Number(imgEl.naturalWidth) || 0;
+          const h = Number(imgEl.naturalHeight) || 0;
+          if (w < ANCHO_MINIMO_NITIDO_PX || h < 1) {
+            const fb = obtenerFallbackImagen_(imgEl);
+            if (fb) {
+              imgEl.src = fb;
+              return;
+            }
+            imgEl.style.display = "none";
+            return;
+          }
+          imgEl.style.display = "block";
+        };
         imgEl.onerror = () => {
+          const fb = obtenerFallbackImagen_(imgEl);
+          if (fb) {
+            imgEl.src = fb;
+            return;
+          }
           imgEl.style.display = "none";
         };
+        imgEl.src = it.imagenUrl;
+        imgEl.style.display = "block";
       } else {
         imgEl.style.display = "none";
       }
