@@ -436,7 +436,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.32);
+      background: rgba(15, 23, 42, 0.34);
       z-index: 2;
     }
 
@@ -1424,18 +1424,36 @@
       return /^https?:\/\//i.test(u) ? u : "";
     }
 
+    function construirRespaldosImagen_(rawImg, driveId) {
+      const lista = [];
+      const u = String(rawImg || "").trim();
+      if (driveId) {
+        lista.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
+        lista.push(`https://lh3.googleusercontent.com/d/${driveId}`);
+        lista.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w800`);
+      }
+      if (/^https?:\/\//i.test(u)) {
+        lista.push(u);
+      }
+      return Array.from(new Set(lista)).join("|");
+    }
+
     function manejarErrorImagen_(imgEl) {
       if (!imgEl) return;
-      const fallback = imgEl.getAttribute("data-fallback") || "";
-      if (fallback && imgEl.src !== fallback) {
-        imgEl.setAttribute("data-fallback", "");
-        imgEl.src = fallback;
-        return;
+      const colaRaw = imgEl.getAttribute("data-fallbacks") || "";
+      const cola = colaRaw ? colaRaw.split("|").filter(Boolean) : [];
+      while (cola.length > 0) {
+        const nextUrl = cola.shift();
+        if (nextUrl && imgEl.src !== nextUrl) {
+          imgEl.setAttribute("data-fallbacks", cola.join("|"));
+          imgEl.src = nextUrl;
+          return;
+        }
       }
+      imgEl.style.opacity = "0";
       if (imgEl.parentElement) {
         imgEl.parentElement.classList.remove("has-img");
       }
-      imgEl.remove();
     }
 
     function normalizarRegistro(raw, index) {
@@ -1450,10 +1468,12 @@
         Number(raw.Precio_M2_USD) ||
         (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
 
-      const rawImg = String(raw.Imagen_URL || "").trim();
+      const rawImg = String(
+        raw.Imagen_URL || raw.imagen_url || raw.Imagen || raw.Foto_URL || raw.Url_Imagen || ""
+      ).trim();
       const driveId = extraerDriveId_(rawImg);
       const imagenUrl = normalizarImagenUrl(rawImg);
-      const imagenFallback = driveId ? `https://lh3.googleusercontent.com/d/${driveId}` : "";
+      const imagenFallbacks = construirRespaldosImagen_(rawImg, driveId);
 
       return {
         id: raw.ID || "ROW-" + index,
@@ -1473,7 +1493,7 @@
         origen: String(raw.Origen || "").trim(),
         descripcion: String(raw.Descripcion || "").trim(),
         imagenUrl,
-        imagenFallback
+        imagenFallbacks
       };
     }
 
@@ -1620,7 +1640,7 @@
               <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
                 ${
                   it.imagenUrl
-                    ? `<img src="${escapeAttr(it.imagenUrl)}" data-fallback="${escapeAttr(it.imagenFallback || "")}" alt="${escapeAttr(it.tipo)}" loading="lazy" decoding="async" onerror="manejarErrorImagen_(this)" />`
+                    ? `<img src="${escapeAttr(it.imagenUrl)}" data-fallbacks="${escapeAttr(it.imagenFallbacks || "")}" alt="${escapeAttr(it.tipo)}" decoding="async" onload="this.style.opacity='1'; this.parentElement.classList.add('has-img');" onerror="manejarErrorImagen_(this)" />`
                     : ""
                 }
                 <div class="media-top-badges">
@@ -1808,17 +1828,22 @@
 
       const imgEl = document.getElementById("modalImg");
       if (it.imagenUrl) {
-        imgEl.setAttribute("data-fallback", it.imagenFallback || "");
+        const colaInicial = it.imagenFallbacks ? it.imagenFallbacks.split("|").filter(Boolean) : [];
+        imgEl.setAttribute("data-fallbacks", colaInicial.join("|"));
         imgEl.src = it.imagenUrl;
         imgEl.style.display = "block";
         imgEl.onerror = () => {
-          const fb = imgEl.getAttribute("data-fallback") || "";
-          if (fb && imgEl.src !== fb) {
-            imgEl.setAttribute("data-fallback", "");
-            imgEl.src = fb;
-          } else {
-            imgEl.style.display = "none";
+          const colaRaw = imgEl.getAttribute("data-fallbacks") || "";
+          const cola = colaRaw ? colaRaw.split("|").filter(Boolean) : [];
+          while (cola.length > 0) {
+            const nextUrl = cola.shift();
+            if (nextUrl && imgEl.src !== nextUrl) {
+              imgEl.setAttribute("data-fallbacks", cola.join("|"));
+              imgEl.src = nextUrl;
+              return;
+            }
           }
+          imgEl.style.display = "none";
         };
       } else {
         imgEl.style.display = "none";
