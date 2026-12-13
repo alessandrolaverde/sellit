@@ -1186,7 +1186,7 @@
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
-    const ANCHO_MINIMO_NITIDO_PX = 320;
+    const ANCHO_MINIMO_NITIDO_PX = 1;
 
     const RANGO_REFERENCIA_TIPO = {
       Galpon: { min: 70, max: 1350, refPortalM2: 340 },
@@ -1450,7 +1450,7 @@
       if (!imgEl) return;
       const w = Number(imgEl.naturalWidth) || 0;
       const h = Number(imgEl.naturalHeight) || 0;
-      if (w < ANCHO_MINIMO_NITIDO_PX || h < 140) {
+      if (w < ANCHO_MINIMO_NITIDO_PX || h < 1) {
         imgEl.style.display = "none";
         if (imgEl.parentElement) {
           imgEl.parentElement.classList.remove("has-img");
@@ -1484,7 +1484,17 @@
         (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
 
       const rawImg = String(
-        raw.Imagen_URL || raw.imagen_url || raw.Imagen || raw.Foto_URL || raw.Url_Imagen || ""
+        raw.Imagen_URL ||
+          raw.imagen_url ||
+          raw.Imagen ||
+          raw.imagen ||
+          raw.Foto_URL ||
+          raw.foto_url ||
+          raw.Url_Imagen ||
+          raw.url_imagen ||
+          raw.Media_URL ||
+          raw.media_url ||
+          ""
       ).trim();
       const imagenUrl = normalizarImagenUrl(rawImg);
 
