@@ -1166,7 +1166,7 @@
   <script>
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-    const CACHE_ITEMS_KEY = "sellit_cache_items_v6";
+    const CACHE_ITEMS_KEY = "sellit_cache_items_v4";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
     const ANCHO_MINIMO_NITIDO_PX = 160;
 
@@ -1179,24 +1179,33 @@
       Terreno: { min: 15, max: 1800, refPortalM2: 220 }
     };
 
-    const PATRON_SOLICITUD_OBUSQUEDA =
-      /(busco|buscamos|se\s+busca|estoy\s+buscando|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|requiero|requerimos|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+la\s+compra|para\s+compra|para\s+alquiler|para\s+mi\s+cliente|para\s+cliente|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|presupuesto\s*:)/i;
+    const PATRON_SOLICITUD_EXPLICITA =
+      /\b(solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|requiero|requerimos|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente|presupuesto\s*:)/i;
+
+    const PATRON_REQUERIMIENTO =
+      /\b(requiero|requerimos|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente|presupuesto\s*:)\b/i;
+
+    const PATRON_OFERTA_VENTA_COMERCIAL =
+      /\b(que\s+estabas\s+buscando|tu\s+hogar\s+sonado|tu\s+hogar\s+soñado|precio\s+de\s+oportunidad|oportunidad\s+de\s+inversion|oportunidad\s+de\s+inversión|captador|en\s+venta|se\s+vende)\b/i;
+
+    const PATRON_CARACTERISTICAS_INMUEBLE =
+      /\b(habitacion|habitación|habitaciones|bano|baño|banos|baños|tanque|planta\s+electrica|planta\s+eléctrica|estacionamiento|vigilancia\s+24h|m2|m²)\b/i;
 
     const PATRON_RESIDENCIAL_EXPLICITO =
-      /(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|apartamento|apartamentos|apto|aptos|apartaestudio|penthouse|habitacion|habitación|habitaciones|cuartos)/i;
+      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|apartamento|apartamentos|apto|aptos|apartaestudio|penthouse|habitacion|habitación|habitaciones|cuartos)\b/i;
 
     const PATRON_GALPON_REAL =
-      /(galpon|galpón|galpones|galponero|nave\s+industrial|naves\s+industriales|centro\s+de\s+almacenaje|galpon\s+de\s+almacenamiento|galpón\s+de\s+almacenamiento|centro\s+industrial|cc\s+industrial|complejo\s+industrial|parque\s+industrial|deposito\s+industrial|depósito\s+industrial|almacen\s+industrial|almacén\s+industrial|warehouse|cavas\s+de\s+refrigeracion|cavas\s+de\s+refrigeración|gandolas)/i;
+      /\b(galpon|galpón|galpones|galponero|nave\s+industrial|naves\s+industriales|centro\s+de\s+almacenaje|galpon\s+de\s+almacenamiento|galpón\s+de\s+almacenamiento|centro\s+industrial|cc\s+industrial|complejo\s+industrial|parque\s+industrial|deposito\s+industrial|depósito\s+industrial|almacen\s+industrial|almacén\s+industrial|warehouse|cavas\s+de\s+refrigeracion|cavas\s+de\s+refrigeración|gandolas)\b/i;
 
     const PATRON_LOCAL =
-      /(local|locales|local\s+comercial|locales\s+comerciales|centro\s+comercial|c\.c\.|fondo\s+de\s+comercio|retail)/i;
-    const PATRON_OFICINA = /(oficina|oficinas|consultorio|consultorios)/i;
+      /\b(local|locales|local\s+comercial|locales\s+comerciales|centro\s+comercial|c\.c\.|fondo\s+de\s+comercio|retail)\b/i;
+    const PATRON_OFICINA = /\b(oficina|oficinas|consultorio|consultorios)\b/i;
     const PATRON_APTO =
-      /(apartamento|apartamentos|apto|aptos|apartaestudio|penthouse)/i;
+      /\b(apartamento|apartamentos|apto|aptos|apartaestudio|penthouse)\b/i;
     const PATRON_CASA =
-      /(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|habitacion|habitación)/i;
+      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|habitacion|habitación)\b/i;
     const PATRON_TERRENO =
-      /(terreno|parcela|lote|finca|hacienda|fundo|granja|solar)/i;
+      /\b(terreno|parcela|lote|finca|hacienda|fundo|granja|solar)\b/i;
 
     const MAPA_TIPO_NORMALIZADO = {
       galpon: "Galpon",
@@ -1309,11 +1318,9 @@
 
     function claveCaptador_(item) {
       const tel = String(item.telefono || "").replace(/\D/g, "");
+      if (tel) return "tel:" + tel;
       const corr = norm(item.corredor);
-      if (tel && corr && corr !== "corredor") return `tel:${tel}|corr:${corr}`;
-      if (tel) return `tel:${tel}`;
-      if (corr && corr !== "corredor") return `corr:${corr}`;
-      return "";
+      return corr ? "corr:" + corr : "";
     }
 
     function firmaCaptacion_(item) {
@@ -1321,17 +1328,19 @@
         .replace(/\[imagen sin texto\]/g, "")
         .replace(/\s+/g, " ")
         .trim()
-        .slice(0, 220);
+        .slice(0, 180);
 
       if (descLimpia && !esRegistroSinTextoReal_(descLimpia)) {
         return `txt:${descLimpia}|tipo:${norm(item.tipo)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
       }
 
-      return `id:${norm(item.id)}|tipo:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
+      return `vacio:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
     }
 
     function detectarCategoriaReal(raw) {
       const catHoja = String(raw.Categoria || raw.categoria || "").toUpperCase().trim();
+      const opHoja = norm(raw.Operacion || raw.operacion || "");
+      const precioNum = Number(raw.Precio_USD || raw.precio_usd || 0) || 0;
       const desc = String(raw.Descripcion || raw.descripcion || "");
       const texto = norm(
         [
@@ -1347,15 +1356,26 @@
         return "VENDIDA";
       }
 
-      if (PATRON_SOLICITUD_OBUSQUEDA.test(texto)) {
+      if (PATRON_SOLICITUD_EXPLICITA.test(texto)) {
         return "REQUERIMIENTO";
       }
 
-      if (catHoja === "REQUERIMIENTO") {
+      const pareceOfertaVenta =
+        opHoja.includes("venta") ||
+        opHoja.includes("disponible") ||
+        precioNum > 0 ||
+        PATRON_OFERTA_VENTA_COMERCIAL.test(texto) ||
+        PATRON_CARACTERISTICAS_INMUEBLE.test(texto);
+
+      if (pareceOfertaVenta) {
+        return catHoja === "REQUERIMIENTO" ? "INVENTARIO" : (catHoja || "INVENTARIO");
+      }
+
+      if (catHoja === "REQUERIMIENTO" || PATRON_REQUERIMIENTO.test(texto)) {
         return "REQUERIMIENTO";
       }
 
-      return "INVENTARIO";
+      return catHoja || "INVENTARIO";
     }
 
     function inferirTipoReal(raw) {
@@ -1372,28 +1392,20 @@
       const tNorm = norm(tipoHoja);
       if (MAPA_TIPO_NORMALIZADO[tNorm]) {
         if (MAPA_TIPO_NORMALIZADO[tNorm] === "Galpon" && tieneResidencialEnDesc && !tieneGalponEnDesc) {
-          if (/ apartoquinta /i.test(textoDesc)) return "Apartoquinta";
-          if (/ casa\s+quinta /i.test(textoDesc)) return "Casa Quinta";
-          if (/ townhouse /i.test(textoDesc)) return "Townhouse";
-          if (/ penthouse /i.test(textoDesc)) return "Penthouse";
-          if (/ quinta /i.test(textoDesc)) return "Quinta";
-          if (/ villa /i.test(textoDesc)) return "Villa";
-          if (/ anexo /i.test(textoDesc)) return "Anexo";
-          if (PATRON_APTO.test(textoDesc)) return "Apartamento";
           return "Casa";
         }
         return MAPA_TIPO_NORMALIZADO[tNorm];
       }
 
       if (tieneResidencialEnDesc && !tieneGalponEnDesc) {
-        if (/ apartoquinta /i.test(textoDesc)) return "Apartoquinta";
-        if (/ casa\s+quinta /i.test(textoDesc)) return "Casa Quinta";
-        if (/ townhouse /i.test(textoDesc)) return "Townhouse";
-        if (/ penthouse /i.test(textoDesc)) return "Penthouse";
-        if (/ quinta /i.test(textoDesc)) return "Quinta";
-        if (/ villa /i.test(textoDesc)) return "Villa";
-        if (/ anexo /i.test(textoDesc)) return "Anexo";
-        if (/ habitacion /i.test(textoDesc)) return "Habitacion";
+        if (/\bapartoquinta\b/i.test(textoDesc)) return "Apartoquinta";
+        if (/\bcasa\s+quinta\b/i.test(textoDesc)) return "Casa Quinta";
+        if (/\btownhouse\b/i.test(textoDesc)) return "Townhouse";
+        if (/\bpenthouse\b/i.test(textoDesc)) return "Penthouse";
+        if (/\bquinta\b/i.test(textoDesc)) return "Quinta";
+        if (/\bvilla\b/i.test(textoDesc)) return "Villa";
+        if (/\banexo\b/i.test(textoDesc)) return "Anexo";
+        if (/\bhabitacion\b/i.test(textoDesc)) return "Habitacion";
         if (PATRON_APTO.test(textoDesc)) return "Apartamento";
         return "Casa";
       }
@@ -1412,30 +1424,12 @@
       if (!tipoSeleccionado || tipoSeleccionado === "TODOS") return true;
       const sel = norm(tipoSeleccionado);
       const tipoIt = norm(item.tipo);
-      const textoDesc = norm(item.descripcion);
-
+      if (tipoIt === sel) return true;
       if (sel === "galpon") {
-        if (PATRON_RESIDENCIAL_EXPLICITO.test(textoDesc) && !PATRON_GALPON_REAL.test(textoDesc)) {
-          return false;
-        }
-        if (tipoIt === "galpon" || tipoIt === "nave industrial") return true;
         const blob = norm([item.tipo, item.ubicacion, item.descripcion].join(" "));
-        return PATRON_GALPON_REAL.test(blob);
+        return PATRON_GALPON_REAL.test(blob) && !PATRON_RESIDENCIAL_EXPLICITO.test(blob);
       }
-
-      return tipoIt === sel;
-    }
-
-    function coincideConOperacionFiltro_(item, opSeleccionada) {
-      if (!opSeleccionada) return true;
-      const opIt = norm(item.operacion);
-      if (opSeleccionada === "venta") {
-        return opIt.includes("venta") || opIt.includes("disponible") || (!opIt.includes("alquiler") && Number(item.precio) > 0);
-      }
-      if (opSeleccionada === "alquiler") {
-        return opIt.includes("alquiler");
-      }
-      return opIt.includes(opSeleccionada);
+      return false;
     }
 
     function esUbicacionLimpia(valor) {
@@ -1443,7 +1437,7 @@
       if (!s || norm(s) === "sin ubicacion") return false;
       if (s.length > 48) return false;
       if (/[✅🟢🔵🟡🔴📍📌🏢🏠🔑💰★☆]/.test(s)) return false;
-      if (/(venta|alquiler|se alquila|se vende|solicitud|solicito|busco|metraje|habitaciones|baños|estacionamiento|oportunidad de inversion|sky group|remac|remax)/i.test(s)) {
+      if (/\b(venta|alquiler|se alquila|se vende|solicitud|solicito|busco|metraje|habitaciones|baños|estacionamiento|oportunidad de inversion|sky group|remac|remax)\b/i.test(s)) {
         return false;
       }
       return true;
@@ -1464,7 +1458,7 @@
 
       const desc = String(raw.Descripcion || "");
       const m = desc.match(
-        /(?:urb\.?|urbanizacion|urbanización|res\.?|residencias|c\.c\.?|sector)\s+([a-z0-9áéíóúñü\s-]{3,28})/i
+        /\b(?:urb\.?|urbanizacion|urbanización|res\.?|residencias|c\.c\.?|sector)\s+([a-z0-9áéíóúñü\s-]{3,28})/i
       );
       if (m && esUbicacionLimpia(m[0])) return m[0].trim();
       return "Sin ubicación";
@@ -1532,4 +1526,635 @@
         return;
       }
       imgEl.style.display = "none";
-      if
+      if (imgEl.parentElement) {
+        imgEl.parentElement.classList.remove("has-img");
+      }
+    }
+
+    function normalizarRegistro(raw, index) {
+      const tipo = inferirTipoReal(raw);
+      const categoria = detectarCategoriaReal(raw);
+      const operacion = String(raw.Operacion || "DISPONIBLE").trim() || "DISPONIBLE";
+      const ubicacion = extraerUbicacionVisible(raw);
+      const m2 = Number(raw.Metraje_M2) || 0;
+      const terrenoM2 = Number(raw.Metraje_Terreno_M2) || 0;
+      const precio = Number(raw.Precio_USD) || 0;
+      const precioM2 =
+        Number(raw.Precio_M2_USD) ||
+        (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
+
+      const rawImg = String(
+        raw.Imagen_URL ||
+          raw.imagen_url ||
+          raw.Imagen ||
+          raw.imagen ||
+          raw.Foto_URL ||
+          raw.foto_url ||
+          raw.Url_Imagen ||
+          raw.url_imagen ||
+          raw.Media_URL ||
+          raw.media_url ||
+          ""
+      ).trim();
+      const imagenUrl = normalizarImagenUrl(rawImg);
+
+      return {
+        id: raw.ID || "ROW-" + index,
+        fecha: raw.Fecha || "",
+        categoria,
+        operacion,
+        tipo,
+        ubicacion,
+        zona: String(raw.Zona || ubicacion).trim(),
+        ciudad: String(raw.Ciudad_Municipio || "").trim(),
+        m2,
+        terrenoM2,
+        precio,
+        precioM2,
+        corredor: String(raw.Corredor || "Corredor").trim(),
+        telefono: String(raw.Telefono || "").replace(/\D/g, ""),
+        origen: String(raw.Origen || "").trim(),
+        descripcion: String(raw.Descripcion || "").trim(),
+        imagenUrl
+      };
+    }
+
+    function limpiarYConsolidarItems_(items) {
+      if (!Array.isArray(items)) return [];
+
+      const vistosPorCaptadorYCaptacion = new Set();
+      const limpios = [];
+
+      for (const it of items) {
+        if (!it || typeof it !== "object") continue;
+
+        const sinTexto = esRegistroSinTextoReal_(it.descripcion);
+        const sinUbicacion = !esUbicacionLimpia(it.ubicacion);
+        const sinPrecio = !(Number(it.precio) > 0);
+
+        if (sinTexto && sinUbicacion && sinPrecio) {
+          continue;
+        }
+
+        const captadorKey = claveCaptador_(it);
+        const captacionKey = firmaCaptacion_(it);
+
+        if (captadorKey && captacionKey) {
+          const parKey = `${captadorKey}::${captacionKey}`;
+          if (vistosPorCaptadorYCaptacion.has(parKey)) {
+            continue;
+          }
+          vistosPorCaptadorYCaptacion.add(parKey);
+        }
+
+        limpios.push(it);
+      }
+
+      return limpios;
+    }
+
+    function formatMoney(num) {
+      if (!num || num <= 0) return "Consultar";
+      return "$" + Number(num).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    function percentile(sortedArr, p) {
+      if (!sortedArr.length) return 0;
+      const idx = (sortedArr.length - 1) * p;
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      if (lo === hi) return sortedArr[lo];
+      return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
+    }
+
+    function setStatus(state, text) {
+      const pill = document.getElementById("statusPill");
+      pill.className = "status-pill " + (state || "");
+      document.getElementById("statusText").textContent = text;
+    }
+
+    function renderSkeletons(count = 6) {
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = Array.from({ length: count })
+        .map(
+          () => `
+            <div class="skeleton-card">
+              <div class="skeleton-block" style="height:175px;"></div>
+              <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1;">
+                <div class="skeleton-block" style="height:12px;width:45%;border-radius:6px;"></div>
+                <div class="skeleton-block" style="height:18px;width:85%;border-radius:6px;"></div>
+                <div class="skeleton-block" style="height:46px;width:100%;border-radius:8px;"></div>
+                <div class="skeleton-block" style="height:28px;width:60%;margin-top:auto;border-radius:6px;"></div>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    function readCachedItems_() {
+      try {
+        const raw = localStorage.getItem(CACHE_ITEMS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? limpiarYConsolidarItems_(parsed) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeCachedItems_(items) {
+      try {
+        localStorage.setItem(CACHE_ITEMS_KEY, JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    function populateZonaFilter() {
+      const select = document.getElementById("zonaFilter");
+      const current = select.value;
+      const counts = new Map();
+      allItems.forEach((it) => {
+        if (esUbicacionLimpia(it.ubicacion)) {
+          counts.set(it.ubicacion, (counts.get(it.ubicacion) || 0) + 1);
+        }
+      });
+
+      const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      select.innerHTML = '<option value="">Ubicación / Zona (Todas)</option>';
+      sorted.forEach(([z, c]) => {
+        const opt = document.createElement("option");
+        opt.value = z;
+        opt.textContent = `${z} (${c})`;
+        select.appendChild(opt);
+      });
+      select.value = current;
+    }
+
+    function applyFilters() {
+      const q = norm(document.getElementById("searchInput").value);
+      const op = norm(document.getElementById("opFilter").value);
+      const zona = document.getElementById("zonaFilter").value;
+      const showInv = document.getElementById("chkInventario").checked;
+      const showReq = document.getElementById("chkRequerimiento").checked;
+      const minP = parseFloat(document.getElementById("minPriceInput").value);
+      const maxP = parseFloat(document.getElementById("maxPriceInput").value);
+
+      filteredItems = allItems.filter((it) => {
+        const esReq = it.categoria === "REQUERIMIENTO";
+        if (esReq && !showReq) return false;
+        if (!esReq && !showInv) return false;
+
+        if (!coincideConTipoFiltro_(it, currentTypeTab)) return false;
+
+        if (op && !norm(it.operacion).includes(op)) return false;
+        if (zona && it.ubicacion !== zona) return false;
+
+        if (!isNaN(minP) && minP > 0 && (!it.precio || it.precio < minP)) return false;
+        if (!isNaN(maxP) && maxP > 0 && (!it.precio || it.precio > maxP)) return false;
+
+        if (q) {
+          const blob = norm(
+            [it.tipo, formatearTipoVisible_(it.tipo), it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
+          );
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      currentPage = 1;
+      renderCards();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById("cardsGrid");
+      const total = filteredItems.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const slice = filteredItems.slice(start, start + PAGE_SIZE);
+
+      document.getElementById("resultsCount").textContent =
+        `Mostrando ${total === 0 ? 0 : start + 1}–${Math.min(start + PAGE_SIZE, total)} de ${total.toLocaleString("en-US")}`;
+      document.getElementById("pageIndicator").textContent = `Página ${currentPage} de ${totalPages}`;
+      document.getElementById("pageInfo").textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+
+      if (slice.length === 0) {
+        grid.innerHTML =
+          '<div class="empty-state"><strong>No hay fichas con estos filtros.</strong><p style="margin-top:6px;font-size:13px;">Prueba cambiando el tipo de inmueble o limpiando la búsqueda.</p></div>';
+        return;
+      }
+
+      grid.innerHTML = slice
+        .map((it, idx) => {
+          const tipoVisible = formatearTipoVisible_(it.tipo);
+          const catClass =
+            it.categoria === "REQUERIMIENTO"
+              ? "req"
+              : it.categoria === "VENDIDA"
+                ? "vendida"
+                : "";
+          const m2Chip =
+            it.m2 > 0
+              ? `<span class="chip">${it.m2.toLocaleString("en-US")} m²</span>`
+              : it.terrenoM2 > 0
+                ? `<span class="chip">${it.terrenoM2.toLocaleString("en-US")} m² terr.</span>`
+                : "";
+          const pm2Chip =
+            it.precioM2 > 0 && norm(it.operacion).includes("venta")
+              ? `<span class="chip">$${it.precioM2.toLocaleString("en-US")}/m²</span>`
+              : "";
+
+          const originUrl = getOriginUrl(it);
+          const waUrl = buildWhatsAppUrl(it);
+
+          return `
+            <article class="card">
+              <div class="card-media">
+                ${
+                  it.imagenUrl
+                    ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(tipoVisible)}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />`
+                    : ""
+                }
+                <div class="media-top-badges">
+                  <span class="badge-op">${escapeAttr(it.operacion)}</span>
+                  <span class="badge-cat ${catClass}">${escapeAttr(it.categoria)}</span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="kicker-zona">${escapeAttr(it.ubicacion)}</div>
+                <div class="card-title">${escapeAttr(tipoVisible)} · ${escapeAttr(it.ubicacion)}</div>
+                <div class="chips-row">
+                  ${m2Chip}
+                  ${pm2Chip}
+                </div>
+                <div class="agent-box">${escapeAttr(it.corredor)}${it.telefono ? " · " + escapeAttr(it.telefono) : ""}</div>
+                <p class="card-desc">${escapeAttr(it.descripcion || "Sin descripción detallada.")}</p>
+                <div class="card-footer">
+                  <div class="price">
+                    ${formatMoney(it.precio)}
+                    <small>${escapeAttr(it.operacion)}</small>
+                  </div>
+                  <div class="card-actions">
+                    <a class="btn-wa" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <button class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-origin">
+                <span class="card-origin-label">Salió de SELLit</span>
+                <a class="card-origin-link" href="${escapeAttr(originUrl)}" target="_blank" rel="noopener noreferrer">
+                  ${escapeAttr(originUrl.replace(/^https?:\/\//, ""))}
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderComparative() {
+      const rango = RANGO_REFERENCIA_TIPO[compType] || RANGO_REFERENCIA_TIPO.Galpon;
+
+      const baseTipo = allItems.filter(
+        (it) =>
+          it.categoria === "INVENTARIO" &&
+          coincideConTipoFiltro_(it, compType) &&
+          norm(it.operacion).includes("venta") &&
+          it.precio > 0 &&
+          it.m2 >= 20 &&
+          it.precioM2 >= rango.min &&
+          it.precioM2 <= rango.max
+      );
+
+      const muestrasSegmento = compZone
+        ? baseTipo.filter((it) => it.ubicacion === compZone)
+        : baseTipo.filter((it) => esUbicacionLimpia(it.ubicacion));
+
+      const sortedVals = muestrasSegmento.map((x) => x.precioM2).sort((a, b) => a - b);
+
+      const medianaMercado = sortedVals.length > 0 ? Math.round(percentile(sortedVals, 0.5)) : 0;
+      const closingMediana =
+        medianaMercado > 0 ? Math.round(medianaMercado * FACTOR_CIERRE_ESTIMADO) : 0;
+
+      const p25 = Math.round(percentile(sortedVals, 0.25) * FACTOR_CIERRE_ESTIMADO);
+      const p50 = Math.round(percentile(sortedVals, 0.5) * FACTOR_CIERRE_ESTIMADO);
+      const p75 = Math.round(percentile(sortedVals, 0.75) * FACTOR_CIERRE_ESTIMADO);
+
+      const tipoLabel =
+        compType === "Galpon"
+          ? "Galpones"
+          : compType === "Casa"
+            ? "Casas"
+            : compType === "Apartamento"
+              ? "Apartamentos"
+              : compType === "Local"
+                ? "Locales"
+                : "Terrenos";
+
+      document.getElementById("compScopeLabel").textContent = compZone
+        ? `${tipoLabel} · ${compZone}`
+        : `${tipoLabel} · Todas las ciudades`;
+      document.getElementById("resetCompZoneBtn").style.display = compZone ? "inline" : "none";
+
+      document.getElementById("avgUsdM2").textContent =
+        medianaMercado > 0 ? `$${medianaMercado.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("closingUsdM2").textContent =
+        closingMediana > 0 ? `$${closingMediana.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("compSampleMeta").textContent = compZone
+        ? `${muestrasSegmento.length} muestras en ${compZone}`
+        : `${muestrasSegmento.length} muestras con ubicación`;
+
+      document.getElementById("bandLow").textContent = p25 > 0 ? `$${p25.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("bandMid").textContent = p50 > 0 ? `$${p50.toLocaleString("en-US")}` : "N/D";
+      document.getElementById("bandHigh").textContent = p75 > 0 ? `$${p75.toLocaleString("en-US")}` : "N/D";
+
+      const byZone = new Map();
+      baseTipo
+        .filter((it) => esUbicacionLimpia(it.ubicacion))
+        .forEach((it) => {
+          const z = it.ubicacion;
+          if (!byZone.has(z)) byZone.set(z, []);
+          byZone.get(z).push(it.precioM2);
+        });
+
+      const rows = Array.from(byZone.entries())
+        .map(([z, vals]) => {
+          const ord = vals.slice().sort((a, b) => a - b);
+          const med = Math.round(percentile(ord, 0.5));
+          return {
+            zona: z,
+            count: ord.length,
+            marketMed: med,
+            closingMed: Math.round(med * FACTOR_CIERRE_ESTIMADO)
+          };
+        })
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 8);
+
+      const tbody = document.getElementById("zoneStatsBody");
+      const chartList = document.getElementById("zoneChartList");
+
+      if (rows.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="3" style="color:#64748b;padding:10px 4px;">Sin suficientes muestras en venta para este tipo.</td></tr>';
+        chartList.innerHTML =
+          '<div style="font-size:11px;color:#64748b;">No hay datos suficientes para graficar este segmento.</div>';
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (r) => `
+            <tr class="${compZone === r.zona ? "active-zone" : ""}" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+              <td><strong>${escapeAttr(r.zona)}</strong></td>
+              <td>${r.count}</td>
+              <td style="text-align:right;font-weight:700;">$${r.closingMed.toLocaleString("en-US")}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const maxVal = Math.max(...rows.map((r) => r.marketMed), 1);
+      chartList.innerHTML = rows
+        .map((r) => {
+          const pct = Math.max(8, Math.round((r.marketMed / maxVal) * 100));
+          return `
+            <div class="dist-row" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+              <div class="dist-meta">
+                <span><strong>${escapeAttr(r.zona)}</strong> (${r.count})</span>
+                <span><strong>$${r.marketMed.toLocaleString("en-US")}/m²</strong></span>
+              </div>
+              <div class="dist-track">
+                <div class="dist-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function filterByZoneFromSidebar(zona) {
+      compZone = compZone === zona ? "" : zona;
+      currentTypeTab = compType;
+      document.getElementById("typeSelect").value = compType;
+      document.getElementById("zonaFilter").value = compZone;
+      applyFilters();
+      renderComparative();
+    }
+
+    function openDetail(filteredIdx) {
+      const it = filteredItems[filteredIdx];
+      if (!it) return;
+
+      const tipoVisible = formatearTipoVisible_(it.tipo);
+
+      document.getElementById("modalBadges").textContent =
+        `${it.categoria} · ${it.operacion.toUpperCase()} · ${tipoVisible.toUpperCase()}`;
+      document.getElementById("modalTitle").textContent = `${tipoVisible} en ${it.ubicacion}`;
+      document.getElementById("modalSub").textContent =
+        `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"} · Salió de SELLit (${getOriginUrl(it).replace(/^https?:\/\//, "")})`;
+
+      const imgEl = document.getElementById("modalImg");
+      if (it.imagenUrl) {
+        imgEl.dataset.fallbackTried = "";
+        imgEl.onload = () => {
+          const w = Number(imgEl.naturalWidth) || 0;
+          const h = Number(imgEl.naturalHeight) || 0;
+          if (w < ANCHO_MINIMO_NITIDO_PX || h < 1) {
+            const fb = obtenerFallbackImagen_(imgEl);
+            if (fb) {
+              imgEl.src = fb;
+              return;
+            }
+            imgEl.style.display = "none";
+            return;
+          }
+          imgEl.style.display = "block";
+        };
+        imgEl.onerror = () => {
+          const fb = obtenerFallbackImagen_(imgEl);
+          if (fb) {
+            imgEl.src = fb;
+            return;
+          }
+          imgEl.style.display = "none";
+        };
+        imgEl.src = it.imagenUrl;
+        imgEl.style.display = "block";
+      } else {
+        imgEl.style.display = "none";
+      }
+
+      const cierreEstM2 =
+        it.precioM2 > 0 ? Math.round(it.precioM2 * FACTOR_CIERRE_ESTIMADO) : 0;
+
+      const metrics = [
+        `<span class="chip">Precio: ${formatMoney(it.precio)}</span>`,
+        it.m2 > 0 ? `<span class="chip">Construcción: ${it.m2} m²</span>` : "",
+        it.terrenoM2 > 0 ? `<span class="chip">Terreno: ${it.terrenoM2} m²</span>` : "",
+        it.precioM2 > 0 ? `<span class="chip">Mercado: $${it.precioM2}/m²</span>` : "",
+        cierreEstM2 > 0 ? `<span class="chip">Cierre est.: ~$${cierreEstM2}/m²</span>` : ""
+      ].filter(Boolean);
+      document.getElementById("modalMetrics").innerHTML = metrics.join("");
+
+      document.getElementById("modalDesc").textContent = it.descripcion || "Sin descripción.";
+      document.getElementById("modalContact").textContent =
+        `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`;
+
+      const waBtn = document.getElementById("modalWhatsappBtn");
+      if (it.telefono) {
+        waBtn.href = buildWhatsAppUrl(it);
+        waBtn.style.display = "inline-block";
+      } else {
+        waBtn.style.display = "none";
+      }
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    async function loadData() {
+      const savedUrl =
+        localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL;
+      document.getElementById("apiUrlInput").value = savedUrl;
+
+      const cached = readCachedItems_();
+      if (cached.length > 0 && allItems.length === 0) {
+        allItems = cached;
+        populateZonaFilter();
+        applyFilters();
+        renderComparative();
+      } else if (allItems.length === 0) {
+        renderSkeletons(6);
+      }
+
+      if (!savedUrl) {
+        setStatus("error", "Falta URL /exec");
+        document.getElementById("configBar").classList.add("open");
+        return;
+      }
+
+      setStatus("loading", cached.length > 0 ? "Sincronizando..." : "Conectando...");
+      try {
+        const resp = await fetch(savedUrl);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        if (!Array.isArray(data)) throw new Error("Respuesta no válida");
+
+        const normalizados = data.map((r, i) => normalizarRegistro(r, i)).reverse();
+        allItems = limpiarYConsolidarItems_(normalizados);
+        writeCachedItems_(allItems);
+        setStatus("", `Conectado · ${allItems.length.toLocaleString("en-US")} reg.`);
+        populateZonaFilter();
+        applyFilters();
+        renderComparative();
+      } catch (err) {
+        setStatus("error", cached.length > 0 ? "Sin red · Mostrando caché" : "Error de conexión");
+        console.error(err);
+      }
+    }
+
+    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
+      document.getElementById("configBar").classList.toggle("open");
+    });
+
+    document.getElementById("saveUrlBtn").addEventListener("click", () => {
+      const val = document.getElementById("apiUrlInput").value.trim();
+      localStorage.setItem("sellit_apps_script_url", val);
+      document.getElementById("configBar").classList.remove("open");
+      loadData();
+    });
+
+    document.getElementById("reloadBtn").addEventListener("click", loadData);
+
+    document.getElementById("typeSelect").addEventListener("change", (e) => {
+      currentTypeTab = e.target.value;
+      const mappedComp = MAPA_COMP_TIPO[currentTypeTab];
+      if (mappedComp) {
+        compType = mappedComp;
+        document.querySelectorAll("#compTabs .comp-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ctype === compType);
+        });
+        renderComparative();
+      }
+      applyFilters();
+    });
+
+    document.querySelectorAll("#compTabs .comp-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#compTabs .comp-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        compType = btn.dataset.ctype;
+        renderComparative();
+      });
+    });
+
+    document.getElementById("resetCompZoneBtn").addEventListener("click", () => {
+      compZone = "";
+      document.getElementById("zonaFilter").value = "";
+      applyFilters();
+      renderComparative();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", applyFilters);
+    document.getElementById("opFilter").addEventListener("change", applyFilters);
+    document.getElementById("zonaFilter").addEventListener("change", () => {
+      compZone = document.getElementById("zonaFilter").value;
+      applyFilters();
+      renderComparative();
+    });
+    document.getElementById("chkInventario").addEventListener("change", applyFilters);
+    document.getElementById("chkRequerimiento").addEventListener("change", applyFilters);
+    document.getElementById("minPriceInput").addEventListener("input", applyFilters);
+    document.getElementById("maxPriceInput").addEventListener("input", applyFilters);
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("opFilter").value = "";
+      document.getElementById("zonaFilter").value = "";
+      document.getElementById("chkInventario").checked = true;
+      document.getElementById("chkRequerimiento").checked = true;
+      document.getElementById("minPriceInput").value = "";
+      document.getElementById("maxPriceInput").value = "";
+      compZone = "";
+      currentTypeTab = "TODOS";
+      document.getElementById("typeSelect").value = "TODOS";
+      applyFilters();
+      renderComparative();
+    });
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCards();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCards();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") {
+        document.getElementById("detailModal").classList.remove("open");
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
