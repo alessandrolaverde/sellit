@@ -1753,6 +1753,7 @@
         document.getElementById("agentWorkspaceModal").classList.remove("open");
         document.getElementById("adminPanelModal").classList.remove("open");
         document.getElementById("agentModal").classList.remove("open");
+        document.getElementById("configBar").classList.remove("open");
         const chkReq = document.getElementById("chkRequerimiento");
         if (chkReq) chkReq.checked = false;
         actualizarRolesUI_();
@@ -1799,15 +1800,32 @@
       }
 
       function actualizarRolesUI_() {
+        const btnCliente = document.getElementById("btnCliente");
         const btnAgente = document.getElementById("btnSoyAgente");
         const btnAdmin = document.getElementById("btnAdminPanel");
         const btnLogout = document.getElementById("btnCerrarSesion");
+        const toggleConfigBtn = document.getElementById("toggleConfigBtn");
+        const reloadBtn = document.getElementById("reloadBtn");
+        const configBar = document.getElementById("configBar");
         const wsAdminBtn = document.getElementById("wsAbrirAdminBtn");
         const lblChkReq = document.getElementById("lblChkRequerimiento");
         const chkReq = document.getElementById("chkRequerimiento");
 
         const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
+
+        if (btnCliente) {
+          btnCliente.style.display = hasSession ? "inline-flex" : "none";
+        }
+        if (toggleConfigBtn) {
+          toggleConfigBtn.style.display = hasSession ? "inline-flex" : "none";
+        }
+        if (reloadBtn) {
+          reloadBtn.style.display = hasSession ? "inline-flex" : "none";
+        }
+        if (!hasSession && configBar) {
+          configBar.classList.remove("open");
+        }
 
         if (btnAgente) {
           if (hasSession) {
@@ -2773,7 +2791,9 @@
 
           if (!savedUrl) {
             setStatus("error", "Falta URL /exec");
-            document.getElementById("configBar").classList.add("open");
+            if (tieneSesionActiva_()) {
+              document.getElementById("configBar").classList.add("open");
+            }
             return;
           }
 
