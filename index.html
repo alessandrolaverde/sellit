@@ -1270,7 +1270,7 @@
               <input type="checkbox" id="chkInventario" checked />
               <span>Inventario</span>
             </label>
-            <label class="check-pill">
+            <label class="check-pill" id="lblChkRequerimiento">
               <input type="checkbox" id="chkRequerimiento" checked />
               <span>Requerimiento</span>
             </label>
@@ -1536,6 +1536,7 @@
     (() => {
       const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtRX9Gkm1voiFFOis7he5qVBlaTj2F4bvPu8ZbKED1mzX7HB5a44l_SJtyCTSvOccl/exec";
       const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
+      // Cambia este número por el único teléfono al que quieres que redirijan las tarjetas en vista pública
       const SELLIT_WHATSAPP_CLIENTE = "584144313935";
       const ADMIN_USERS = ["alessandro", "alessandro laverde", "admin"];
       const CACHE_ITEMS_KEY = "sellit_cache_items_v9";
@@ -1649,6 +1650,10 @@
         adminAgents: []
       };
 
+      function tieneSesionActiva_() {
+        return Boolean(state.agentSession && state.agentSession.usuario);
+      }
+
       function norm(str) {
         return String(str || "")
           .toLowerCase()
@@ -1687,14 +1692,24 @@
       }
 
       function buildWhatsAppUrl(item) {
-        const phone = String(item.telefono || "").replace(/\D/g, "");
+        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
+        const agentPhone = String(item.telefono || "").replace(/\D/g, "");
+        const phone = tieneSesionActiva_() ? agentPhone : publicPhone;
+
         const originUrl = getOriginUrl(item);
         const tipoTexto = formatearTipoVisible_(item.tipo);
-        const msg = [
-          `Hola ${item.corredor || "asesor"}, vi tu publicación en SELLit sobre: ${tipoTexto} en ${item.ubicacion}.`,
-          "¿Sigue disponible?",
-          `Salió de SELLit: ${originUrl}`
-        ].join("\n");
+        const msg = tieneSesionActiva_()
+          ? [
+              `Hola ${item.corredor || "asesor"}, vi tu publicación en SELLit sobre: ${tipoTexto} en ${item.ubicacion}.`,
+              "¿Sigue disponible?",
+              `Salió de SELLit: ${originUrl}`
+            ].join("\n")
+          : [
+              `Hola, vi esta propiedad en SELLit: ${tipoTexto} en ${item.ubicacion}.`,
+              "Quisiera más información.",
+              `Salió de SELLit: ${originUrl}`
+            ].join("\n");
+
         const encoded = encodeURIComponent(msg);
         return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
       }
@@ -1722,7 +1737,12 @@
           localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(sessionObj));
         } catch (_) {}
         registrarOActualizarAsesorAdmin_(sessionObj);
+        const chkReq = document.getElementById("chkRequerimiento");
+        if (chkReq) chkReq.checked = true;
         actualizarRolesUI_();
+        state.currentPage = 1;
+        applyFilters();
+        renderComparative();
       }
 
       function cerrarSesionAgente_() {
@@ -1733,6 +1753,8 @@
         document.getElementById("agentWorkspaceModal").classList.remove("open");
         document.getElementById("adminPanelModal").classList.remove("open");
         document.getElementById("agentModal").classList.remove("open");
+        const chkReq = document.getElementById("chkRequerimiento");
+        if (chkReq) chkReq.checked = false;
         actualizarRolesUI_();
         state.currentPage = 1;
         applyFilters();
@@ -1781,8 +1803,10 @@
         const btnAdmin = document.getElementById("btnAdminPanel");
         const btnLogout = document.getElementById("btnCerrarSesion");
         const wsAdminBtn = document.getElementById("wsAbrirAdminBtn");
+        const lblChkReq = document.getElementById("lblChkRequerimiento");
+        const chkReq = document.getElementById("chkRequerimiento");
 
-        const hasSession = Boolean(state.agentSession && state.agentSession.usuario);
+        const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
 
         if (btnAgente) {
@@ -1805,6 +1829,12 @@
         }
         if (wsAdminBtn) {
           wsAdminBtn.style.display = isAdmin ? "inline-flex" : "none";
+        }
+        if (lblChkReq) {
+          lblChkReq.style.display = hasSession ? "inline-flex" : "none";
+        }
+        if (!hasSession && chkReq) {
+          chkReq.checked = false;
         }
       }
 
@@ -2383,16 +2413,18 @@
       }
 
       function applyFilters() {
+        const hasSession = tieneSesionActiva_();
         const q = norm(document.getElementById("searchInput").value);
         const op = norm(document.getElementById("opFilter").value);
         const zona = document.getElementById("zonaFilter").value;
         const showInv = document.getElementById("chkInventario").checked;
-        const showReq = document.getElementById("chkRequerimiento").checked;
+        const showReq = hasSession && document.getElementById("chkRequerimiento").checked;
         const minP = parseFloat(document.getElementById("minPriceInput").value);
         const maxP = parseFloat(document.getElementById("maxPriceInput").value);
 
         state.filteredItems = state.allItems.filter((it) => {
           const esReq = it.categoria === "REQUERIMIENTO";
+          if (esReq && !hasSession) return false;
           if (esReq && !showReq) return false;
           if (!esReq && !showInv) return false;
 
@@ -2438,6 +2470,9 @@
           return;
         }
 
+        const hasSession = tieneSesionActiva_();
+        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
+
         grid.innerHTML = slice
           .map((it, idx) => {
             const tipoVisible = formatearTipoVisible_(it.tipo);
@@ -2460,6 +2495,9 @@
 
             const originUrl = getOriginUrl(it);
             const waUrl = buildWhatsAppUrl(it);
+            const contactoTexto = hasSession
+              ? `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`
+              : `Asesor SELLit${publicPhone ? " · +" + publicPhone : ""}`;
 
             return `
               <article class="card">
@@ -2482,7 +2520,7 @@
                     ${m2Chip}
                     ${pm2Chip}
                   </div>
-                  <div class="agent-box">${escapeAttr(it.corredor)}${it.telefono ? " · " + escapeAttr(it.telefono) : ""}</div>
+                  <div class="agent-box">${escapeAttr(contactoTexto)}</div>
                   <p class="card-desc">${escapeAttr(it.descripcion || "Sin descripción detallada.")}</p>
                   <div class="card-footer">
                     <div class="price">
@@ -2498,7 +2536,7 @@
 
                 <div class="card-origin">
                   <span class="card-origin-label">Salió de SELLit</span>
-                  <a class="card-origin-link" href="${escapeAttr(originUrl)}" target="_blank" rel="noopener noreferrer">
+                  <a class="card-origin-link" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">
                     ${escapeAttr(originUrl.replace(/^https?:\/\//, ""))}
                   </a>
                 </div>
@@ -2643,6 +2681,8 @@
         const it = state.filteredItems[filteredIdx];
         if (!it) return;
 
+        const hasSession = tieneSesionActiva_();
+        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
         const tipoVisible = formatearTipoVisible_(it.tipo);
 
         document.getElementById("modalBadges").textContent =
@@ -2695,12 +2735,14 @@
         document.getElementById("modalMetrics").innerHTML = metrics.join("");
 
         document.getElementById("modalDesc").textContent = it.descripcion || "Sin descripción.";
-        document.getElementById("modalContact").textContent =
-          `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`;
+        document.getElementById("modalContact").textContent = hasSession
+          ? `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`
+          : `Asesor SELLit${publicPhone ? " · +" + publicPhone : ""}`;
 
         const waBtn = document.getElementById("modalWhatsappBtn");
-        if (it.telefono) {
-          waBtn.href = buildWhatsAppUrl(it);
+        const waHref = buildWhatsAppUrl(it);
+        if (waHref && waHref !== "https://wa.me/?text=") {
+          waBtn.href = waHref;
           waBtn.style.display = "inline-block";
         } else {
           waBtn.style.display = "none";
@@ -2792,7 +2834,7 @@
       document.getElementById("btnCliente").addEventListener("click", abrirWhatsAppCliente_);
 
       document.getElementById("btnSoyAgente").addEventListener("click", () => {
-        if (state.agentSession && state.agentSession.usuario) {
+        if (tieneSesionActiva_()) {
           abrirSegundaVentanaAgente_(state.agentSession);
           return;
         }
@@ -3027,11 +3069,12 @@
       });
 
       document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+        const hasSession = tieneSesionActiva_();
         document.getElementById("searchInput").value = "";
         document.getElementById("opFilter").value = "";
         document.getElementById("zonaFilter").value = "";
         document.getElementById("chkInventario").checked = true;
-        document.getElementById("chkRequerimiento").checked = true;
+        document.getElementById("chkRequerimiento").checked = hasSession;
         document.getElementById("minPriceInput").value = "";
         document.getElementById("maxPriceInput").value = "";
         state.compZone = "";
