@@ -1166,7 +1166,7 @@
   <script>
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-    const CACHE_ITEMS_KEY = "sellit_cache_items_v1";
+    const CACHE_ITEMS_KEY = "sellit_cache_items_v2";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
     const ANCHO_MINIMO_NITIDO_PX = 160;
 
@@ -1181,6 +1181,12 @@
 
     const PATRON_REQUERIMIENTO =
       /\b(requiero|requerimos|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente)\b/i;
+
+    const PATRON_OFERTA_VENTA_COMERCIAL =
+      /\b(que\s+estabas\s+buscando|tu\s+hogar\s+sonado|tu\s+hogar\s+soñado|precio\s+de\s+oportunidad|oportunidad\s+de\s+inversion|oportunidad\s+de\s+inversión|captador|en\s+venta|se\s+vende)\b/i;
+
+    const PATRON_CARACTERISTICAS_INMUEBLE =
+      /\b(habitacion|habitación|habitaciones|bano|baño|banos|baños|tanque|planta\s+electrica|planta\s+eléctrica|estacionamiento|vigilancia\s+24h|m2|m²)\b/i;
 
     const PATRON_RESIDENCIAL_EXPLICITO =
       /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|apartamento|apartamentos|apto|aptos|apartaestudio|penthouse|habitacion|habitación|habitaciones|cuartos)\b/i;
@@ -1302,20 +1308,45 @@
       return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
 
+    function esRegistroSinTextoReal_(descRaw) {
+      const limp = norm(descRaw).replace(/[\[\]]/g, "").trim();
+      return !limp || limp === "imagen sin texto" || limp === "sin descripcion" || limp === "sin descripcion detallada";
+    }
+
     function detectarCategoriaReal(raw) {
       const catHoja = String(raw.Categoria || raw.categoria || "").toUpperCase().trim();
-      if (catHoja === "REQUERIMIENTO" || catHoja === "VENDIDA") {
-        return catHoja;
-      }
+      const opHoja = norm(raw.Operacion || raw.operacion || "");
+      const precioNum = Number(raw.Precio_USD || raw.precio_usd || 0) || 0;
+      const desc = String(raw.Descripcion || raw.descripcion || "");
       const texto = norm(
         [
           raw.Categoria || "",
           raw.Operacion || "",
           raw.Tipo_Inmueble || "",
           raw.Zona || "",
-          raw.Descripcion || ""
+          desc
         ].join(" ")
       );
+
+      if (catHoja === "VENDIDA") {
+        return "VENDIDA";
+      }
+
+      const pareceOfertaVenta =
+        opHoja.includes("venta") ||
+        opHoja.includes("disponible") ||
+        precioNum > 0 ||
+        PATRON_OFERTA_VENTA_COMERCIAL.test(texto) ||
+        (PATRON_CARACTERISTICAS_INMUEBLE.test(texto) && !/^\s*(busco|buscamos|solicito|solicitamos|requiero|requerimos|necesito|necesitamos)\b/i.test(texto.trim()));
+
+      if (pareceOfertaVenta && !/^\s*(busco|buscamos|solicito|solicitamos|requiero|requerimos|necesito|necesitamos)\b/i.test(texto.trim())) {
+        return catHoja === "REQUERIMIENTO" ? "INVENTARIO" : (catHoja || "INVENTARIO");
+      }
+
+      if (catHoja === "REQUERIMIENTO") {
+        return "REQUERIMIENTO";
+      }
+
       if (PATRON_REQUERIMIENTO.test(texto)) {
         return "REQUERIMIENTO";
       }
@@ -1523,6 +1554,37 @@
       };
     }
 
+    function limpiarYConsolidarItems_(items) {
+      if (!Array.isArray(items)) return [];
+
+      const contactosVistos = new Set();
+      const limpios = [];
+
+      for (const it of items) {
+        if (!it || typeof it !== "object") continue;
+
+        const sinTexto = esRegistroSinTextoReal_(it.descripcion);
+        const sinUbicacion = !esUbicacionLimpia(it.ubicacion);
+        const sinPrecio = !(Number(it.precio) > 0);
+
+        if (sinTexto && sinUbicacion && sinPrecio) {
+          continue;
+        }
+
+        const telKey = String(it.telefono || "").replace(/\D/g, "");
+        if (telKey) {
+          if (contactosVistos.has(telKey)) {
+            continue;
+          }
+          contactosVistos.add(telKey);
+        }
+
+        limpios.push(it);
+      }
+
+      return limpios;
+    }
+
     function formatMoney(num) {
       if (!num || num <= 0) return "Consultar";
       return "$" + Number(num).toLocaleString("en-US", { maximumFractionDigits: 0 });
@@ -1567,7 +1629,7 @@
         const raw = localStorage.getItem(CACHE_ITEMS_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        return Array.isArray(parsed) ? limpiarYConsolidarItems_(parsed) : [];
       } catch (_) {
         return [];
       }
@@ -1955,7 +2017,8 @@
         const data = await resp.json();
         if (!Array.isArray(data)) throw new Error("Respuesta no válida");
 
-        allItems = data.map((r, i) => normalizarRegistro(r, i)).reverse();
+        const normalizados = data.map((r, i) => normalizarRegistro(r, i)).reverse();
+        allItems = limpiarYConsolidarItems_(normalizados);
         writeCachedItems_(allItems);
         setStatus("", `Conectado · ${allItems.length.toLocaleString("en-US")} reg.`);
         populateZonaFilter();
@@ -2067,6 +2130,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
-
-* **Verificación:** al abrir la página en un navegador que ya cargó datos antes, las tarjetas y la comparativa aparecen de inmediato sin quedarse en `"Mostrando 0 de 0"` mientras sincroniza en segundo plano[cite: 1].
