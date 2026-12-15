@@ -1166,7 +1166,7 @@
   <script>
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-    const CACHE_ITEMS_KEY = "sellit_cache_items_v2";
+    const CACHE_ITEMS_KEY = "sellit_cache_items_v3";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
     const ANCHO_MINIMO_NITIDO_PX = 160;
 
@@ -1311,6 +1311,27 @@
     function esRegistroSinTextoReal_(descRaw) {
       const limp = norm(descRaw).replace(/[\[\]]/g, "").trim();
       return !limp || limp === "imagen sin texto" || limp === "sin descripcion" || limp === "sin descripcion detallada";
+    }
+
+    function claveCaptador_(item) {
+      const tel = String(item.telefono || "").replace(/\D/g, "");
+      if (tel) return "tel:" + tel;
+      const corr = norm(item.corredor);
+      return corr ? "corr:" + corr : "";
+    }
+
+    function firmaCaptacion_(item) {
+      const descLimpia = norm(item.descripcion)
+        .replace(/\[imagen sin texto\]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 180);
+
+      if (descLimpia && !esRegistroSinTextoReal_(descLimpia)) {
+        return `txt:${descLimpia}|tipo:${norm(item.tipo)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
+      }
+
+      return `vacio:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
     }
 
     function detectarCategoriaReal(raw) {
@@ -1557,7 +1578,7 @@
     function limpiarYConsolidarItems_(items) {
       if (!Array.isArray(items)) return [];
 
-      const contactosVistos = new Set();
+      const vistosPorCaptadorYCaptacion = new Set();
       const limpios = [];
 
       for (const it of items) {
@@ -1571,12 +1592,15 @@
           continue;
         }
 
-        const telKey = String(it.telefono || "").replace(/\D/g, "");
-        if (telKey) {
-          if (contactosVistos.has(telKey)) {
+        const captadorKey = claveCaptador_(it);
+        const captacionKey = firmaCaptacion_(it);
+
+        if (captadorKey && captacionKey) {
+          const parKey = `${captadorKey}::${captacionKey}`;
+          if (vistosPorCaptadorYCaptacion.has(parKey)) {
             continue;
           }
-          contactosVistos.add(telKey);
+          vistosPorCaptadorYCaptacion.add(parKey);
         }
 
         limpios.push(it);
