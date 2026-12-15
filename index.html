@@ -1166,7 +1166,7 @@
   <script>
     const DEFAULT_APPS_SCRIPT_URL = "";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-    const CACHE_ITEMS_KEY = "sellit_cache_items_v3";
+    const CACHE_ITEMS_KEY = "sellit_cache_items_v4";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
     const ANCHO_MINIMO_NITIDO_PX = 160;
 
@@ -1179,8 +1179,11 @@
       Terreno: { min: 15, max: 1800, refPortalM2: 220 }
     };
 
+    const PATRON_SOLICITUD_EXPLICITA =
+      /\b(solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|requiero|requerimos|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente|presupuesto\s*:)/i;
+
     const PATRON_REQUERIMIENTO =
-      /\b(requiero|requerimos|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente)\b/i;
+      /\b(requiero|requerimos|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente|presupuesto\s*:)\b/i;
 
     const PATRON_OFERTA_VENTA_COMERCIAL =
       /\b(que\s+estabas\s+buscando|tu\s+hogar\s+sonado|tu\s+hogar\s+soñado|precio\s+de\s+oportunidad|oportunidad\s+de\s+inversion|oportunidad\s+de\s+inversión|captador|en\s+venta|se\s+vende)\b/i;
@@ -1353,24 +1356,25 @@
         return "VENDIDA";
       }
 
+      if (PATRON_SOLICITUD_EXPLICITA.test(texto)) {
+        return "REQUERIMIENTO";
+      }
+
       const pareceOfertaVenta =
         opHoja.includes("venta") ||
         opHoja.includes("disponible") ||
         precioNum > 0 ||
         PATRON_OFERTA_VENTA_COMERCIAL.test(texto) ||
-        (PATRON_CARACTERISTICAS_INMUEBLE.test(texto) && !/^\s*(busco|buscamos|solicito|solicitamos|requiero|requerimos|necesito|necesitamos)\b/i.test(texto.trim()));
+        PATRON_CARACTERISTICAS_INMUEBLE.test(texto);
 
-      if (pareceOfertaVenta && !/^\s*(busco|buscamos|solicito|solicitamos|requiero|requerimos|necesito|necesitamos)\b/i.test(texto.trim())) {
+      if (pareceOfertaVenta) {
         return catHoja === "REQUERIMIENTO" ? "INVENTARIO" : (catHoja || "INVENTARIO");
       }
 
-      if (catHoja === "REQUERIMIENTO") {
+      if (catHoja === "REQUERIMIENTO" || PATRON_REQUERIMIENTO.test(texto)) {
         return "REQUERIMIENTO";
       }
 
-      if (PATRON_REQUERIMIENTO.test(texto)) {
-        return "REQUERIMIENTO";
-      }
       return catHoja || "INVENTARIO";
     }
 
