@@ -1164,9 +1164,9 @@
   </div>
 
   <script>
-    const DEFAULT_APPS_SCRIPT_URL = "";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtRX9Gkm1voiFFOis7he5qVBlaTj2F4bvPu8ZbKED1mzX7HB5a44l_SJtyCTSvOccl/exec";
     const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-    const CACHE_ITEMS_KEY = "sellit_cache_items_v4";
+    const CACHE_ITEMS_KEY = "sellit_cache_items_v7";
     const FACTOR_CIERRE_ESTIMADO = 0.86;
     const ANCHO_MINIMO_NITIDO_PX = 160;
 
@@ -1192,7 +1192,7 @@
       /\b(habitacion|habitación|habitaciones|bano|baño|banos|baños|tanque|planta\s+electrica|planta\s+eléctrica|estacionamiento|vigilancia\s+24h|m2|m²)\b/i;
 
     const PATRON_RESIDENCIAL_EXPLICITO =
-      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|apartamento|apartamentos|apto|aptos|apartaestudio|penthouse|habitacion|habitación|habitaciones|cuartos)\b/i;
+      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|tonwhouse|town\s*house|villa|anexo|apartamento|apartamentos|apto|aptos|dpto|apartaestudio|penthouse|habitacion|habitación|habitaciones|cuartos)\b/i;
 
     const PATRON_GALPON_REAL =
       /\b(galpon|galpón|galpones|galponero|nave\s+industrial|naves\s+industriales|centro\s+de\s+almacenaje|galpon\s+de\s+almacenamiento|galpón\s+de\s+almacenamiento|centro\s+industrial|cc\s+industrial|complejo\s+industrial|parque\s+industrial|deposito\s+industrial|depósito\s+industrial|almacen\s+industrial|almacén\s+industrial|warehouse|cavas\s+de\s+refrigeracion|cavas\s+de\s+refrigeración|gandolas)\b/i;
@@ -1203,7 +1203,7 @@
     const PATRON_APTO =
       /\b(apartamento|apartamentos|apto|aptos|apartaestudio|penthouse)\b/i;
     const PATRON_CASA =
-      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|villa|anexo|habitacion|habitación)\b/i;
+      /\b(casa|casas|quinta|quintas|casa\s+quinta|apartoquinta|aparto-quinta|townhouse|tonwhouse|town\s*house|villa|anexo|habitacion|habitación)\b/i;
     const PATRON_TERRENO =
       /\b(terreno|parcela|lote|finca|hacienda|fundo|granja|solar)\b/i;
 
@@ -1213,6 +1213,7 @@
       casa: "Casa",
       apartamento: "Apartamento",
       townhouse: "Townhouse",
+      tonwhouse: "Townhouse",
       quinta: "Quinta",
       "casa quinta": "Casa Quinta",
       apartoquinta: "Apartoquinta",
@@ -1316,31 +1317,86 @@
       return !limp || limp === "imagen sin texto" || limp === "sin descripcion" || limp === "sin descripcion detallada";
     }
 
+    function normalizarTelefonoCaptador_(telRaw, corrRaw) {
+      let digits = String(telRaw || "").replace(/\D/g, "");
+      if (!digits) {
+        const mTel = String(corrRaw || "").match(/(?:\+?58|0)?\s*(412|414|416|424|426|241|243|212)[\s.-]*(\d{3})[\s.-]*(\d{4})/);
+        if (mTel) digits = mTel[1] + mTel[2] + mTel[3];
+      }
+      if (!digits) return "";
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.startsWith("58") && digits.length >= 12) {
+        digits = digits.slice(2);
+      } else if (digits.startsWith("0") && digits.length === 11) {
+        digits = digits.slice(1);
+      }
+      return digits.length >= 10 ? digits.slice(-10) : digits;
+    }
+
     function claveCaptador_(item) {
-      const tel = String(item.telefono || "").replace(/\D/g, "");
-      if (tel) return "tel:" + tel;
-      const corr = norm(item.corredor);
-      return corr ? "corr:" + corr : "";
+      const telNorm = normalizarTelefonoCaptador_(item.telefono, item.corredor);
+      if (telNorm) return "tel:" + telNorm;
+
+      const corr = norm(item.corredor)
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (corr && corr !== "corredor" && corr !== "asesor" && corr !== "sin nombre") {
+        return "corr:" + corr;
+      }
+      return "";
     }
 
     function firmaCaptacion_(item) {
       const descLimpia = norm(item.descripcion)
         .replace(/\[imagen sin texto\]/g, "")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/(?:\+?58|0)?\s*(?:412|414|416|424|426|241|243|212)[\s.-]*\d{3}[\s.-]*\d{4}/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim()
-        .slice(0, 180);
+        .slice(0, 220);
 
       if (descLimpia && !esRegistroSinTextoReal_(descLimpia)) {
         return `txt:${descLimpia}|tipo:${norm(item.tipo)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
       }
 
+      if (item.imagenUrl) {
+        return `img:${norm(item.imagenUrl)}|tipo:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
+      }
+
       return `vacio:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
+    }
+
+    function extraerPrecioResiliente_(raw) {
+      const candidates = [
+        raw.Precio_USD,
+        raw.precio_usd,
+        raw.Precio,
+        raw.precio,
+        raw.Tipo_Inmueble
+      ];
+      for (const c of candidates) {
+        if (typeof c === "number" && c > 0 && c < 50000000) return c;
+        const s = String(c || "").trim();
+        if (/^\$?\s*[\d.,]+$/.test(s)) {
+          const num = parseFloat(s.replace(/[^0-9.]/g, ""));
+          if (num > 0 && num < 50000000) return num;
+        }
+      }
+      const desc = String(raw.Descripcion || raw.descripcion || "");
+      const m = desc.match(/(?:\$|usd|precio|inversion|inversión)\s*:?\s*([\d.,]{3,12})/i);
+      if (m) {
+        const num = parseFloat(m[1].replace(/,/g, ""));
+        if (num > 0 && num < 50000000) return num;
+      }
+      return 0;
     }
 
     function detectarCategoriaReal(raw) {
       const catHoja = String(raw.Categoria || raw.categoria || "").toUpperCase().trim();
-      const opHoja = norm(raw.Operacion || raw.operacion || "");
-      const precioNum = Number(raw.Precio_USD || raw.precio_usd || 0) || 0;
+      const opHoja = norm(raw.Operacion || raw.operacion || raw.Es_Requerimiento || "");
+      const precioNum = extraerPrecioResiliente_(raw);
       const desc = String(raw.Descripcion || raw.descripcion || "");
       const texto = norm(
         [
@@ -1380,10 +1436,11 @@
 
     function inferirTipoReal(raw) {
       const tipoHoja = String(raw.Tipo_Inmueble || raw.tipo_inmueble || "").trim();
+      const opHoja = String(raw.Operacion || raw.operacion || "").trim();
       const desc = String(raw.Descripcion || raw.descripcion || "");
       const zona = String(raw.Zona || raw.zona || "");
       const textoDesc = norm(desc);
-      const textoCompleto = norm([tipoHoja, zona, desc].join(" "));
+      const textoCompleto = norm([tipoHoja, opHoja, zona, desc].join(" "));
 
       const tieneResidencialEnDesc = PATRON_RESIDENCIAL_EXPLICITO.test(textoDesc);
       const tieneGalponEnDesc = PATRON_GALPON_REAL.test(textoDesc);
@@ -1397,10 +1454,15 @@
         return MAPA_TIPO_NORMALIZADO[tNorm];
       }
 
+      const opNorm = norm(opHoja);
+      if (MAPA_TIPO_NORMALIZADO[opNorm]) {
+        return MAPA_TIPO_NORMALIZADO[opNorm];
+      }
+
       if (tieneResidencialEnDesc && !tieneGalponEnDesc) {
         if (/\bapartoquinta\b/i.test(textoDesc)) return "Apartoquinta";
         if (/\bcasa\s+quinta\b/i.test(textoDesc)) return "Casa Quinta";
-        if (/\btownhouse\b/i.test(textoDesc)) return "Townhouse";
+        if (/(?:townhouse|tonwhouse|town\s*house)/i.test(textoDesc)) return "Townhouse";
         if (/\bpenthouse\b/i.test(textoDesc)) return "Penthouse";
         if (/\bquinta\b/i.test(textoDesc)) return "Quinta";
         if (/\bvilla\b/i.test(textoDesc)) return "Villa";
@@ -1456,7 +1518,7 @@
       if (zonaOk) return zona;
       if (ciudadOk) return ciudad;
 
-      const desc = String(raw.Descripcion || "");
+      const desc = String(raw.Descripcion || raw.descripcion || "");
       const m = desc.match(
         /\b(?:urb\.?|urbanizacion|urbanización|res\.?|residencias|c\.c\.?|sector)\s+([a-z0-9áéíóúñü\s-]{3,28})/i
       );
@@ -1534,13 +1596,19 @@
     function normalizarRegistro(raw, index) {
       const tipo = inferirTipoReal(raw);
       const categoria = detectarCategoriaReal(raw);
-      const operacion = String(raw.Operacion || "DISPONIBLE").trim() || "DISPONIBLE";
+      const opCandidate = String(raw.Operacion || raw.operacion || "").trim();
+      const operacion =
+        opCandidate && !MAPA_TIPO_NORMALIZADO[norm(opCandidate)]
+          ? opCandidate
+          : /alquiler/i.test(String(raw.Descripcion || ""))
+            ? "Alquiler"
+            : "Venta";
       const ubicacion = extraerUbicacionVisible(raw);
-      const m2 = Number(raw.Metraje_M2) || 0;
-      const terrenoM2 = Number(raw.Metraje_Terreno_M2) || 0;
-      const precio = Number(raw.Precio_USD) || 0;
+      const m2 = Number(raw.Metraje_M2 || raw.metraje_m2) || 0;
+      const terrenoM2 = Number(raw.Metraje_Terreno_M2 || raw.metraje_terreno_m2) || 0;
+      const precio = extraerPrecioResiliente_(raw);
       const precioM2 =
-        Number(raw.Precio_M2_USD) ||
+        Number(raw.Precio_M2_USD || raw.precio_m2_usd) ||
         (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
 
       const rawImg = String(
@@ -1559,22 +1627,22 @@
       const imagenUrl = normalizarImagenUrl(rawImg);
 
       return {
-        id: raw.ID || "ROW-" + index,
-        fecha: raw.Fecha || "",
+        id: raw.ID || raw.id || "ROW-" + index,
+        fecha: raw.Fecha || raw.fecha || "",
         categoria,
         operacion,
         tipo,
         ubicacion,
-        zona: String(raw.Zona || ubicacion).trim(),
-        ciudad: String(raw.Ciudad_Municipio || "").trim(),
+        zona: String(raw.Zona || raw.zona || ubicacion).trim(),
+        ciudad: String(raw.Ciudad_Municipio || raw.ciudad_municipio || "").trim(),
         m2,
         terrenoM2,
         precio,
         precioM2,
-        corredor: String(raw.Corredor || "Corredor").trim(),
-        telefono: String(raw.Telefono || "").replace(/\D/g, ""),
-        origen: String(raw.Origen || "").trim(),
-        descripcion: String(raw.Descripcion || "").trim(),
+        corredor: String(raw.Corredor || raw.corredor || "Corredor").trim(),
+        telefono: String(raw.Telefono || raw.telefono || "").replace(/\D/g, ""),
+        origen: String(raw.Origen || raw.origen || "").trim(),
+        descripcion: String(raw.Descripcion || raw.descripcion || "").trim(),
         imagenUrl
       };
     }
@@ -1591,8 +1659,9 @@
         const sinTexto = esRegistroSinTextoReal_(it.descripcion);
         const sinUbicacion = !esUbicacionLimpia(it.ubicacion);
         const sinPrecio = !(Number(it.precio) > 0);
+        const sinMetraje = !(Number(it.m2) > 0 || Number(it.terrenoM2) > 0);
 
-        if (sinTexto && sinUbicacion && sinPrecio) {
+        if (sinTexto && sinUbicacion && sinPrecio && sinMetraje) {
           continue;
         }
 
@@ -2040,7 +2109,9 @@
 
       setStatus("loading", cached.length > 0 ? "Sincronizando..." : "Conectando...");
       try {
-        const resp = await fetch(savedUrl);
+        const sep = savedUrl.indexOf("?") === -1 ? "?" : "&";
+        const bustUrl = `${savedUrl}${sep}_t=${Date.now()}`;
+        const resp = await fetch(bustUrl);
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         const data = await resp.json();
         if (!Array.isArray(data)) throw new Error("Respuesta no válida");
@@ -2053,7 +2124,8 @@
         applyFilters();
         renderComparative();
       } catch (err) {
-        setStatus("error", cached.length > 0 ? "Sin red · Mostrando caché" : "Error de conexión");
+        const msgErr = err && err.message ? err.message : "Error de conexión";
+        setStatus("error", cached.length > 0 ? "Sin red · Mostrando caché" : `Error: ${msgErr}`);
         console.error(err);
       }
     }
