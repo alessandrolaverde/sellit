@@ -1223,7 +1223,7 @@
         <div class="filters-row">
           <select id="typeSelect" aria-label="Tipo de inmueble">
             <option value="TODOS">Tipo de inmueble (Todos)</option>
-            <option value="Galpon">Galpón</option>
+            <option value="Galpon">Galpón / Nave industrial</option>
             <option value="Casa">Casa</option>
             <option value="Apartamento">Apartamento</option>
             <option value="Townhouse">Townhouse</option>
@@ -1300,7 +1300,7 @@
       </div>
 
       <div class="comp-tabs" id="compTabs">
-        <button class="comp-tab active" data-ctype="Galpon">Galpones</button>
+        <button class="comp-tab active" data-ctype="Galpon">Galpones / Naves industriales</button>
         <button class="comp-tab" data-ctype="Casa">Casas</button>
         <button class="comp-tab" data-ctype="Apartamento">Apartamentos</button>
         <button class="comp-tab" data-ctype="Local">Locales</button>
@@ -1308,7 +1308,7 @@
       </div>
 
       <div class="comp-scope-bar">
-        <span id="compScopeLabel">Segmento: Galpones · Todas las ciudades</span>
+        <span id="compScopeLabel">Segmento: Galpones / Naves industriales · Todas las ciudades</span>
         <button type="button" class="comp-scope-reset" id="resetCompZoneBtn" style="display:none;">Ver todas</button>
       </div>
 
@@ -1677,7 +1677,7 @@
 
       function formatearTipoVisible_(tipo) {
         const t = norm(tipo);
-        if (t === "galpon" || t === "nave industrial") return "Galpón";
+        if (t === "galpon" || t === "nave industrial") return "Galpón / Nave industrial";
         return String(tipo || "Inmueble").trim() || "Inmueble";
       }
 
@@ -2593,7 +2593,7 @@
 
         const tipoLabel =
           state.compType === "Galpon"
-            ? "Galpones"
+            ? "Galpones / Naves industriales"
             : state.compType === "Casa"
               ? "Casas"
               : state.compType === "Apartamento"
