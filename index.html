@@ -207,7 +207,7 @@
     }
 
     .status-pill {
-      display: inline-flex;
+      display: none;
       align-items: center;
       gap: 6px;
       font-size: 12px;
@@ -217,6 +217,10 @@
       background: #ecfdf5;
       color: #065f46;
       border: 1px solid #a7f3d0;
+    }
+
+    .status-pill.visible {
+      display: inline-flex;
     }
 
     .status-pill.loading {
@@ -257,9 +261,14 @@
       transition: all 0.15s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: #f8fafc;
       border-color: #cbd5e1;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -268,7 +277,7 @@
       border-color: var(--blue);
     }
 
-    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
 
     .btn-success {
       background: var(--emerald);
@@ -276,7 +285,7 @@
       border-color: var(--emerald);
     }
 
-    .btn-success:hover { background: #047857; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
 
     .btn-purple {
       background: var(--purple);
@@ -284,7 +293,7 @@
       border-color: var(--purple);
     }
 
-    .btn-purple:hover { background: #6d28d9; }
+    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
 
     .btn-wa {
       background: var(--wa);
@@ -1005,6 +1014,10 @@
 
     .modal-backdrop.open { display: flex; }
 
+    #verifyEmailModal {
+      z-index: 55;
+    }
+
     #agentWorkspaceModal {
       z-index: 60;
     }
@@ -1087,6 +1100,18 @@
       border: 1px solid var(--border);
       color: #334155;
       line-height: 1.45;
+    }
+
+    .agent-status-box.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .agent-status-box.ok {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
     }
 
     .workspace-banner {
@@ -1190,12 +1215,12 @@
       </div>
       <div class="role-actions">
         <button type="button" class="btn-cliente" id="btnCliente">Cliente</button>
-        <button type="button" class="btn-agente" id="btnSoyAgente">Soy agente</button>
+        <button type="button" class="btn-agente" id="btnSoyAgente">login agente</button>
         <button type="button" class="btn-admin" id="btnAdminPanel">Panel Admin</button>
         <button type="button" class="btn-logout" id="btnCerrarSesion">Cerrar sesión</button>
       </div>
-      <button class="btn" id="toggleConfigBtn">Configurar URL</button>
-      <button class="btn btn-primary" id="reloadBtn">Actualizar</button>
+      <button type="button" class="btn" id="toggleConfigBtn">Configurar URL</button>
+      <button type="button" class="btn btn-primary" id="reloadBtn">Actualizar</button>
     </div>
   </header>
 
@@ -1206,7 +1231,7 @@
       id="apiUrlInput"
       placeholder="https://script.google.com/macros/s/TU_ID/exec"
     />
-    <button class="btn btn-primary" id="saveUrlBtn">Guardar y Conectar</button>
+    <button type="button" class="btn btn-primary" id="saveUrlBtn">Guardar y Conectar</button>
   </div>
 
   <main class="container">
@@ -1260,7 +1285,7 @@
           <select id="zonaFilter">
             <option value="">Ubicación / Zona (Todas)</option>
           </select>
-          <button class="btn" id="clearFiltersBtn">Limpiar</button>
+          <button type="button" class="btn" id="clearFiltersBtn">Limpiar</button>
         </div>
 
         <div class="filters-extra-row">
@@ -1287,9 +1312,9 @@
       <div id="cardsGrid" class="cards-grid"></div>
 
       <div class="pagination">
-        <button class="btn" id="prevPageBtn">← Anterior</button>
+        <button type="button" class="btn" id="prevPageBtn">← Anterior</button>
         <span id="pageInfo" style="font-size:13px;font-weight:600;">1 / 1</span>
-        <button class="btn" id="nextPageBtn">Siguiente →</button>
+        <button type="button" class="btn" id="nextPageBtn">Siguiente →</button>
       </div>
     </section>
 
@@ -1300,11 +1325,11 @@
       </div>
 
       <div class="comp-tabs" id="compTabs">
-        <button class="comp-tab active" data-ctype="Galpon">Galpones / Naves industriales</button>
-        <button class="comp-tab" data-ctype="Casa">Casas</button>
-        <button class="comp-tab" data-ctype="Apartamento">Apartamentos</button>
-        <button class="comp-tab" data-ctype="Local">Locales</button>
-        <button class="comp-tab" data-ctype="Terreno">Terrenos</button>
+        <button type="button" class="comp-tab active" data-ctype="Galpon">Galpones / Naves industriales</button>
+        <button type="button" class="comp-tab" data-ctype="Casa">Casas</button>
+        <button type="button" class="comp-tab" data-ctype="Apartamento">Apartamentos</button>
+        <button type="button" class="comp-tab" data-ctype="Local">Locales</button>
+        <button type="button" class="comp-tab" data-ctype="Terreno">Terrenos</button>
       </div>
 
       <div class="comp-scope-bar">
@@ -1376,26 +1401,64 @@
       <div class="modal-header">
         <div>
           <span style="font-size:11px;font-weight:800;color:#2563eb;">ACCESO PARA ASESORES</span>
-          <h3 style="font-size:19px;margin-top:4px;">Soy agente · Registro e Ingreso</h3>
+          <h3 style="font-size:19px;margin-top:4px;">login agente · Registro e Ingreso</h3>
           <p style="font-size:12px;color:#64748b;margin-top:2px;">
             Usuario, correo y contraseña. Incluye verificación por correo y ciclo manual de 30 días.
           </p>
         </div>
-        <button class="btn" id="closeAgentModalBtn">Cerrar ✕</button>
+        <button type="button" class="btn" id="closeAgentModalBtn">Cerrar ✕</button>
       </div>
 
       <form id="agentAuthForm" class="agent-form-group">
-        <input type="text" id="agentUsuario" class="agent-input" placeholder="Usuario (ej. alessandro)" required />
+        <input type="text" id="agentUsuario" class="agent-input" placeholder="Usuario (ej. alessandro)" required minlength="3" />
         <input type="email" id="agentCorreo" class="agent-input" placeholder="Correo electrónico" required />
-        <input type="password" id="agentPassword" class="agent-input" placeholder="Contraseña" required />
+        <input type="password" id="agentPassword" class="agent-input" placeholder="Contraseña (mín. 6 caracteres)" required minlength="6" />
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
           <button type="button" class="btn" id="cancelAgentModalBtn">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Continuar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitAgent">Registrar y verificar correo</button>
         </div>
       </form>
 
       <div id="agentStatusBox" class="agent-status-box">
-        Al pulsar Continuar se abrirá la segunda ventana de acceso libre para asesores con registro de 30 días y verificación por correo.
+        Al pulsar Registrar y verificar correo se guardará tu registro en la hoja Asesores y se enviará un código de 6 dígitos a tu correo.
+      </div>
+    </div>
+  </div>
+
+  <div id="verifyEmailModal" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <div>
+          <span style="font-size:11px;font-weight:800;color:#059669;">VERIFICACIÓN DE CORREO</span>
+          <h3 style="font-size:19px;margin-top:4px;">Verifica tu correo electrónico</h3>
+          <p id="verifyEmailSubtitle" style="font-size:12px;color:#64748b;margin-top:2px;">
+            Te enviamos un código de 6 dígitos a tu correo. Escríbelo aquí para activar tu cuenta.
+          </p>
+        </div>
+        <button type="button" class="btn" id="closeVerifyModalBtn">Cerrar ✕</button>
+      </div>
+
+      <form id="verifyCodeForm" class="agent-form-group">
+        <input
+          type="text"
+          id="verifyCodeInput"
+          class="agent-input"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="Código de 6 dígitos (ej. 123456)"
+          required
+        />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="resendVerifyCodeBtn">Reenviar código</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" id="backToRegisterBtn">Cambiar correo</button>
+            <button type="submit" class="btn btn-success" id="btnConfirmVerifyCode">Confirmar código</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="verifyStatusBox" class="agent-status-box">
+        Revisa tu bandeja de entrada o carpeta de Spam y escribe el código de 6 dígitos.
       </div>
     </div>
   </div>
@@ -1408,7 +1471,7 @@
           <h3 style="font-size:20px;margin-top:4px;">Panel de Asesor · Información Libre</h3>
           <p id="wsSubtitulo" style="font-size:12px;color:#64748b;margin-top:2px;"></p>
         </div>
-        <button class="btn" id="closeWorkspaceModalBtn">Cerrar ✕</button>
+        <button type="button" class="btn" id="closeWorkspaceModalBtn">Cerrar ✕</button>
       </div>
 
       <div id="wsBanner" class="workspace-banner"></div>
@@ -1424,7 +1487,7 @@
         </div>
         <div class="workspace-stat">
           <small>Verificación correo</small>
-          <strong id="wsCorreoEstado">Enlace listo</strong>
+          <strong id="wsCorreoEstado">Verificado</strong>
         </div>
       </div>
 
@@ -1432,7 +1495,7 @@
 
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button type="button" class="btn" id="wsReenviarVerifBtn">Simular enlace de verificación</button>
+          <button type="button" class="btn" id="wsReenviarVerifBtn">Reenviar código por correo</button>
           <button type="button" class="btn btn-purple" id="wsAbrirAdminBtn" style="display:none;">Panel Administrador</button>
         </div>
         <div style="display:flex;gap:8px;">
@@ -1453,7 +1516,7 @@
             Gestión manual de ciclos de 30 días, estado de registros y acceso al Web App (/exec).
           </p>
         </div>
-        <button class="btn" id="closeAdminPanelBtn">Cerrar ✕</button>
+        <button type="button" class="btn" id="closeAdminPanelBtn">Cerrar ✕</button>
       </div>
 
       <div id="adminBanner" class="admin-banner">
@@ -1519,7 +1582,7 @@
           <h3 id="modalTitle" style="font-size:19px;margin-top:4px;"></h3>
           <p id="modalSub" style="font-size:12px;color:#64748b;margin-top:2px;"></p>
         </div>
-        <button class="btn" id="closeModalBtn">Cerrar ✕</button>
+        <button type="button" class="btn" id="closeModalBtn">Cerrar ✕</button>
       </div>
       <img id="modalImg" class="modal-img" alt="Imagen de propiedad" style="display:none;" />
       <div id="modalMetrics" class="chips-row"></div>
@@ -1646,11 +1709,51 @@
         isSyncing: false,
         autoRefreshTimer: null,
         agentSession: null,
-        adminAgents: []
+        adminAgents: [],
+        pendingEmail: "",
+        pendingUser: ""
       };
 
       function tieneSesionActiva_() {
-        return Boolean(state.agentSession && state.agentSession.usuario);
+        return Boolean(
+          state.agentSession &&
+            state.agentSession.usuario &&
+            state.agentSession.verificado === true
+        );
+      }
+
+      function getEffectiveScriptUrl_() {
+        const inputVal = (document.getElementById("apiUrlInput").value || "").trim();
+        const saved = (localStorage.getItem("sellit_apps_script_url") || "").trim();
+        return inputVal || saved || DEFAULT_APPS_SCRIPT_URL;
+      }
+
+      function setStatusBox_(elId, message, mode = "") {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        box.textContent = message || "";
+        box.className = "agent-status-box" + (mode ? " " + mode : "");
+      }
+
+      async function postToAppsScript_(payload) {
+        const url = getEffectiveScriptUrl_();
+        if (!url) {
+          throw new Error("Configura primero la URL /exec de Google Apps Script.");
+        }
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const rawText = await resp.text();
+        if (!resp.ok) {
+          throw new Error(`Error HTTP ${resp.status}: ${rawText.slice(0, 120)}`);
+        }
+        try {
+          return JSON.parse(rawText);
+        } catch (_) {
+          throw new Error("La respuesta del servidor no es JSON válido. Revisa la implementación (/exec).");
+        }
       }
 
       function norm(str) {
@@ -1724,18 +1827,19 @@
           const raw = localStorage.getItem(AGENT_SESSION_KEY);
           if (!raw) return null;
           const parsed = JSON.parse(raw);
-          return parsed && parsed.usuario ? parsed : null;
+          return parsed && parsed.usuario && parsed.verificado === true ? parsed : null;
         } catch (_) {
           return null;
         }
       }
 
       function guardarSesionAgente_(sessionObj) {
-        state.agentSession = sessionObj;
+        const verifiedObj = { ...sessionObj, verificado: true };
+        state.agentSession = verifiedObj;
         try {
-          localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(sessionObj));
+          localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(verifiedObj));
         } catch (_) {}
-        registrarOActualizarAsesorAdmin_(sessionObj);
+        registrarOActualizarAsesorAdmin_(verifiedObj);
         const chkReq = document.getElementById("chkRequerimiento");
         if (chkReq) chkReq.checked = true;
         actualizarRolesUI_();
@@ -1746,9 +1850,12 @@
 
       function cerrarSesionAgente_() {
         state.agentSession = null;
+        state.pendingEmail = "";
+        state.pendingUser = "";
         try {
           localStorage.removeItem(AGENT_SESSION_KEY);
         } catch (_) {}
+        document.getElementById("verifyEmailModal").classList.remove("open");
         document.getElementById("agentWorkspaceModal").classList.remove("open");
         document.getElementById("adminPanelModal").classList.remove("open");
         document.getElementById("agentModal").classList.remove("open");
@@ -1788,7 +1895,7 @@
           usuario: sessionObj.usuario,
           correo: sessionObj.correo || "",
           venceEn: sessionObj.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
-          estado: sessionObj.estado || "Activo (30 días)"
+          estado: sessionObj.estado || "VERIFICADO · 30 días"
         };
         if (idx >= 0) {
           list[idx] = { ...list[idx], ...entry };
@@ -1799,13 +1906,13 @@
       }
 
       function actualizarRolesUI_() {
+        const statusPill = document.getElementById("statusPill");
         const btnCliente = document.getElementById("btnCliente");
         const btnAgente = document.getElementById("btnSoyAgente");
         const btnAdmin = document.getElementById("btnAdminPanel");
         const btnLogout = document.getElementById("btnCerrarSesion");
         const toggleConfigBtn = document.getElementById("toggleConfigBtn");
         const reloadBtn = document.getElementById("reloadBtn");
-        const configBar = document.getElementById("configBar");
         const wsAdminBtn = document.getElementById("wsAbrirAdminBtn");
         const lblChkReq = document.getElementById("lblChkRequerimiento");
         const chkReq = document.getElementById("chkRequerimiento");
@@ -1813,6 +1920,9 @@
         const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
 
+        if (statusPill) {
+          statusPill.classList.toggle("visible", hasSession);
+        }
         if (btnCliente) {
           btnCliente.style.display = hasSession ? "inline-flex" : "none";
         }
@@ -1821,9 +1931,6 @@
         }
         if (reloadBtn) {
           reloadBtn.style.display = hasSession ? "inline-flex" : "none";
-        }
-        if (!hasSession && configBar) {
-          configBar.classList.remove("open");
         }
 
         if (btnAgente) {
@@ -1834,7 +1941,7 @@
               : `Agente: ${state.agentSession.usuario}`;
           } else {
             btnAgente.classList.remove("active-session");
-            btnAgente.textContent = "Soy agente";
+            btnAgente.textContent = "login agente";
           }
         }
 
@@ -1855,6 +1962,22 @@
         }
       }
 
+      function abrirModalVerificacionCorreo_(correo, usuario, mensajeInicial = "") {
+        state.pendingEmail = String(correo || "").trim().toLowerCase();
+        state.pendingUser = String(usuario || "").trim();
+        document.getElementById("verifyEmailSubtitle").textContent =
+          `Enviamos un código de 6 dígitos a ${state.pendingEmail}. Escríbelo aquí para activar tu cuenta.`;
+        document.getElementById("verifyCodeInput").value = "";
+        setStatusBox_(
+          "verifyStatusBox",
+          mensajeInicial || `Código enviado a ${state.pendingEmail}. Revisa tu bandeja o Spam.`,
+          "ok"
+        );
+        document.getElementById("agentModal").classList.remove("open");
+        document.getElementById("verifyEmailModal").classList.add("open");
+        document.getElementById("verifyCodeInput").focus();
+      }
+
       function abrirSegundaVentanaAgente_(sessionObj, backendMsg = "") {
         const creadoEn = sessionObj.creadoEn || new Date().toISOString();
         const venceEn =
@@ -1863,24 +1986,23 @@
         const isAdmin = esAdministrador_(sessionObj.usuario);
 
         document.getElementById("wsSubtitulo").textContent =
-          `Sesión ${isAdmin ? "Administrador / Asesor" : "de asesor"} habilitada · Retorno configurado a ${SELLIT_PUBLIC_URL}`;
+          `Sesión verificada (${isAdmin ? "Administrador / Asesor" : "Asesor"}) · Retorno configurado a ${SELLIT_PUBLIC_URL}`;
         document.getElementById("wsBanner").textContent =
           backendMsg ||
-          `Acceso libre abierto para ${sessionObj.usuario} (${sessionObj.correo}). Ciclo de 30 días activo bajo control manual.`;
+          `Acceso verificado para ${sessionObj.usuario} (${sessionObj.correo}). Ciclo de 30 días activo bajo control manual.`;
         document.getElementById("wsUsuario").textContent = isAdmin
           ? `${sessionObj.usuario} (ADMIN)`
           : sessionObj.usuario;
         document.getElementById("wsCiclo").textContent = `30 días · Vence: ${venceEn}`;
-        document.getElementById("wsCorreoEstado").textContent = sessionObj.verificado
-          ? "Verificado"
-          : `Pendiente / Enlace (${sessionObj.correo})`;
+        document.getElementById("wsCorreoEstado").textContent = "Verificado";
         document.getElementById("wsDetalle").innerHTML =
-          `<strong>Información libre para asesores:</strong> Ya tienes abierta la segunda ventana de acceso para <strong>${escapeAttr(sessionObj.usuario)}</strong>. ` +
-          `Se envió la solicitud de verificación a <strong>${escapeAttr(sessionObj.correo)}</strong> con redirección a <strong>${escapeAttr(SELLIT_PUBLIC_URL)}</strong> ` +
-          `y vigencia de <strong>30 días</strong> (activación/renovación manual). Registrado: ${escapeAttr(new Date(creadoEn).toLocaleString("es-VE"))}.`;
+          `<strong>Información libre para asesores verificados:</strong> Cuenta activa para <strong>${escapeAttr(sessionObj.usuario)}</strong> ` +
+          `con correo verificado (<strong>${escapeAttr(sessionObj.correo)}</strong>), redirección a <strong>${escapeAttr(SELLIT_PUBLIC_URL)}</strong> ` +
+          `y vigencia de <strong>30 días</strong> (control manual). Registrado: ${escapeAttr(new Date(creadoEn).toLocaleString("es-VE"))}.`;
 
         actualizarRolesUI_();
         document.getElementById("agentModal").classList.remove("open");
+        document.getElementById("verifyEmailModal").classList.remove("open");
         document.getElementById("agentWorkspaceModal").classList.add("open");
       }
 
@@ -1906,7 +2028,7 @@
               <tr>
                 <td><strong>${escapeAttr(a.usuario)}</strong></td>
                 <td>${escapeAttr(a.correo || "—")}</td>
-                <td>${escapeAttr(a.venceEn || "30 días")} (${escapeAttr(a.estado || "Activo")})</td>
+                <td>${escapeAttr(a.venceEn || "30 días")} (${escapeAttr(a.estado || "VERIFICADO")})</td>
                 <td>
                   <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="extenderCicloAgenteAdmin_(${idx})">+30 días</button>
                 </td>
@@ -1921,12 +2043,12 @@
         if (!list[idx]) return;
         const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
         list[idx].venceEn = nuevaFecha;
-        list[idx].estado = "Activo (30 días)";
+        list[idx].estado = "VERIFICADO · 30 días";
         guardarListaAsesoresAdmin_(list);
 
         if (state.agentSession && norm(state.agentSession.usuario) === norm(list[idx].usuario)) {
           state.agentSession.venceEn = nuevaFecha;
-          state.agentSession.estado = "Activo (30 días)";
+          state.agentSession.estado = "VERIFICADO · 30 días";
           localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(state.agentSession));
         }
 
@@ -2366,9 +2488,10 @@
         return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
       }
 
-      function setStatus(state, text) {
+      function setStatus(stateName, text) {
         const pill = document.getElementById("statusPill");
-        pill.className = "status-pill " + (state || "");
+        const isVisible = pill.classList.contains("visible");
+        pill.className = "status-pill " + (stateName || "") + (isVisible ? " visible" : "");
         document.getElementById("statusText").textContent = text;
       }
 
@@ -2546,7 +2669,7 @@
                     </div>
                     <div class="card-actions">
                       <a class="btn-wa" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                      <button class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
+                      <button type="button" class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
                     </div>
                   </div>
                 </div>
@@ -2790,8 +2913,9 @@
 
           if (!savedUrl) {
             setStatus("error", "Falta URL /exec");
-            if (tieneSesionActiva_()) {
-              document.getElementById("configBar").classList.add("open");
+            if (state.allItems.length === 0) {
+              document.getElementById("cardsGrid").innerHTML =
+                '<div class="empty-state"><strong>Configura la URL /exec</strong><p style="margin-top:6px;font-size:13px;">Haz clic en <strong>Configurar URL</strong> arriba para conectar tu hoja.</p></div>';
             }
             return;
           }
@@ -2829,6 +2953,10 @@
         } catch (err) {
           const msgErr = err && err.message ? err.message : "Error de conexión";
           setStatus("error", state.allItems.length > 0 ? `Sin red · ${state.allItems.length.toLocaleString("en-US")} reg.` : `Error: ${msgErr}`);
+          if (state.allItems.length === 0 && !silent) {
+            document.getElementById("cardsGrid").innerHTML =
+              `<div class="empty-state"><strong>No se pudieron cargar los datos.</strong><p style="margin-top:6px;font-size:13px;">${escapeAttr(msgErr)}. Revisa la URL /exec o abre desde un servidor local / sellit.com.ve.</p></div>`;
+          }
           console.error(err);
         } finally {
           state.isSyncing = false;
@@ -2857,6 +2985,10 @@
           abrirSegundaVentanaAgente_(state.agentSession);
           return;
         }
+        setStatusBox_(
+          "agentStatusBox",
+          "Al pulsar Registrar y verificar correo se guardará tu registro en la hoja Asesores y se enviará un código de 6 dígitos a tu correo."
+        );
         document.getElementById("agentModal").classList.add("open");
       });
 
@@ -2901,7 +3033,7 @@
         const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
         if (state.agentSession) {
           state.agentSession.venceEn = nuevaFecha;
-          state.agentSession.estado = "Activo (30 días)";
+          state.agentSession.estado = "VERIFICADO · 30 días";
           guardarSesionAgente_(state.agentSession);
         }
         document.getElementById("adminBanner").textContent =
@@ -2918,7 +3050,7 @@
           usuario: u,
           correo: c,
           venceEn: nuevaFecha,
-          estado: "Activo (30 días)"
+          estado: "VERIFICADO · 30 días"
         });
         document.getElementById("admNuevoUsuario").value = "";
         document.getElementById("admNuevoCorreo").value = "";
@@ -2944,44 +3076,140 @@
       document.getElementById("agentAuthForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const usuario = document.getElementById("agentUsuario").value.trim();
-        const correo = document.getElementById("agentCorreo").value.trim();
+        const correo = document.getElementById("agentCorreo").value.trim().toLowerCase();
         const password = document.getElementById("agentPassword").value;
-        const box = document.getElementById("agentStatusBox");
+        const btnSubmit = document.getElementById("btnSubmitAgent");
 
-        const sessionObj = {
-          usuario,
-          correo,
-          creadoEn: new Date().toISOString(),
-          venceEn: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
-          estado: "Activo (30 días)",
-          verificado: false
-        };
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Enviando código...";
+        setStatusBox_("agentStatusBox", "Registrando en la hoja Asesores y enviando código por correo...");
 
-        const apiUrl = localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL;
-        box.textContent = "Validando acceso y abriendo segunda ventana de información libre...";
+        try {
+          const data = await postToAppsScript_({
+            action: "registrar_agente",
+            usuario,
+            correo,
+            password,
+            returnUrl: SELLIT_PUBLIC_URL
+          });
 
-        let backendMsg = "";
-        if (apiUrl) {
-          try {
-            const resp = await fetch(apiUrl, {
-              method: "POST",
-              body: JSON.stringify({
-                action: "agente_auth",
-                usuario,
-                correo,
-                password,
-                returnUrl: SELLIT_PUBLIC_URL
-              })
-            });
-            const data = await resp.json();
-            if (data && data.message) backendMsg = data.message;
-          } catch (_) {
-            // Se mantiene el acceso libre en la segunda ventana usando la sesión local
+          if (!data || !data.ok) {
+            throw new Error((data && data.message) || "No se pudo completar el registro.");
           }
+
+          if (data.alreadyVerified && data.session && data.session.verificado === true) {
+            const sessionObj = {
+              usuario: data.session.usuario || usuario,
+              correo: data.session.correo || correo,
+              creadoEn: new Date().toISOString(),
+              venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
+              estado: data.session.estado || "VERIFICADO",
+              verificado: true
+            };
+            guardarSesionAgente_(sessionObj);
+            abrirSegundaVentanaAgente_(sessionObj, data.message || "Sesión verificada iniciada.");
+            return;
+          }
+
+          setStatusBox_("agentStatusBox", data.message || "Código enviado al correo.", "ok");
+          abrirModalVerificacionCorreo_(
+            data.correo || correo,
+            data.usuario || usuario,
+            data.message || `Enviamos un código de 6 dígitos a ${correo}.`
+          );
+        } catch (err) {
+          setStatusBox_("agentStatusBox", err && err.message ? err.message : "Error al registrar.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Registrar y verificar correo";
+        }
+      });
+
+      document.getElementById("verifyCodeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const codigo = document.getElementById("verifyCodeInput").value.trim();
+        const btnConfirm = document.getElementById("btnConfirmVerifyCode");
+
+        if (!state.pendingEmail) {
+          setStatusBox_("verifyStatusBox", "Falta el correo pendiente. Vuelve a registrar tus datos.", "error");
+          return;
         }
 
-        guardarSesionAgente_(sessionObj);
-        abrirSegundaVentanaAgente_(sessionObj, backendMsg);
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "Verificando...";
+        setStatusBox_("verifyStatusBox", "Validando código de 6 dígitos con Google Apps Script...");
+
+        try {
+          const data = await postToAppsScript_({
+            action: "verificar_codigo_agente",
+            correo: state.pendingEmail,
+            codigo
+          });
+
+          if (!data || !data.ok || !data.session || data.session.verificado !== true) {
+            throw new Error((data && data.message) || "El código ingresado no es válido.");
+          }
+
+          const sessionObj = {
+            usuario: data.session.usuario || state.pendingUser || state.pendingEmail,
+            correo: data.session.correo || state.pendingEmail,
+            creadoEn: new Date().toISOString(),
+            venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
+            estado: data.session.estado || "VERIFICADO",
+            verificado: true
+          };
+
+          guardarSesionAgente_(sessionObj);
+          setStatusBox_("verifyStatusBox", data.message || "¡Correo verificado!", "ok");
+          abrirSegundaVentanaAgente_(sessionObj, data.message || "¡Cuenta verificada correctamente!");
+        } catch (err) {
+          setStatusBox_("verifyStatusBox", err && err.message ? err.message : "Error al verificar el código.", "error");
+        } finally {
+          btnConfirm.disabled = false;
+          btnConfirm.textContent = "Confirmar código";
+        }
+      });
+
+      async function reenviarCodigoPorCorreo_() {
+        const correoObjetivo =
+          state.pendingEmail || (state.agentSession && state.agentSession.correo) || "";
+        if (!correoObjetivo) return;
+
+        const btnResend = document.getElementById("resendVerifyCodeBtn");
+        btnResend.disabled = true;
+        setStatusBox_("verifyStatusBox", `Reenviando código a ${correoObjetivo}...`);
+
+        try {
+          const data = await postToAppsScript_({
+            action: "reenviar_codigo_agente",
+            correo: correoObjetivo
+          });
+          if (!data || !data.ok) {
+            throw new Error((data && data.message) || "No se pudo reenviar el código.");
+          }
+          setStatusBox_("verifyStatusBox", data.message || `Nuevo código enviado a ${correoObjetivo}.`, "ok");
+        } catch (err) {
+          setStatusBox_("verifyStatusBox", err && err.message ? err.message : "Error al reenviar código.", "error");
+        } finally {
+          btnResend.disabled = false;
+        }
+      }
+
+      document.getElementById("resendVerifyCodeBtn").addEventListener("click", reenviarCodigoPorCorreo_);
+
+      document.getElementById("backToRegisterBtn").addEventListener("click", () => {
+        document.getElementById("verifyEmailModal").classList.remove("open");
+        document.getElementById("agentModal").classList.add("open");
+      });
+
+      document.getElementById("closeVerifyModalBtn").addEventListener("click", () => {
+        document.getElementById("verifyEmailModal").classList.remove("open");
+      });
+
+      document.getElementById("verifyEmailModal").addEventListener("click", (e) => {
+        if (e.target.id === "verifyEmailModal") {
+          document.getElementById("verifyEmailModal").classList.remove("open");
+        }
       });
 
       document.getElementById("closeWorkspaceModalBtn").addEventListener("click", () => {
@@ -3003,10 +3231,20 @@
         document.getElementById("agentModal").classList.add("open");
       });
 
-      document.getElementById("wsReenviarVerifBtn").addEventListener("click", () => {
+      document.getElementById("wsReenviarVerifBtn").addEventListener("click", async () => {
         const s = state.agentSession || {};
-        document.getElementById("wsBanner").textContent =
-          `Enlace de verificación enviado a ${s.correo || "tu correo"} con retorno configurado a ${SELLIT_PUBLIC_URL}.`;
+        if (!s.correo) return;
+        try {
+          const data = await postToAppsScript_({
+            action: "reenviar_codigo_agente",
+            correo: s.correo
+          });
+          document.getElementById("wsBanner").textContent =
+            (data && data.message) || `Código reenviado a ${s.correo}.`;
+        } catch (err) {
+          document.getElementById("wsBanner").textContent =
+            (err && err.message) || "No se pudo reenviar el correo.";
+        }
       });
 
       document.getElementById("toggleConfigBtn").addEventListener("click", () => {
