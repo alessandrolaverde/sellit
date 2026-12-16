@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SELLit · Valoración y Comparativa en Tiempo Real</title>
+  <meta property="og:title" content="SELLit · Valoración y Comparativa en Tiempo Real" />
+  <meta property="og:description" content="Inteligencia de Mercado Inmobiliario · Ficha técnica y comparativa en tiempo real." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sellit.com.ve/" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1889,7 +1893,8 @@
         agentSession: null,
         adminAgents: [],
         pendingEmail: "",
-        pendingUser: ""
+        pendingUser: "",
+        deepLinkHandled: false
       };
 
       function tieneSesionActiva_() {
@@ -2777,6 +2782,57 @@
         select.value = current;
       }
 
+      function abrirPropiedadPorId_(targetId) {
+        const cleanId = String(targetId || "").trim();
+        if (!cleanId || !Array.isArray(state.allItems) || !state.allItems.length) return false;
+
+        const match = state.allItems.find((it) => String(it.id || "").trim() === cleanId);
+        if (!match) return false;
+
+        if (match.categoria === "REQUERIMIENTO" && tieneSesionActiva_()) {
+          document.getElementById("chkRequerimiento").checked = true;
+        } else {
+          document.getElementById("chkInventario").checked = true;
+        }
+
+        state.currentTypeTab = "TODOS";
+        state.compZone = "";
+        state.currentPage = 1;
+        document.getElementById("typeSelect").value = "TODOS";
+        document.getElementById("searchInput").value = cleanId;
+        document.getElementById("opFilter").value = "";
+        document.getElementById("zonaFilter").value = "";
+        document.getElementById("minPriceInput").value = "";
+        document.getElementById("maxPriceInput").value = "";
+
+        applyFilters();
+
+        const idxEnFiltrados = state.filteredItems.findIndex(
+          (it) => String(it.id || "").trim() === cleanId
+        );
+        if (idxEnFiltrados >= 0) {
+          state.currentPage = Math.floor(idxEnFiltrados / PAGE_SIZE) + 1;
+          renderCards();
+          openDetail(idxEnFiltrados);
+          return true;
+        }
+
+        return false;
+      }
+
+      function procesarDeepLinkSiAplica_() {
+        if (state.deepLinkHandled) return;
+        const params = new URLSearchParams(window.location.search || "");
+        const idParam = params.get("id");
+        if (!idParam) {
+          state.deepLinkHandled = true;
+          return;
+        }
+        if (abrirPropiedadPorId_(idParam)) {
+          state.deepLinkHandled = true;
+        }
+      }
+
       function applyFilters() {
         const hasSession = tieneSesionActiva_();
         const q = norm(document.getElementById("searchInput").value);
@@ -2803,7 +2859,7 @@
 
           if (q) {
             const blob = norm(
-              [it.tipo, formatearTipoVisible_(it.tipo), it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
+              [it.id, it.tipo, formatearTipoVisible_(it.tipo), it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
             );
             if (!blob.includes(q)) return false;
           }
@@ -2866,7 +2922,7 @@
               : `Asesor SELLit${publicPhone ? " · +" + publicPhone : ""}`;
 
             return `
-              <article class="card">
+              <article class="card" id="card-${escapeAttr(it.id)}">
                 <div class="card-media">
                   ${
                     it.imagenUrl
@@ -2902,7 +2958,7 @@
 
                 <div class="card-origin">
                   <span class="card-origin-label">Salió de SELLit</span>
-                  <a class="card-origin-link" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">
+                  <a class="card-origin-link" href="${escapeAttr(originUrl)}" target="_blank" rel="noopener noreferrer">
                     ${escapeAttr(originUrl.replace(/^https?:\/\//, ""))}
                   </a>
                 </div>
@@ -3133,6 +3189,7 @@
             populateZonaFilter();
             applyFilters();
             renderComparative();
+            procesarDeepLinkSiAplica_();
           } else if (state.allItems.length === 0 && !silent) {
             renderSkeletons(6);
           }
@@ -3169,6 +3226,7 @@
           populateZonaFilter();
           applyFilters();
           renderComparative();
+          procesarDeepLinkSiAplica_();
           if (document.getElementById("adminPanelModal").classList.contains("open")) {
             renderAdminPanel_();
           }
@@ -3686,3 +3744,4 @@
   </script>
 </body>
 </html>
+```[cite: 10]
