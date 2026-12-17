@@ -4,10 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SELLit · Valoración y Comparativa en Tiempo Real</title>
-  <meta property="og:title" content="SELLit · Valoración y Comparativa en Tiempo Real" />
-  <meta property="og:description" content="Inteligencia de Mercado Inmobiliario · Ficha técnica y comparativa en tiempo real." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://sellit.com.ve/" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -64,8 +60,7 @@
     }
 
     header {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--border);
       padding: 14px 28px;
       display: flex;
@@ -128,13 +123,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s ease;
     }
 
-    .btn-agente:hover {
-      background: #0f172a;
-    }
-
+    .btn-agente:hover { background: #0f172a; }
     .btn-agente.active-session {
       background: #059669;
       border-color: #059669;
@@ -153,16 +144,9 @@
       display: none;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s ease;
     }
 
-    .btn-admin:hover {
-      background: #ede9fe;
-    }
-
-    .btn-admin.visible {
-      display: inline-flex;
-    }
+    .btn-admin.visible { display: inline-flex; }
 
     .btn-logout {
       border: 1px solid #fecaca;
@@ -176,17 +160,9 @@
       display: none;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s ease;
     }
 
-    .btn-logout:hover {
-      background: #fee2e2;
-      border-color: #fca5a5;
-    }
-
-    .btn-logout.visible {
-      display: inline-flex;
-    }
+    .btn-logout.visible { display: inline-flex; }
 
     .status-pill {
       display: none;
@@ -201,16 +177,12 @@
       border: 1px solid #a7f3d0;
     }
 
-    .status-pill.visible {
-      display: inline-flex;
-    }
-
+    .status-pill.visible { display: inline-flex; }
     .status-pill.loading {
       background: #fffbeb;
       color: #92400e;
       border-color: #fde68a;
     }
-
     .status-pill.error {
       background: #fef2f2;
       color: #991b1b;
@@ -240,7 +212,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
@@ -267,24 +238,24 @@
       border-color: var(--emerald);
     }
 
-    .btn-success:hover:not(:disabled) { background: #047857; }
-
     .btn-purple {
       background: var(--purple);
       color: #fff;
       border-color: var(--purple);
     }
 
-    .btn-purple:hover:not(:disabled) { background: #6d28d9; }
-
     .btn-wa {
       background: var(--wa);
       color: #ffffff;
       border-color: var(--wa);
-      padding: 8px 11px;
+      padding: 8px 12px;
       font-size: 12px;
       font-weight: 700;
       border-radius: 8px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-wa:hover {
@@ -408,12 +379,6 @@
       border-radius: 8px;
       cursor: pointer;
       user-select: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .check-pill:hover {
-      border-color: #cbd5e1;
-      background: #f1f5f9;
     }
 
     .check-pill input {
@@ -445,7 +410,6 @@
       font-size: 12px;
       background: #f8fafc;
       color: var(--text);
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .filters-row input,
@@ -458,14 +422,6 @@
       font-size: 13px;
       background: #f8fafc;
       color: var(--text);
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .filters-row input:hover,
-    .filters-row select:hover,
-    .price-input:hover {
-      background: #ffffff;
-      border-color: #94a3b8;
     }
 
     .filters-row input:focus,
@@ -474,7 +430,6 @@
       outline: none;
       background: #ffffff;
       border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .filters-row .btn {
@@ -495,20 +450,13 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
-      height: 365px;
+      height: 330px;
       display: flex;
       flex-direction: column;
     }
 
     .skeleton-block {
-      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+      background: #e2e8f0;
     }
 
     .card {
@@ -519,24 +467,17 @@
       display: flex;
       flex-direction: column;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
     }
 
     .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
     }
 
     .card-media {
       position: relative;
-      height: 175px;
+      height: 170px;
       background: var(--card-top);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      text-align: center;
       overflow: hidden;
     }
 
@@ -546,22 +487,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
-      image-rendering: auto;
       opacity: 0;
-      transition: opacity 0.2s ease;
       z-index: 1;
     }
 
     .card-media.has-img img { opacity: 1; }
-
-    .card-media.has-img::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.30) 0%, rgba(15, 23, 42, 0.42) 100%);
-      z-index: 2;
-    }
 
     .media-top-badges {
       position: absolute;
@@ -583,7 +513,6 @@
       padding: 4px 8px;
       border-radius: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
 
     .badge-cat {
@@ -594,18 +523,13 @@
       padding: 4px 8px;
       border-radius: 6px;
       text-transform: uppercase;
-      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .badge-cat.req {
-      background: #7c3aed;
-      border-color: #a78bfa;
-    }
-
+    .badge-cat.req { background: #7c3aed; }
     .badge-cat.vendida { background: #e11d48; }
 
     .card-body {
-      padding: 14px 16px;
+      padding: 14px 16px 16px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -680,34 +604,6 @@
       align-items: center;
       gap: 6px;
     }
-
-    .card-origin {
-      padding: 8px 16px;
-      background: #f8fafc;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-    }
-
-    .card-origin-label {
-      color: var(--muted);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .card-origin-link {
-      color: var(--blue);
-      font-weight: 700;
-      text-decoration: none;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .card-origin-link:hover { text-decoration: underline; }
 
     .price {
       font-size: 17px;
@@ -962,7 +858,6 @@
       height: 100%;
       background: linear-gradient(90deg, #2563eb, #3b82f6);
       border-radius: 999px;
-      transition: width 0.3s ease;
     }
 
     .sidebar-footnote {
@@ -1046,7 +941,6 @@
       margin: 2px auto 10px;
       font-size: 22px;
       font-weight: 800;
-      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
     }
 
     .auth-heading {
@@ -1054,9 +948,7 @@
       margin-bottom: 14px;
     }
 
-    .auth-heading.centered {
-      text-align: center;
-    }
+    .auth-heading.centered { text-align: center; }
 
     .auth-heading h3 {
       font-size: 20px;
@@ -1125,10 +1017,6 @@
       cursor: pointer;
     }
 
-    .auth-link-btn:hover {
-      text-decoration: underline;
-    }
-
     .auth-link-muted {
       background: none;
       border: none;
@@ -1136,11 +1024,6 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    .auth-link-muted:hover {
-      color: #334155;
-      text-decoration: underline;
     }
 
     .modal-header {
@@ -1194,7 +1077,6 @@
       outline: none;
       background: #ffffff;
       border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .agent-status-box {
@@ -1320,7 +1202,7 @@
         <span id="statusText">Cargando datos...</span>
       </div>
       <div class="role-actions">
-        <button type="button" class="btn-agente" id="btnSoyAgente" onclick="window.sellitOpenLoginModal && window.sellitOpenLoginModal()">Iniciar sesión</button>
+        <button type="button" class="btn-agente" id="btnSoyAgente">Iniciar sesión</button>
         <button type="button" class="btn-admin" id="btnAdminPanel">Panel Admin</button>
         <button type="button" class="btn-logout" id="btnCerrarSesion">Cerrar sesión</button>
       </div>
@@ -1400,7 +1282,7 @@
               <span>Inventario</span>
             </label>
             <label class="check-pill" id="lblChkRequerimiento">
-              <input type="checkbox" id="chkRequerimiento" checked />
+              <input type="checkbox" id="chkRequerimiento" />
               <span>Requerimiento</span>
             </label>
           </div>
@@ -1527,24 +1409,10 @@
 
       <form id="agentLoginForm" class="agent-form-group">
         <span class="auth-field-label">Username *</span>
-        <input
-          type="text"
-          id="loginIdentificador"
-          class="agent-input"
-          placeholder="Enter your Username"
-          required
-          minlength="3"
-        />
+        <input type="text" id="loginIdentificador" class="agent-input" placeholder="Enter your Username" required minlength="3" />
 
         <span class="auth-field-label">Password *</span>
-        <input
-          type="password"
-          id="loginPassword"
-          class="agent-input"
-          placeholder="Enter your Password"
-          required
-          minlength="6"
-        />
+        <input type="password" id="loginPassword" class="agent-input" placeholder="Enter your Password" required minlength="6" />
 
         <div class="auth-remember-row">
           <label>
@@ -1559,37 +1427,13 @@
       </form>
 
       <form id="agentRegisterForm" class="agent-form-group" style="display:none;">
-        <input
-          type="text"
-          id="agentUsuario"
-          class="agent-input"
-          placeholder="Usuario (ej. alessandro)"
-          required
-          minlength="3"
-        />
-
-        <input
-          type="email"
-          id="agentCorreo"
-          class="agent-input"
-          placeholder="Correo electrónico"
-          required
-        />
-
-        <input
-          type="password"
-          id="agentPassword"
-          class="agent-input"
-          placeholder="Contraseña (mín. 6 caracteres)"
-          required
-          minlength="6"
-        />
+        <input type="text" id="agentUsuario" class="agent-input" placeholder="Usuario (ej. alessandro)" required minlength="3" />
+        <input type="email" id="agentCorreo" class="agent-input" placeholder="Correo electrónico" required />
+        <input type="password" id="agentPassword" class="agent-input" placeholder="Contraseña (mín. 6 caracteres)" required minlength="6" />
 
         <div class="auth-actions-row">
           <button type="button" class="btn" id="cancelRegisterBtn">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitAgent">
-            Registrar y verificar correo
-          </button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitAgent">Registrar y verificar correo</button>
         </div>
       </form>
 
@@ -1622,15 +1466,7 @@
       </div>
 
       <form id="verifyCodeForm" class="agent-form-group">
-        <input
-          type="text"
-          id="verifyCodeInput"
-          class="agent-input"
-          inputmode="numeric"
-          maxlength="6"
-          placeholder="Código de 6 dígitos (ej. 123456)"
-          required
-        />
+        <input type="text" id="verifyCodeInput" class="agent-input" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos (ej. 123456)" required />
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
           <button type="button" class="btn" id="resendVerifyCodeBtn">Reenviar código</button>
           <div style="display:flex;gap:8px;">
@@ -1772,7 +1608,7 @@
       <div id="modalDesc" class="modal-desc"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div id="modalContact" style="font-size:13px;font-weight:700;"></div>
-        <a id="modalWhatsappBtn" class="btn btn-primary" target="_blank" rel="noopener">Contactar por WhatsApp</a>
+        <a id="modalWhatsappBtn" class="btn-wa" target="_blank" rel="noopener noreferrer">Escribir a WhatsApp</a>
       </div>
     </div>
   </div>
@@ -1780,31 +1616,30 @@
   <script>
     (() => {
       const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtRX9Gkm1voiFFOis7he5qVBlaTj2F4bvPu8ZbKED1mzX7HB5a44l_SJtyCTSvOccl/exec";
-      const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
-      const SELLIT_WHATSAPP_CLIENTE = "584144313935";
+      const PHONE_DESTINO = "584144313935";
       const ADMIN_USERS = ["alessandro", "alessandro laverde", "admin"];
-      const CACHE_ITEMS_KEY = "sellit_cache_items_v9";
+      const CACHE_ITEMS_KEY = "sellit_cache_items_v13";
+      const CACHE_TTL_MS = 1000 * 60 * 60 * 12;
       const AGENT_SESSION_KEY = "sellit_agent_session_v1";
       const ADMIN_AGENTS_KEY = "sellit_admin_agents_v1";
-      const AUTO_REFRESH_MS = 60000;
+      const AUTO_REFRESH_MS = 120000;
       const FACTOR_CIERRE_ESTIMADO = 0.86;
-      const ANCHO_MINIMO_NITIDO_PX = 160;
-      const PAGE_SIZE = 24;
+      const ANCHO_MINIMO_NITIDO_PX = 40;
+      const PAGE_SIZE = 16;
 
       const RANGO_REFERENCIA_TIPO = {
-        Galpon: { min: 70, max: 1350, refPortalM2: 340 },
-        Casa: { min: 150, max: 3200, refPortalM2: 920 },
-        Apartamento: { min: 180, max: 3500, refPortalM2: 950 },
-        Local: { min: 180, max: 4500, refPortalM2: 1100 },
-        Oficina: { min: 180, max: 3800, refPortalM2: 980 },
-        Terreno: { min: 15, max: 1800, refPortalM2: 220 }
+        Galpon: { min: 70, max: 1350 },
+        Casa: { min: 150, max: 3200 },
+        Apartamento: { min: 180, max: 3500 },
+        Local: { min: 180, max: 4500 },
+        Oficina: { min: 180, max: 3800 },
+        Terreno: { min: 15, max: 1800 }
       };
 
       const PATRON_SOLICITUD_EXPLICITA =
         /(?:^|\b)(?:solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|requiero|requerimos|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente|presupuesto\s*:)/i;
 
-      const PATRON_REQUERIMIENTO =
-        /(?:^|\b)(?:requiero|requerimos|solicito|solicitamos|solicitud|solicitud\s+activa|solicitudes|busqueda\s+activa|búsqueda\s+activa|cliente\s+dinero\s+en\s+mano|dinero\s+en\s+mano|efectivo\s+en\s+mano|cash\s+en\s+mano|cliente\s+con\s+dinero|cliente\s+aprobado|cliente\s+listo|comprador\s+directo|compradores\s+directos|inversionista\s+con\s+capital|busco|buscamos|se\s+busca|estoy\s+buscando|necesito|necesitamos|urge|urgente|busco\s+urgente|para\s+mi\s+cliente|para\s+cliente|presupuesto\s*:)(?:\b|$)/i;
+      const PATRON_REQUERIMIENTO = PATRON_SOLICITUD_EXPLICITA;
 
       const PATRON_OFERTA_INMUEBLE =
         /\b(en\s+venta\s+o\s+alquiler|en\s+venta|en\s+alquiler|se\s+vende|se\s+alquila|disponible|traspaso|canon\s+de\s+arrendamiento|que\s+estabas\s+buscando|tu\s+hogar\s+sonado|tu\s+hogar\s+soñado|precio\s+de\s+oportunidad|oportunidad\s+de\s+inversion|oportunidad\s+de\s+inversión|captador)\b/i;
@@ -1887,14 +1722,12 @@
         compType: "Galpon",
         compZone: "",
         currentPage: 1,
-        rawCount: 0,
         isSyncing: false,
         autoRefreshTimer: null,
         agentSession: null,
         adminAgents: [],
         pendingEmail: "",
-        pendingUser: "",
-        deepLinkHandled: false
+        pendingUser: ""
       };
 
       function tieneSesionActiva_() {
@@ -1920,23 +1753,15 @@
 
       async function postToAppsScript_(payload) {
         const url = getEffectiveScriptUrl_();
-        if (!url) {
-          throw new Error("Configura primero la URL /exec de Google Apps Script.");
-        }
+        if (!url) throw new Error("Configura primero la URL /exec de Google Apps Script.");
         const resp = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         const rawText = await resp.text();
-        if (!resp.ok) {
-          throw new Error(`Error HTTP ${resp.status}: ${rawText.slice(0, 120)}`);
-        }
-        try {
-          return JSON.parse(rawText);
-        } catch (_) {
-          throw new Error("La respuesta del servidor no es JSON válido. Revisa la implementación (/exec).");
-        }
+        if (!resp.ok) throw new Error(`Error HTTP ${resp.status}`);
+        return JSON.parse(rawText);
       }
 
       function norm(str) {
@@ -1957,8 +1782,7 @@
       }
 
       function esAdministrador_(usuario) {
-        const u = norm(usuario);
-        return ADMIN_USERS.includes(u);
+        return ADMIN_USERS.includes(norm(usuario));
       }
 
       function formatearTipoVisible_(tipo) {
@@ -1967,37 +1791,21 @@
         return String(tipo || "Inmueble").trim() || "Inmueble";
       }
 
-      function getOriginUrl(item) {
-        const base =
-          window.location && /^https?:\/\//i.test(window.location.href)
-            ? window.location.origin + window.location.pathname
-            : SELLIT_PUBLIC_URL;
-        const cleanBase = String(base || SELLIT_PUBLIC_URL).replace(/\/+$/, "");
-        return item && item.id ? `${cleanBase}/?id=${encodeURIComponent(item.id)}` : `${cleanBase}/`;
-      }
-
       function buildWhatsAppUrl(item) {
-        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
-        const agentPhone = String(item.telefono || "").replace(/\D/g, "");
-        const phone = tieneSesionActiva_() ? agentPhone : publicPhone;
-
-        const originUrl = getOriginUrl(item);
         const tipoTexto = formatearTipoVisible_(item.tipo);
-        const msg = tieneSesionActiva_()
-          ? [
-              `Hola ${item.corredor || "asesor"}, vi tu publicación en SELLit sobre: ${tipoTexto} en ${item.ubicacion}.`,
-              "¿Sigue disponible?",
-              `Salió de SELLit: ${originUrl}`
-            ].join("\n")
-          : [
-              `Hola, vi esta propiedad en SELLit: ${tipoTexto} en ${item.ubicacion}.`,
-              "Quisiera más información.",
-              `Salió de SELLit: ${originUrl}`
-            ].join("\n");
-
-        const encoded = encodeURIComponent(msg);
-        return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+        const precioTxt = item.precio > 0 ? ` (${formatMoney(item.precio)})` : "";
+        const msg = [
+          `Hola, me interesa información sobre: ${tipoTexto} en ${item.ubicacion}${precioTxt}.`,
+          `Ref: ${item.id}`
+        ].join("\n");
+        return `https://wa.me/${PHONE_DESTINO}?text=${encodeURIComponent(msg)}`;
       }
+
+      window.irATelefono = (filteredIdx) => {
+        const it = state.filteredItems[filteredIdx];
+        const url = it ? buildWhatsAppUrl(it) : `https://wa.me/${PHONE_DESTINO}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+      };
 
       function leerSesionAgente_() {
         try {
@@ -2014,15 +1822,10 @@
         const verifiedObj = { ...sessionObj, verificado: true };
         state.agentSession = verifiedObj;
         try {
-          if (remember) {
-            localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(verifiedObj));
-          } else {
-            localStorage.removeItem(AGENT_SESSION_KEY);
-          }
+          if (remember) localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(verifiedObj));
+          else localStorage.removeItem(AGENT_SESSION_KEY);
         } catch (_) {}
         registrarOActualizarAsesorAdmin_(verifiedObj);
-        const chkReq = document.getElementById("chkRequerimiento");
-        if (chkReq) chkReq.checked = true;
         actualizarRolesUI_();
         state.currentPage = 1;
         applyFilters();
@@ -2036,18 +1839,18 @@
         try {
           localStorage.removeItem(AGENT_SESSION_KEY);
         } catch (_) {}
-        document.getElementById("verifyEmailModal").classList.remove("open");
-        document.getElementById("agentWorkspaceModal").classList.remove("open");
-        document.getElementById("adminPanelModal").classList.remove("open");
-        document.getElementById("agentModal").classList.remove("open");
+        ["verifyEmailModal", "agentWorkspaceModal", "adminPanelModal", "agentModal"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.remove("open");
+            el.style.display = "";
+          }
+        });
         document.getElementById("configBar").classList.remove("open");
-        const chkReq = document.getElementById("chkRequerimiento");
-        if (chkReq) chkReq.checked = false;
         actualizarRolesUI_();
         state.currentPage = 1;
         applyFilters();
         renderComparative();
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       function leerListaAsesoresAdmin_() {
@@ -2083,11 +1886,8 @@
           estado: sessionObj.estado || "VERIFICADO · 30 días",
           verificado: true
         };
-        if (idx >= 0) {
-          list[idx] = { ...list[idx], ...entry };
-        } else {
-          list.unshift(entry);
-        }
+        if (idx >= 0) list[idx] = { ...list[idx], ...entry };
+        else list.unshift(entry);
         guardarListaAsesoresAdmin_(list);
       }
 
@@ -2101,18 +1901,6 @@
         document.getElementById("agentRegisterForm").style.display = esRegistro ? "flex" : "none";
         document.getElementById("authSwitchToRegisterBox").style.display = esRegistro ? "none" : "flex";
         document.getElementById("authSwitchToLoginBox").style.display = esRegistro ? "flex" : "none";
-
-        if (esRegistro) {
-          setStatusBox_(
-            "agentStatusBox",
-            "Al pulsar Registrar y verificar correo se guardará tu registro en la hoja Asesores y se enviará un código de 6 dígitos a tu correo."
-          );
-        } else {
-          setStatusBox_(
-            "agentStatusBox",
-            "Ingresa con una cuenta registrada y verificada. Si aún no tienes cuenta, haz clic en ¿No tienes una cuenta?"
-          );
-        }
       }
 
       function actualizarRolesUI_() {
@@ -2129,15 +1917,9 @@
         const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
 
-        if (statusPill) {
-          statusPill.classList.toggle("visible", hasSession);
-        }
-        if (toggleConfigBtn) {
-          toggleConfigBtn.style.display = hasSession ? "inline-flex" : "none";
-        }
-        if (reloadBtn) {
-          reloadBtn.style.display = hasSession ? "inline-flex" : "none";
-        }
+        if (statusPill) statusPill.classList.toggle("visible", hasSession);
+        if (toggleConfigBtn) toggleConfigBtn.style.display = hasSession ? "inline-flex" : "none";
+        if (reloadBtn) reloadBtn.style.display = hasSession ? "inline-flex" : "none";
 
         if (btnAgente) {
           if (hasSession) {
@@ -2151,21 +1933,11 @@
           }
         }
 
-        if (btnAdmin) {
-          btnAdmin.classList.toggle("visible", isAdmin);
-        }
-        if (btnLogout) {
-          btnLogout.classList.toggle("visible", hasSession);
-        }
-        if (wsAdminBtn) {
-          wsAdminBtn.style.display = isAdmin ? "inline-flex" : "none";
-        }
-        if (lblChkReq) {
-          lblChkReq.style.display = hasSession ? "inline-flex" : "none";
-        }
-        if (!hasSession && chkReq) {
-          chkReq.checked = false;
-        }
+        if (btnAdmin) btnAdmin.classList.toggle("visible", isAdmin);
+        if (btnLogout) btnLogout.classList.toggle("visible", hasSession);
+        if (wsAdminBtn) wsAdminBtn.style.display = isAdmin ? "inline-flex" : "none";
+        if (lblChkReq) lblChkReq.style.display = hasSession ? "inline-flex" : "none";
+        if (chkReq) chkReq.checked = hasSession;
       }
 
       window.sellitOpenLoginModal = () => {
@@ -2175,18 +1947,14 @@
         }
         cambiarModoAuth_("login");
         const modal = document.getElementById("agentModal");
-        if (modal) {
-          modal.style.display = "flex";
-          modal.classList.add("open");
-        }
+        modal.style.display = "flex";
+        modal.classList.add("open");
       };
 
       function cerrarModalLogin_() {
         const modal = document.getElementById("agentModal");
-        if (modal) {
-          modal.classList.remove("open");
-          modal.style.display = "none";
-        }
+        modal.classList.remove("open");
+        modal.style.display = "none";
       }
 
       function abrirModalVerificacionCorreo_(correo, usuario, mensajeInicial = "") {
@@ -2195,11 +1963,7 @@
         document.getElementById("verifyEmailSubtitle").textContent =
           `Enviamos un código de 6 dígitos a ${state.pendingEmail}. Escríbelo aquí para activar tu cuenta.`;
         document.getElementById("verifyCodeInput").value = "";
-        setStatusBox_(
-          "verifyStatusBox",
-          mensajeInicial || `Código enviado a ${state.pendingEmail}. Revisa tu bandeja o Spam.`,
-          "ok"
-        );
+        setStatusBox_("verifyStatusBox", mensajeInicial || `Código enviado a ${state.pendingEmail}.`, "ok");
         cerrarModalLogin_();
         document.getElementById("verifyEmailModal").classList.add("open");
         document.getElementById("verifyCodeInput").focus();
@@ -2213,19 +1977,16 @@
         const isAdmin = esAdministrador_(sessionObj.usuario);
 
         document.getElementById("wsSubtitulo").textContent =
-          `Sesión verificada (${isAdmin ? "Administrador / Asesor" : "Asesor"}) · Retorno configurado a ${SELLIT_PUBLIC_URL}`;
+          `Sesión verificada (${isAdmin ? "Administrador / Asesor" : "Asesor"})`;
         document.getElementById("wsBanner").textContent =
-          backendMsg ||
-          `Acceso verificado para ${sessionObj.usuario} (${sessionObj.correo}). Ciclo de 30 días activo bajo control manual.`;
+          backendMsg || `Acceso verificado para ${sessionObj.usuario} (${sessionObj.correo}).`;
         document.getElementById("wsUsuario").textContent = isAdmin
           ? `${sessionObj.usuario} (ADMIN)`
           : sessionObj.usuario;
         document.getElementById("wsCiclo").textContent = `30 días · Vence: ${venceEn}`;
         document.getElementById("wsCorreoEstado").textContent = "Verificado";
         document.getElementById("wsDetalle").innerHTML =
-          `<strong>Información libre para asesores verificados:</strong> Cuenta activa para <strong>${escapeAttr(sessionObj.usuario)}</strong> ` +
-          `con correo verificado (<strong>${escapeAttr(sessionObj.correo)}</strong>), redirección a <strong>${escapeAttr(SELLIT_PUBLIC_URL)}</strong> ` +
-          `y vigencia de <strong>30 días</strong> (control manual). Registrado: ${escapeAttr(new Date(creadoEn).toLocaleString("es-VE"))}.`;
+          `Cuenta activa para <strong>${escapeAttr(sessionObj.usuario)}</strong> (${escapeAttr(sessionObj.correo)}). Registrado: ${escapeAttr(new Date(creadoEn).toLocaleString("es-VE"))}.`;
 
         actualizarRolesUI_();
         cerrarModalLogin_();
@@ -2257,7 +2018,7 @@
                 <td>${escapeAttr(a.correo || "—")}</td>
                 <td>${escapeAttr(a.venceEn || "30 días")} (${escapeAttr(a.estado || "VERIFICADO")})</td>
                 <td>
-                  <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="extenderCicloAgenteAdmin_(${idx})">+30 días</button>
+                  <button type="button" class="btn btn-extend-30" data-agent-idx="${idx}" style="padding:4px 8px;font-size:11px;">+30 días</button>
                 </td>
               </tr>
             `
@@ -2265,24 +2026,18 @@
           .join("");
       }
 
-      window.extenderCicloAgenteAdmin_ = (idx) => {
+      document.getElementById("admAgentsBody").addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn-extend-30");
+        if (!btn) return;
+        const idx = Number(btn.dataset.agentIdx);
         const list = leerListaAsesoresAdmin_();
         if (!list[idx]) return;
         const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
         list[idx].venceEn = nuevaFecha;
         list[idx].estado = "VERIFICADO · 30 días";
         guardarListaAsesoresAdmin_(list);
-
-        if (state.agentSession && norm(state.agentSession.usuario) === norm(list[idx].usuario)) {
-          state.agentSession.venceEn = nuevaFecha;
-          state.agentSession.estado = "VERIFICADO · 30 días";
-          localStorage.setItem(AGENT_SESSION_KEY, JSON.stringify(state.agentSession));
-        }
-
-        document.getElementById("adminBanner").textContent =
-          `Ciclo de 30 días renovado para ${list[idx].usuario} (nuevo vencimiento: ${nuevaFecha}).`;
         renderAdminPanel_();
-      };
+      });
 
       function abrirPanelAdministrador_() {
         renderAdminPanel_();
@@ -2302,25 +2057,16 @@
         }
         if (!digits) return "";
         if (digits.startsWith("00")) digits = digits.slice(2);
-        if (digits.startsWith("58") && digits.length >= 12) {
-          digits = digits.slice(2);
-        } else if (digits.startsWith("0") && digits.length === 11) {
-          digits = digits.slice(1);
-        }
+        if (digits.startsWith("58") && digits.length >= 12) digits = digits.slice(2);
+        else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
         return digits.length >= 10 ? digits.slice(-10) : digits;
       }
 
       function claveCaptador_(item) {
         const telNorm = normalizarTelefonoCaptador_(item.telefono, item.corredor);
         if (telNorm) return "tel:" + telNorm;
-
-        const corr = norm(item.corredor)
-          .replace(/[^a-z0-9\s]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-        if (corr && corr !== "corredor" && corr !== "asesor" && corr !== "sin nombre") {
-          return "corr:" + corr;
-        }
+        const corr = norm(item.corredor).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+        if (corr && corr !== "corredor" && corr !== "asesor" && corr !== "sin nombre") return "corr:" + corr;
         return "";
       }
 
@@ -2328,43 +2074,55 @@
         const descLimpia = norm(item.descripcion)
           .replace(/\[imagen sin texto\]/g, "")
           .replace(/https?:\/\/\S+/g, "")
-          .replace(/(?:\+?58|0)?\s*(?:412|414|416|424|426|241|243|212)[\s.-]*\d{3}[\s.-]*\d{4}/g, "")
           .replace(/[^a-z0-9\s]/g, " ")
           .replace(/\s+/g, " ")
           .trim()
-          .slice(0, 220);
+          .slice(0, 180);
 
         if (descLimpia && !esRegistroSinTextoReal_(descLimpia)) {
           return `txt:${descLimpia}|tipo:${norm(item.tipo)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
         }
-
         if (item.imagenUrl) {
           return `img:${norm(item.imagenUrl)}|tipo:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
         }
-
         return `vacio:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
       }
 
+      function parsearNumeroPrecio_(str) {
+        const clean = String(str || "").trim().replace(/[^\d.,]/g, "");
+        if (!clean) return 0;
+        const lastComma = clean.lastIndexOf(",");
+        const lastDot = clean.lastIndexOf(".");
+        if (lastComma > -1 && lastDot > -1) {
+          const decSep = lastComma > lastDot ? "," : ".";
+          const thouSep = decSep === "," ? "." : ",";
+          return parseFloat(clean.split(thouSep).join("").replace(decSep, ".")) || 0;
+        }
+        if (lastComma > -1) {
+          const after = clean.slice(lastComma + 1);
+          return after.length === 3 ? parseFloat(clean.replace(/,/g, "")) || 0 : parseFloat(clean.replace(",", ".")) || 0;
+        }
+        if (lastDot > -1) {
+          const after = clean.slice(lastDot + 1);
+          return after.length === 3 ? parseFloat(clean.replace(/\./g, "")) || 0 : parseFloat(clean) || 0;
+        }
+        return parseFloat(clean) || 0;
+      }
+
       function extraerPrecioResiliente_(raw) {
-        const candidates = [
-          raw.Precio_USD,
-          raw.precio_usd,
-          raw.Precio,
-          raw.precio,
-          raw.Tipo_Inmueble
-        ];
+        const candidates = [raw.Precio_USD, raw.precio_usd, raw.Precio, raw.precio, raw.Tipo_Inmueble];
         for (const c of candidates) {
           if (typeof c === "number" && c > 0 && c < 50000000) return c;
           const s = String(c || "").trim();
           if (/^\$?\s*[\d.,]+$/.test(s)) {
-            const num = parseFloat(s.replace(/[^0-9.]/g, ""));
+            const num = parsearNumeroPrecio_(s);
             if (num > 0 && num < 50000000) return num;
           }
         }
         const desc = String(raw.Descripcion || raw.descripcion || "");
-        const m = desc.match(/(?:\$|usd|precio|inversion|inversión)\s*:?\s*([\d.,]{3,12})/i);
+        const m = desc.match(/(?:\$|usd|precio|inversion|inversión)\s*:?\s*([\d.,]{3,14})/i);
         if (m) {
-          const num = parseFloat(m[1].replace(/,/g, ""));
+          const num = parsearNumeroPrecio_(m[1]);
           if (num > 0 && num < 50000000) return num;
         }
         return 0;
@@ -2372,19 +2130,11 @@
 
       function detectarCategoriaReal(raw) {
         const catHoja = String(raw.Categoria || raw.categoria || "").toUpperCase().trim();
-        const opHoja = norm(raw.Operacion || raw.operacion || raw.Es_Requerimiento || "");
+        const opHoja = norm(raw.Operacion || raw.operacion || "");
         const precioNum = extraerPrecioResiliente_(raw);
         const desc = String(raw.Descripcion || raw.descripcion || "");
         const textoDesc = norm(desc);
-        const texto = norm(
-          [
-            raw.Categoria || "",
-            raw.Operacion || "",
-            raw.Tipo_Inmueble || "",
-            raw.Zona || "",
-            desc
-          ].join(" ")
-        );
+        const texto = norm([raw.Categoria || "", raw.Operacion || "", raw.Tipo_Inmueble || "", raw.Zona || "", desc].join(" "));
 
         if (catHoja === "VENDIDA") return "VENDIDA";
 
@@ -2393,24 +2143,12 @@
           PATRON_SOLICITUD_EXPLICITA.test(textoDesc) ||
           (/^\s*(solicito|busco|requiero|necesito|buscamos)\b/.test(textoDesc) && !/^\s*(se\s+vende|se\s+alquila|en\s+venta|en\s+alquiler)\b/.test(textoDesc));
 
-        if (esOfertaClara && !/^\s*(solicito|busco|requiero|necesito)\b/.test(textoDesc)) {
-          return "INVENTARIO";
-        }
-
+        if (esOfertaClara && !/^\s*(solicito|busco|requiero|necesito)\b/.test(textoDesc)) return "INVENTARIO";
         if (esSolicitudClara) return "REQUERIMIENTO";
-
-        const pareceOferta =
-          precioNum > 0 ||
-          PATRON_CARACTERISTICAS_INMUEBLE.test(texto);
-
-        if (pareceOferta) {
+        if (precioNum > 0 || PATRON_CARACTERISTICAS_INMUEBLE.test(texto)) {
           return catHoja === "REQUERIMIENTO" ? "INVENTARIO" : (catHoja || "INVENTARIO");
         }
-
-        if (catHoja === "REQUERIMIENTO" || PATRON_REQUERIMIENTO.test(texto)) {
-          return "REQUERIMIENTO";
-        }
-
+        if (catHoja === "REQUERIMIENTO" || PATRON_REQUERIMIENTO.test(texto)) return "REQUERIMIENTO";
         return catHoja || "INVENTARIO";
       }
 
@@ -2428,16 +2166,12 @@
 
         const tNorm = norm(tipoHoja);
         if (MAPA_TIPO_NORMALIZADO[tNorm]) {
-          if (MAPA_TIPO_NORMALIZADO[tNorm] === "Galpon" && tieneResidencialEnDesc && !tieneGalponEnDesc) {
-            return "Casa";
-          }
+          if (MAPA_TIPO_NORMALIZADO[tNorm] === "Galpon" && tieneResidencialEnDesc && !tieneGalponEnDesc) return "Casa";
           return MAPA_TIPO_NORMALIZADO[tNorm];
         }
 
         const opNorm = norm(opHoja);
-        if (MAPA_TIPO_NORMALIZADO[opNorm]) {
-          return MAPA_TIPO_NORMALIZADO[opNorm];
-        }
+        if (MAPA_TIPO_NORMALIZADO[opNorm]) return MAPA_TIPO_NORMALIZADO[opNorm];
 
         if (tieneResidencialEnDesc && !tieneGalponEnDesc) {
           if (/\bapartoquinta\b/i.test(textoDesc)) return "Apartoquinta";
@@ -2465,8 +2199,7 @@
       function coincideConTipoFiltro_(item, tipoSeleccionado) {
         if (!tipoSeleccionado || tipoSeleccionado === "TODOS") return true;
         const sel = norm(tipoSeleccionado);
-        const tipoIt = norm(item.tipo);
-        if (tipoIt === sel) return true;
+        if (norm(item.tipo) === sel) return true;
         if (sel === "galpon") {
           const blob = norm([item.tipo, item.ubicacion, item.descripcion].join(" "));
           return PATRON_GALPON_REAL.test(blob) && !PATRON_RESIDENCIAL_EXPLICITO.test(blob);
@@ -2476,65 +2209,34 @@
 
       function normalizarZonaGeografica_(ciudadRaw, zonaRaw, descRaw) {
         const blob = norm([ciudadRaw || "", zonaRaw || "", descRaw || ""].join(" "));
-
-        if (/\bcastillito\b/.test(blob)) {
-          return { ciudad: "San Diego", zona: "Castillito · San Diego" };
-        }
-        if (/\b(san diego|los jarales|monteserino|morro|cumaca|la esmeralda|tulipan)\b/.test(blob)) {
-          return { ciudad: "San Diego", zona: "San Diego" };
-        }
-        if (/\bmanongo\b/.test(blob)) {
-          return { ciudad: "Naguanagua", zona: "Mañongo · Naguanagua" };
-        }
-        if (/\b(naguanagua|la granja|trigalena|naranjagua|tazajal)\b/.test(blob)) {
-          return { ciudad: "Naguanagua", zona: "Naguanagua" };
-        }
-        if (/\b(municipal norte)\b/.test(blob)) {
-          return { ciudad: "Valencia", zona: "Z.I. Municipal Norte · Valencia" };
-        }
-        if (/\b(quizanda|la quizanda)\b/.test(blob)) {
-          return { ciudad: "Valencia", zona: "La Quizanda · Valencia" };
-        }
-        if (/\b(valencia|trigal|prebo|vinedo|av\.?\s*bolivar|cedeno|santa rosa|las ferias)\b/.test(blob)) {
-          return { ciudad: "Valencia", zona: "Valencia" };
-        }
-        if (/\bguacara\b/.test(blob)) {
-          return { ciudad: "Guacara", zona: "Guacara" };
-        }
-        if (/\b(tocuyito|libertador)\b/.test(blob)) {
-          return { ciudad: "Libertador", zona: "Tocuyito" };
-        }
-        if (/\blos guayos\b/.test(blob)) {
-          return { ciudad: "Los Guayos", zona: "Los Guayos" };
-        }
+        if (/\bcastillito\b/.test(blob)) return { ciudad: "San Diego", zona: "Castillito · San Diego" };
+        if (/\b(san diego|los jarales|monteserino|morro|cumaca|la esmeralda|tulipan)\b/.test(blob)) return { ciudad: "San Diego", zona: "San Diego" };
+        if (/\bmanongo\b/.test(blob)) return { ciudad: "Naguanagua", zona: "Mañongo · Naguanagua" };
+        if (/\b(naguanagua|la granja|trigalena|naranjagua|tazajal)\b/.test(blob)) return { ciudad: "Naguanagua", zona: "Naguanagua" };
+        if (/\b(municipal norte)\b/.test(blob)) return { ciudad: "Valencia", zona: "Z.I. Municipal Norte · Valencia" };
+        if (/\b(quizanda|la quizanda)\b/.test(blob)) return { ciudad: "Valencia", zona: "La Quizanda · Valencia" };
+        if (/\b(valencia|trigal|prebo|vinedo|av\.?\s*bolivar|cedeno|santa rosa|las ferias)\b/.test(blob)) return { ciudad: "Valencia", zona: "Valencia" };
+        if (/\bguacara\b/.test(blob)) return { ciudad: "Guacara", zona: "Guacara" };
+        if (/\b(tocuyito|libertador)\b/.test(blob)) return { ciudad: "Libertador", zona: "Tocuyito" };
+        if (/\blos guayos\b/.test(blob)) return { ciudad: "Los Guayos", zona: "Los Guayos" };
 
         const zClean = String(zonaRaw || "").trim();
         const cClean = String(ciudadRaw || "").trim();
-        if (norm(zClean) === "carabobo" && !cClean) {
-          return { ciudad: "", zona: "" };
-        }
+        if (norm(zClean) === "carabobo" && !cClean) return { ciudad: "", zona: "" };
         return { ciudad: cClean, zona: zClean };
       }
 
       function esUbicacionLimpia(valor) {
         const s = String(valor || "").trim();
-        if (!s || norm(s) === "sin ubicacion" || norm(s) === "carabobo") return false;
-        if (s.length > 48) return false;
+        if (!s || norm(s) === "sin ubicacion" || norm(s) === "carabobo" || s.length > 48) return false;
         if (/[✅🟢🔵🟡🔴📍📌🏢🏠🔑💰★☆]/.test(s)) return false;
-        if (/\b(venta|alquiler|se alquila|se vende|solicitud|solicito|busco|metraje|habitaciones|baños|estacionamiento|oportunidad de inversion|sky group|remac|remax)\b/i.test(s)) {
-          return false;
-        }
+        if (/\b(venta|alquiler|se alquila|se vende|solicitud|solicito|busco|metraje|habitaciones|baños|estacionamiento|oportunidad de inversion|sky group|remac|remax)\b/i.test(s)) return false;
         return true;
       }
 
       function extraerUbicacionVisible(raw) {
         const desc = String(raw.Descripcion || raw.descripcion || "");
-        const geo = normalizarZonaGeografica_(
-          raw.Ciudad_Municipio || raw.ciudad_municipio || "",
-          raw.Zona || raw.zona || "",
-          desc
-        );
-
+        const geo = normalizarZonaGeografica_(raw.Ciudad_Municipio || raw.ciudad_municipio || "", raw.Zona || raw.zona || "", desc);
         const zonaOk = esUbicacionLimpia(geo.zona);
         const ciudadOk = esUbicacionLimpia(geo.ciudad);
 
@@ -2543,11 +2245,6 @@
         }
         if (zonaOk) return geo.zona;
         if (ciudadOk) return geo.ciudad;
-
-        const m = desc.match(
-          /\b(?:urb\.?|urbanizacion|urbanización|res\.?|residencias|c\.c\.?|sector)\s+([a-z0-9áéíóúñü\s-]{3,28})/i
-        );
-        if (m && esUbicacionLimpia(m[0])) return m[0].trim();
         return "Sin ubicación";
       }
 
@@ -2565,22 +2262,16 @@
         const u = String(url || "").trim();
         if (!u) return "";
         const driveId = extraerDriveId_(u);
-        if (driveId) {
-          return `https://lh3.googleusercontent.com/d/${driveId}=w1200`;
-        }
+        if (driveId) return `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`;
         return /^https?:\/\//i.test(u) ? u : "";
       }
 
       function obtenerFallbackImagen_(imgEl) {
-        if (!imgEl || !imgEl.src) return "";
-        if (imgEl.dataset.fallbackTried === "1") return "";
+        if (!imgEl || !imgEl.src || imgEl.dataset.fallbackTried === "1") return "";
         const driveId = extraerDriveId_(imgEl.src);
         if (!driveId) return "";
         imgEl.dataset.fallbackTried = "1";
-        if (imgEl.src.includes("lh3.googleusercontent.com")) {
-          return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
-        }
-        return `https://lh3.googleusercontent.com/d/${driveId}=w1200`;
+        return `https://lh3.googleusercontent.com/d/${driveId}=w1000`;
       }
 
       window.evaluarPortadaCargada_ = (imgEl) => {
@@ -2631,29 +2322,15 @@
           (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
 
         const rawImg = String(
-          raw.Imagen_URL ||
-            raw.imagen_url ||
-            raw.Imagen ||
-            raw.imagen ||
-            raw.Foto_URL ||
-            raw.foto_url ||
-            raw.Url_Imagen ||
-            raw.url_imagen ||
-            raw.Media_URL ||
-            raw.media_url ||
-            ""
+          raw.Imagen_URL || raw.imagen_url || raw.Imagen || raw.imagen || raw.Foto_URL || raw.foto_url || ""
         ).trim();
-        const imagenUrl = normalizarImagenUrl(rawImg);
 
         return {
           id: raw.ID || raw.id || "ROW-" + index,
-          fecha: raw.Fecha || raw.fecha || "",
           categoria,
           operacion,
           tipo,
           ubicacion,
-          zona: String(raw.Zona || raw.zona || ubicacion).trim(),
-          ciudad: String(raw.Ciudad_Municipio || raw.ciudad_municipio || "").trim(),
           m2,
           terrenoM2,
           precio,
@@ -2662,43 +2339,40 @@
           telefono: String(raw.Telefono || raw.telefono || "").replace(/\D/g, ""),
           origen: String(raw.Origen || raw.origen || "").trim(),
           descripcion: String(raw.Descripcion || raw.descripcion || "").trim(),
-          imagenUrl
+          imagenUrl: normalizarImagenUrl(rawImg)
         };
       }
 
       function limpiarYConsolidarItems_(items) {
         if (!Array.isArray(items)) return [];
-
-        const vistosPorCaptadorYCaptacion = new Set();
+        const vistos = new Set();
         const limpios = [];
 
         for (const it of items) {
           if (!it || typeof it !== "object") continue;
-
           const sinTexto = esRegistroSinTextoReal_(it.descripcion);
           const sinUbicacion = !esUbicacionLimpia(it.ubicacion);
           const sinPrecio = !(Number(it.precio) > 0);
           const sinMetraje = !(Number(it.m2) > 0 || Number(it.terrenoM2) > 0);
-
-          if (sinTexto && sinUbicacion && sinPrecio && sinMetraje) {
-            continue;
-          }
+          if (sinTexto && sinUbicacion && sinPrecio && sinMetraje) continue;
 
           const captadorKey = claveCaptador_(it);
           const captacionKey = firmaCaptacion_(it);
-
           if (captadorKey && captacionKey) {
             const parKey = `${captadorKey}::${captacionKey}`;
-            if (vistosPorCaptadorYCaptacion.has(parKey)) {
-              continue;
-            }
-            vistosPorCaptadorYCaptacion.add(parKey);
+            if (vistos.has(parKey)) continue;
+            vistos.add(parKey);
           }
-
           limpios.push(it);
         }
-
         return limpios;
+      }
+
+      function firmaListaItems_(arr) {
+        if (!Array.isArray(arr) || arr.length === 0) return "0";
+        const primero = arr[0];
+        const ultimo = arr[arr.length - 1];
+        return `${arr.length}|${primero.id}:${primero.precio}|${ultimo.id}:${ultimo.precio}`;
       }
 
       function formatMoney(num) {
@@ -2711,8 +2385,7 @@
         const idx = (sortedArr.length - 1) * p;
         const lo = Math.floor(idx);
         const hi = Math.ceil(idx);
-        if (lo === hi) return sortedArr[lo];
-        return sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
+        return lo === hi ? sortedArr[lo] : sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
       }
 
       function setStatus(stateName, text) {
@@ -2730,7 +2403,7 @@
           .map(
             () => `
               <div class="skeleton-card">
-                <div class="skeleton-block" style="height:175px;"></div>
+                <div class="skeleton-block" style="height:170px;"></div>
                 <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1;">
                   <div class="skeleton-block" style="height:12px;width:45%;border-radius:6px;"></div>
                   <div class="skeleton-block" style="height:18px;width:85%;border-radius:6px;"></div>
@@ -2748,7 +2421,11 @@
           const raw = localStorage.getItem(CACHE_ITEMS_KEY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? limpiarYConsolidarItems_(parsed) : [];
+          if (parsed && Array.isArray(parsed.items)) {
+            if (parsed.savedAt && Date.now() - Number(parsed.savedAt) > CACHE_TTL_MS) return [];
+            return parsed.items;
+          }
+          return [];
         } catch (_) {
           return [];
         }
@@ -2756,7 +2433,7 @@
 
       function writeCachedItems_(items) {
         try {
-          localStorage.setItem(CACHE_ITEMS_KEY, JSON.stringify(items));
+          localStorage.setItem(CACHE_ITEMS_KEY, JSON.stringify({ savedAt: Date.now(), items }));
         } catch (_) {}
       }
 
@@ -2770,7 +2447,6 @@
             counts.set(it.ubicacion, (counts.get(it.ubicacion) || 0) + 1);
           }
         });
-
         const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
         select.innerHTML = '<option value="">Ubicación / Zona (Todas)</option>';
         sorted.forEach(([z, c]) => {
@@ -2780,57 +2456,6 @@
           select.appendChild(opt);
         });
         select.value = current;
-      }
-
-      function abrirPropiedadPorId_(targetId) {
-        const cleanId = String(targetId || "").trim();
-        if (!cleanId || !Array.isArray(state.allItems) || !state.allItems.length) return false;
-
-        const match = state.allItems.find((it) => String(it.id || "").trim() === cleanId);
-        if (!match) return false;
-
-        if (match.categoria === "REQUERIMIENTO" && tieneSesionActiva_()) {
-          document.getElementById("chkRequerimiento").checked = true;
-        } else {
-          document.getElementById("chkInventario").checked = true;
-        }
-
-        state.currentTypeTab = "TODOS";
-        state.compZone = "";
-        state.currentPage = 1;
-        document.getElementById("typeSelect").value = "TODOS";
-        document.getElementById("searchInput").value = cleanId;
-        document.getElementById("opFilter").value = "";
-        document.getElementById("zonaFilter").value = "";
-        document.getElementById("minPriceInput").value = "";
-        document.getElementById("maxPriceInput").value = "";
-
-        applyFilters();
-
-        const idxEnFiltrados = state.filteredItems.findIndex(
-          (it) => String(it.id || "").trim() === cleanId
-        );
-        if (idxEnFiltrados >= 0) {
-          state.currentPage = Math.floor(idxEnFiltrados / PAGE_SIZE) + 1;
-          renderCards();
-          openDetail(idxEnFiltrados);
-          return true;
-        }
-
-        return false;
-      }
-
-      function procesarDeepLinkSiAplica_() {
-        if (state.deepLinkHandled) return;
-        const params = new URLSearchParams(window.location.search || "");
-        const idParam = params.get("id");
-        if (!idParam) {
-          state.deepLinkHandled = true;
-          return;
-        }
-        if (abrirPropiedadPorId_(idParam)) {
-          state.deepLinkHandled = true;
-        }
       }
 
       function applyFilters() {
@@ -2848,19 +2473,24 @@
           if (esReq && !hasSession) return false;
           if (esReq && !showReq) return false;
           if (!esReq && !showInv) return false;
-
           if (!coincideConTipoFiltro_(it, state.currentTypeTab)) return false;
-
           if (op && !norm(it.operacion).includes(op)) return false;
           if (zona && it.ubicacion !== zona) return false;
-
           if (!isNaN(minP) && minP > 0 && (!it.precio || it.precio < minP)) return false;
           if (!isNaN(maxP) && maxP > 0 && (!it.precio || it.precio > maxP)) return false;
 
           if (q) {
-            const blob = norm(
-              [it.id, it.tipo, formatearTipoVisible_(it.tipo), it.ubicacion, it.corredor, it.telefono, it.descripcion, it.m2, it.precio].join(" ")
-            );
+            const camposBusqueda = [
+              it.id,
+              it.tipo,
+              formatearTipoVisible_(it.tipo),
+              it.ubicacion,
+              it.descripcion,
+              it.m2,
+              it.precio
+            ];
+            if (hasSession) camposBusqueda.push(it.corredor, it.telefono);
+            const blob = norm(camposBusqueda.join(" "));
             if (!blob.includes(q)) return false;
           }
           return true;
@@ -2893,10 +2523,10 @@
         }
 
         const hasSession = tieneSesionActiva_();
-        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
 
         grid.innerHTML = slice
           .map((it, idx) => {
+            const fullIdx = start + idx;
             const tipoVisible = formatearTipoVisible_(it.tipo);
             const catClass =
               it.categoria === "REQUERIMIENTO"
@@ -2915,18 +2545,18 @@
                 ? `<span class="chip">$${it.precioM2.toLocaleString("en-US")}/m²</span>`
                 : "";
 
-            const originUrl = getOriginUrl(it);
             const waUrl = buildWhatsAppUrl(it);
             const contactoTexto = hasSession
               ? `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`
-              : `Asesor SELLit${publicPhone ? " · +" + publicPhone : ""}`;
+              : `Asesor SELLit · +${PHONE_DESTINO}`;
+            const loadMode = idx < 6 ? "eager" : "lazy";
 
             return `
-              <article class="card" id="card-${escapeAttr(it.id)}">
+              <article class="card" onclick="irATelefono(${fullIdx})">
                 <div class="card-media">
                   ${
                     it.imagenUrl
-                      ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(tipoVisible)}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />`
+                      ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(tipoVisible)}" loading="${loadMode}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />`
                       : ""
                   }
                   <div class="media-top-badges">
@@ -2949,18 +2579,11 @@
                       ${formatMoney(it.precio)}
                       <small>${escapeAttr(it.operacion)}</small>
                     </div>
-                    <div class="card-actions">
+                    <div class="card-actions" onclick="event.stopPropagation()">
                       <a class="btn-wa" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                      <button type="button" class="btn" onclick="openDetail(${start + idx})">Ver ficha</button>
+                      <button type="button" class="btn" onclick="openDetail(${fullIdx})">Ver ficha</button>
                     </div>
                   </div>
-                </div>
-
-                <div class="card-origin">
-                  <span class="card-origin-label">Salió de SELLit</span>
-                  <a class="card-origin-link" href="${escapeAttr(originUrl)}" target="_blank" rel="noopener noreferrer">
-                    ${escapeAttr(originUrl.replace(/^https?:\/\//, ""))}
-                  </a>
                 </div>
               </article>
             `;
@@ -2987,10 +2610,8 @@
           : baseTipo.filter((it) => esUbicacionLimpia(it.ubicacion));
 
         const sortedVals = muestrasSegmento.map((x) => x.precioM2).sort((a, b) => a - b);
-
         const medianaMercado = sortedVals.length > 0 ? Math.round(percentile(sortedVals, 0.5)) : 0;
-        const closingMediana =
-          medianaMercado > 0 ? Math.round(medianaMercado * FACTOR_CIERRE_ESTIMADO) : 0;
+        const closingMediana = medianaMercado > 0 ? Math.round(medianaMercado * FACTOR_CIERRE_ESTIMADO) : 0;
 
         const p25 = Math.round(percentile(sortedVals, 0.25) * FACTOR_CIERRE_ESTIMADO);
         const p50 = Math.round(percentile(sortedVals, 0.5) * FACTOR_CIERRE_ESTIMADO);
@@ -3051,17 +2672,15 @@
         const chartList = document.getElementById("zoneChartList");
 
         if (rows.length === 0) {
-          tbody.innerHTML =
-            '<tr><td colspan="3" style="color:#64748b;padding:10px 4px;">Sin suficientes muestras en venta para este tipo.</td></tr>';
-          chartList.innerHTML =
-            '<div style="font-size:11px;color:#64748b;">No hay datos suficientes para graficar este segmento.</div>';
+          tbody.innerHTML = '<tr><td colspan="3" style="color:#64748b;padding:10px 4px;">Sin suficientes muestras en venta para este tipo.</td></tr>';
+          chartList.innerHTML = '<div style="font-size:11px;color:#64748b;">No hay datos suficientes para graficar este segmento.</div>';
           return;
         }
 
         tbody.innerHTML = rows
           .map(
             (r) => `
-              <tr class="${state.compZone === r.zona ? "active-zone" : ""}" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+              <tr class="${state.compZone === r.zona ? "active-zone" : ""}" data-zona="${escapeAttr(r.zona)}">
                 <td><strong>${escapeAttr(r.zona)}</strong></td>
                 <td>${r.count}</td>
                 <td style="text-align:right;font-weight:700;">$${r.closingMed.toLocaleString("en-US")}</td>
@@ -3075,7 +2694,7 @@
           .map((r) => {
             const pct = Math.max(8, Math.round((r.marketMed / maxVal) * 100));
             return `
-              <div class="dist-row" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+              <div class="dist-row" data-zona="${escapeAttr(r.zona)}">
                 <div class="dist-meta">
                   <span><strong>${escapeAttr(r.zona)}</strong> (${r.count})</span>
                   <span><strong>$${r.marketMed.toLocaleString("en-US")}/m²</strong></span>
@@ -3089,7 +2708,8 @@
           .join("");
       }
 
-      window.filterByZoneFromSidebar = (zona) => {
+      function toggleSidebarZone_(zona) {
+        if (!zona) return;
         state.compZone = state.compZone === zona ? "" : zona;
         state.currentTypeTab = state.compType;
         state.currentPage = 1;
@@ -3097,56 +2717,41 @@
         document.getElementById("zonaFilter").value = state.compZone;
         applyFilters();
         renderComparative();
-      };
+      }
+
+      document.getElementById("zoneStatsBody").addEventListener("click", (e) => {
+        const tr = e.target.closest("tr[data-zona]");
+        if (tr) toggleSidebarZone_(tr.dataset.zona);
+      });
+
+      document.getElementById("zoneChartList").addEventListener("click", (e) => {
+        const row = e.target.closest(".dist-row[data-zona]");
+        if (row) toggleSidebarZone_(row.dataset.zona);
+      });
 
       window.openDetail = (filteredIdx) => {
         const it = state.filteredItems[filteredIdx];
         if (!it) return;
 
         const hasSession = tieneSesionActiva_();
-        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
         const tipoVisible = formatearTipoVisible_(it.tipo);
 
         document.getElementById("modalBadges").textContent =
           `${it.categoria} · ${it.operacion.toUpperCase()} · ${tipoVisible.toUpperCase()}`;
         document.getElementById("modalTitle").textContent = `${tipoVisible} en ${it.ubicacion}`;
         document.getElementById("modalSub").textContent =
-          `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"} · Salió de SELLit (${getOriginUrl(it).replace(/^https?:\/\//, "")})`;
+          `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"}`;
 
         const imgEl = document.getElementById("modalImg");
         if (it.imagenUrl) {
           imgEl.dataset.fallbackTried = "";
-          imgEl.onload = () => {
-            const w = Number(imgEl.naturalWidth) || 0;
-            const h = Number(imgEl.naturalHeight) || 0;
-            if (w < ANCHO_MINIMO_NITIDO_PX || h < 1) {
-              const fb = obtenerFallbackImagen_(imgEl);
-              if (fb) {
-                imgEl.src = fb;
-                return;
-              }
-              imgEl.style.display = "none";
-              return;
-            }
-            imgEl.style.display = "block";
-          };
-          imgEl.onerror = () => {
-            const fb = obtenerFallbackImagen_(imgEl);
-            if (fb) {
-              imgEl.src = fb;
-              return;
-            }
-            imgEl.style.display = "none";
-          };
           imgEl.src = it.imagenUrl;
           imgEl.style.display = "block";
         } else {
           imgEl.style.display = "none";
         }
 
-        const cierreEstM2 =
-          it.precioM2 > 0 ? Math.round(it.precioM2 * FACTOR_CIERRE_ESTIMADO) : 0;
-
+        const cierreEstM2 = it.precioM2 > 0 ? Math.round(it.precioM2 * FACTOR_CIERRE_ESTIMADO) : 0;
         const metrics = [
           `<span class="chip">Precio: ${formatMoney(it.precio)}</span>`,
           it.m2 > 0 ? `<span class="chip">Construcción: ${it.m2} m²</span>` : "",
@@ -3155,20 +2760,13 @@
           cierreEstM2 > 0 ? `<span class="chip">Cierre est.: ~$${cierreEstM2}/m²</span>` : ""
         ].filter(Boolean);
         document.getElementById("modalMetrics").innerHTML = metrics.join("");
-
         document.getElementById("modalDesc").textContent = it.descripcion || "Sin descripción.";
         document.getElementById("modalContact").textContent = hasSession
           ? `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`
-          : `Asesor SELLit${publicPhone ? " · +" + publicPhone : ""}`;
+          : `Asesor SELLit · +${PHONE_DESTINO}`;
 
         const waBtn = document.getElementById("modalWhatsappBtn");
-        const waHref = buildWhatsAppUrl(it);
-        if (waHref && waHref !== "https://wa.me/?text=") {
-          waBtn.href = waHref;
-          waBtn.style.display = "inline-block";
-        } else {
-          waBtn.style.display = "none";
-        }
+        waBtn.href = buildWhatsAppUrl(it);
 
         document.getElementById("detailModal").classList.add("open");
       };
@@ -3179,9 +2777,8 @@
         state.isSyncing = true;
 
         try {
-          const savedUrl =
-            localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL;
-          document.getElementById("apiUrlInput").value = savedUrl;
+          const activeUrl = getEffectiveScriptUrl_();
+          document.getElementById("apiUrlInput").value = activeUrl;
 
           const cached = readCachedItems_();
           if (cached.length > 0 && state.allItems.length === 0) {
@@ -3189,44 +2786,36 @@
             populateZonaFilter();
             applyFilters();
             renderComparative();
-            procesarDeepLinkSiAplica_();
           } else if (state.allItems.length === 0 && !silent) {
             renderSkeletons(6);
           }
 
-          if (!savedUrl) {
-            setStatus("error", "Falta URL /exec");
-            if (state.allItems.length === 0) {
-              document.getElementById("cardsGrid").innerHTML =
-                '<div class="empty-state"><strong>Configura la URL /exec</strong><p style="margin-top:6px;font-size:13px;">Haz clic en <strong>Configurar URL</strong> arriba para conectar tu hoja.</p></div>';
-            }
-            return;
-          }
+          if (!silent) setStatus("loading", cached.length > 0 ? "Sincronizando..." : "Conectando...");
 
-          if (!silent) {
-            setStatus("loading", cached.length > 0 ? "Sincronizando..." : "Conectando...");
-          }
-
-          const sep = savedUrl.indexOf("?") === -1 ? "?" : "&";
-          const bustUrl = `${savedUrl}${sep}_t=${Date.now()}`;
-          const resp = await fetch(bustUrl);
+          const sep = activeUrl.indexOf("?") === -1 ? "?" : "&";
+          const resp = await fetch(`${activeUrl}${sep}_t=${Date.now()}`);
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           const data = await resp.json();
           if (!Array.isArray(data)) throw new Error("Respuesta no válida");
 
-          state.rawCount = data.length;
-          const normalizados = data.map((r, i) => normalizarRegistro(r, i)).reverse();
+          const normalizados = [];
+          for (let i = data.length - 1; i >= 0; i--) {
+            normalizados.push(normalizarRegistro(data[i], i));
+          }
           const consolidados = limpiarYConsolidarItems_(normalizados);
+          const huboCambios = firmaListaItems_(consolidados) !== firmaListaItems_(state.allItems);
 
           state.allItems = consolidados;
           writeCachedItems_(state.allItems);
 
           const horaTxt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
           setStatus("", `En vivo · ${state.allItems.length.toLocaleString("en-US")} reg. (${horaTxt})`);
-          populateZonaFilter();
-          applyFilters();
-          renderComparative();
-          procesarDeepLinkSiAplica_();
+
+          if (huboCambios || !silent) {
+            populateZonaFilter();
+            applyFilters();
+            renderComparative();
+          }
           if (document.getElementById("adminPanelModal").classList.contains("open")) {
             renderAdminPanel_();
           }
@@ -3235,20 +2824,20 @@
           setStatus("error", state.allItems.length > 0 ? `Sin red · ${state.allItems.length.toLocaleString("en-US")} reg.` : `Error: ${msgErr}`);
           if (state.allItems.length === 0 && !silent) {
             document.getElementById("cardsGrid").innerHTML =
-              `<div class="empty-state"><strong>No se pudieron cargar los datos.</strong><p style="margin-top:6px;font-size:13px;">${escapeAttr(msgErr)}. Revisa la URL /exec o abre desde un servidor local / sellit.com.ve.</p></div>`;
+              `<div class="empty-state"><strong>No se pudieron cargar los datos.</strong><p style="margin-top:6px;font-size:13px;">${escapeAttr(msgErr)}.</p></div>`;
           }
         } finally {
           state.isSyncing = false;
         }
       }
 
-      function iniciarAutoRefresco_(intervaloMs = AUTO_REFRESH_MS) {
+      function iniciarAutoRefresco_() {
         if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
         state.autoRefreshTimer = setInterval(() => {
           if (!document.visibilityState || document.visibilityState === "visible") {
             loadData({ silent: true });
           }
-        }, intervaloMs);
+        }, AUTO_REFRESH_MS);
 
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") {
@@ -3258,82 +2847,50 @@
       }
 
       document.getElementById("btnSoyAgente").addEventListener("click", window.sellitOpenLoginModal);
-
-      document.getElementById("switchToRegisterBtn").addEventListener("click", () => {
-        cambiarModoAuth_("register");
-      });
-
-      document.getElementById("switchToLoginBtn").addEventListener("click", () => {
-        cambiarModoAuth_("login");
-      });
-
-      document.getElementById("cancelRegisterBtn").addEventListener("click", () => {
-        cambiarModoAuth_("login");
-      });
+      document.getElementById("switchToRegisterBtn").addEventListener("click", () => cambiarModoAuth_("register"));
+      document.getElementById("switchToLoginBtn").addEventListener("click", () => cambiarModoAuth_("login"));
+      document.getElementById("cancelRegisterBtn").addEventListener("click", () => cambiarModoAuth_("login"));
 
       document.getElementById("forgotPasswordBtn").addEventListener("click", async () => {
         const idVal = document.getElementById("loginIdentificador").value.trim();
         if (!idVal) {
-          setStatusBox_("agentStatusBox", "Escribe tu usuario o correo arriba y luego haz clic en ¿Se te olvidó tu contraseña?.", "error");
+          setStatusBox_("agentStatusBox", "Escribe tu usuario o correo arriba primero.", "error");
           return;
         }
-        setStatusBox_("agentStatusBox", "Solicitando código de recuperación al correo...");
         try {
           const data = await postToAppsScript_({
             action: "reenviar_codigo_agente",
             correo: idVal.includes("@") ? idVal.toLowerCase() : "",
             usuario: idVal
           });
-          if (!data || !data.ok) {
-            throw new Error((data && data.message) || "No se pudo enviar el código de recuperación.");
-          }
-          abrirModalVerificacionCorreo_(
-            data.correo || idVal,
-            data.usuario || idVal,
-            data.message || "Enviamos un código de verificación a tu correo."
-          );
+          if (!data || !data.ok) throw new Error((data && data.message) || "No se pudo enviar el código.");
+          abrirModalVerificacionCorreo_(data.correo || idVal, data.usuario || idVal, data.message);
         } catch (err) {
-          setStatusBox_("agentStatusBox", err && err.message ? err.message : "No se pudo recuperar la cuenta.", "error");
+          setStatusBox_("agentStatusBox", err.message || "Error al recuperar cuenta.", "error");
         }
       });
 
       document.getElementById("btnAdminPanel").addEventListener("click", abrirPanelAdministrador_);
       document.getElementById("btnCerrarSesion").addEventListener("click", cerrarSesionAgente_);
-
       document.getElementById("wsAbrirAdminBtn").addEventListener("click", () => {
         document.getElementById("agentWorkspaceModal").classList.remove("open");
         abrirPanelAdministrador_();
       });
-
       document.getElementById("closeAdminPanelBtn").addEventListener("click", () => {
         document.getElementById("adminPanelModal").classList.remove("open");
       });
-
-      document.getElementById("adminPanelModal").addEventListener("click", (e) => {
-        if (e.target.id === "adminPanelModal") {
-          document.getElementById("adminPanelModal").classList.remove("open");
-        }
-      });
-
       document.getElementById("admListoBtn").addEventListener("click", () => {
         document.getElementById("adminPanelModal").classList.remove("open");
       });
-
       document.getElementById("admAbrirUrlBtn").addEventListener("click", () => {
         document.getElementById("adminPanelModal").classList.remove("open");
         document.getElementById("configBar").classList.add("open");
       });
-
       document.getElementById("admLimpiarCacheBtn").addEventListener("click", () => {
-        try {
-          localStorage.removeItem(CACHE_ITEMS_KEY);
-        } catch (_) {}
+        try { localStorage.removeItem(CACHE_ITEMS_KEY); } catch (_) {}
         state.allItems = [];
         loadData({ silent: false });
-        document.getElementById("adminBanner").textContent =
-          "Caché local limpiada y resincronizada con la hoja.";
       });
-
       document.getElementById("admRenovar30Btn").addEventListener("click", () => {
         const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
         if (state.agentSession) {
@@ -3341,37 +2898,21 @@
           state.agentSession.estado = "VERIFICADO · 30 días";
           guardarSesionAgente_(state.agentSession, true);
         }
-        document.getElementById("adminBanner").textContent =
-          `Ciclo manual extendido +30 días (nuevo vencimiento: ${nuevaFecha}).`;
         renderAdminPanel_();
       });
-
       document.getElementById("admAgregarAgenteBtn").addEventListener("click", () => {
         const u = document.getElementById("admNuevoUsuario").value.trim();
         const c = document.getElementById("admNuevoCorreo").value.trim();
         if (!u) return;
         const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
-        registrarOActualizarAsesorAdmin_({
-          usuario: u,
-          correo: c,
-          venceEn: nuevaFecha,
-          estado: "VERIFICADO · 30 días"
-        });
+        registrarOActualizarAsesorAdmin_({ usuario: u, correo: c, venceEn: nuevaFecha, estado: "VERIFICADO · 30 días" });
         document.getElementById("admNuevoUsuario").value = "";
         document.getElementById("admNuevoCorreo").value = "";
-        document.getElementById("adminBanner").textContent =
-          `Asesor ${u} activado por 30 días (vence ${nuevaFecha}).`;
         renderAdminPanel_();
       });
 
       document.getElementById("closeAgentModalBtn").addEventListener("click", cerrarModalLogin_);
       document.getElementById("closeAgentModalRegBtn").addEventListener("click", cerrarModalLogin_);
-
-      document.getElementById("agentModal").addEventListener("click", (e) => {
-        if (e.target.id === "agentModal") {
-          cerrarModalLogin_();
-        }
-      });
 
       document.getElementById("agentLoginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -3379,10 +2920,8 @@
         const password = document.getElementById("loginPassword").value;
         const remember = document.getElementById("rememberMeCheck").checked;
         const btnLogin = document.getElementById("btnSubmitLogin");
-
         btnLogin.disabled = true;
         btnLogin.textContent = "Verificando...";
-        setStatusBox_("agentStatusBox", "Validando usuario/correo y contraseña...");
 
         try {
           const data = await postToAppsScript_({
@@ -3390,40 +2929,30 @@
             identificador,
             usuario: identificador,
             correo: identificador.includes("@") ? identificador.toLowerCase() : "",
-            password,
-            returnUrl: SELLIT_PUBLIC_URL
+            password
           });
-
           if (!data || !data.ok) {
             if (data && data.requireVerification) {
-              abrirModalVerificacionCorreo_(
-                data.correo || identificador,
-                data.usuario || identificador,
-                data.message || "Tu cuenta aún requiere verificar el código enviado a tu correo."
-              );
+              abrirModalVerificacionCorreo_(data.correo || identificador, data.usuario || identificador, data.message);
               return;
             }
-            throw new Error((data && data.message) || "Usuario, correo o contraseña inválidos.");
+            throw new Error((data && data.message) || "Credenciales inválidas.");
           }
-
           if (!data.session || data.session.verificado !== true) {
-            throw new Error(data.message || "La cuenta aún no está verificada por correo.");
+            throw new Error("Cuenta no verificada por correo.");
           }
-
           const sessionObj = {
             usuario: data.session.usuario || identificador,
-            correo: data.session.correo || (identificador.includes("@") ? identificador.toLowerCase() : ""),
+            correo: data.session.correo || "",
             creadoEn: new Date().toISOString(),
             venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
             estado: data.session.estado || "VERIFICADO",
             verificado: true
           };
-
           guardarSesionAgente_(sessionObj, remember);
-          setStatusBox_("agentStatusBox", "Acceso concedido.", "ok");
-          abrirSegundaVentanaAgente_(sessionObj, data.message || "Sesión verificada iniciada.");
+          abrirSegundaVentanaAgente_(sessionObj, data.message);
         } catch (err) {
-          setStatusBox_("agentStatusBox", err && err.message ? err.message : "Credenciales no válidas.", "error");
+          setStatusBox_("agentStatusBox", err.message || "Error al iniciar sesión.", "error");
         } finally {
           btnLogin.disabled = false;
           btnLogin.textContent = "Acceso";
@@ -3436,11 +2965,8 @@
         const correo = document.getElementById("agentCorreo").value.trim().toLowerCase();
         const password = document.getElementById("agentPassword").value;
         const btnSubmit = document.getElementById("btnSubmitAgent");
-
         btnSubmit.disabled = true;
         btnSubmit.textContent = "Enviando código...";
-        setStatusBox_("agentStatusBox", "Registrando cuenta y enviando código de verificación al correo...");
-
         state.pendingUser = usuario;
         state.pendingEmail = correo;
 
@@ -3449,36 +2975,12 @@
             action: "registrar_agente",
             usuario,
             correo,
-            password,
-            returnUrl: SELLIT_PUBLIC_URL
+            password
           });
-
-          if (!data || !data.ok) {
-            throw new Error((data && data.message) || "No se pudo completar el registro.");
-          }
-
-          if (data.alreadyVerified && data.session && data.session.verificado === true) {
-            const sessionObj = {
-              usuario: data.session.usuario || usuario,
-              correo: data.session.correo || correo,
-              creadoEn: new Date().toISOString(),
-              venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
-              estado: data.session.estado || "VERIFICADO",
-              verificado: true
-            };
-            guardarSesionAgente_(sessionObj, true);
-            abrirSegundaVentanaAgente_(sessionObj, data.message || "Cuenta verificada. Sesión iniciada.");
-            return;
-          }
-
-          setStatusBox_("agentStatusBox", data.message || "Código enviado al correo.", "ok");
-          abrirModalVerificacionCorreo_(
-            data.correo || correo,
-            data.usuario || usuario,
-            data.message || `Enviamos un código de 6 dígitos a ${correo}.`
-          );
+          if (!data || !data.ok) throw new Error((data && data.message) || "No se pudo registrar.");
+          abrirModalVerificacionCorreo_(data.correo || correo, data.usuario || usuario, data.message);
         } catch (err) {
-          setStatusBox_("agentStatusBox", err && err.message ? err.message : "Error al registrar.", "error");
+          setStatusBox_("agentStatusBox", err.message || "Error al registrar.", "error");
         } finally {
           btnSubmit.disabled = false;
           btnSubmit.textContent = "Registrar y verificar correo";
@@ -3489,15 +2991,8 @@
         e.preventDefault();
         const codigo = document.getElementById("verifyCodeInput").value.trim();
         const btnConfirm = document.getElementById("btnConfirmVerifyCode");
-
-        if (!state.pendingEmail) {
-          setStatusBox_("verifyStatusBox", "Falta el correo pendiente. Vuelve a registrar tus datos.", "error");
-          return;
-        }
-
         btnConfirm.disabled = true;
         btnConfirm.textContent = "Verificando...";
-        setStatusBox_("verifyStatusBox", "Validando código de 6 dígitos...");
 
         try {
           const data = await postToAppsScript_({
@@ -3505,59 +3000,44 @@
             correo: state.pendingEmail,
             codigo
           });
-
           if (!data || !data.ok || !data.session || data.session.verificado !== true) {
-            throw new Error((data && data.message) || "El código ingresado no es válido.");
+            throw new Error((data && data.message) || "Código inválido.");
           }
-
-          const usuarioFinal = data.session.usuario || state.pendingUser || state.pendingEmail;
-          const correoFinal = data.session.correo || state.pendingEmail;
           const sessionObj = {
-            usuario: usuarioFinal,
-            correo: correoFinal,
+            usuario: data.session.usuario || state.pendingUser || state.pendingEmail,
+            correo: data.session.correo || state.pendingEmail,
             creadoEn: new Date().toISOString(),
             venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
             estado: data.session.estado || "VERIFICADO",
             verificado: true
           };
-
           guardarSesionAgente_(sessionObj, true);
-          setStatusBox_("verifyStatusBox", data.message || "¡Correo verificado!", "ok");
-          abrirSegundaVentanaAgente_(sessionObj, data.message || "¡Cuenta verificada correctamente!");
+          abrirSegundaVentanaAgente_(sessionObj, data.message);
         } catch (err) {
-          setStatusBox_("verifyStatusBox", err && err.message ? err.message : "Error al verificar el código.", "error");
+          setStatusBox_("verifyStatusBox", err.message || "Error al verificar.", "error");
         } finally {
           btnConfirm.disabled = false;
           btnConfirm.textContent = "Confirmar y entrar";
         }
       });
 
-      async function reenviarCodigoPorCorreo_() {
-        const correoObjetivo =
-          state.pendingEmail || (state.agentSession && state.agentSession.correo) || "";
-        if (!correoObjetivo) return;
-
-        const btnResend = document.getElementById("resendVerifyCodeBtn");
-        btnResend.disabled = true;
-        setStatusBox_("verifyStatusBox", `Reenviando código a ${correoObjetivo}...`);
-
+      async function reenviarCodigoCorreo_(targetBoxId) {
+        const correoObjetivo = state.pendingEmail || (state.agentSession && state.agentSession.correo) || "";
+        if (!correoObjetivo) {
+          setStatusBox_(targetBoxId, "No hay un correo asociado para reenviar el código.", "error");
+          return;
+        }
         try {
-          const data = await postToAppsScript_({
-            action: "reenviar_codigo_agente",
-            correo: correoObjetivo
-          });
-          if (!data || !data.ok) {
-            throw new Error((data && data.message) || "No se pudo reenviar el código.");
-          }
-          setStatusBox_("verifyStatusBox", data.message || `Nuevo código enviado a ${correoObjetivo}.`, "ok");
+          const data = await postToAppsScript_({ action: "reenviar_codigo_agente", correo: correoObjetivo });
+          if (data && data.ok === false) throw new Error(data.message || "No se pudo reenviar el código.");
+          setStatusBox_(targetBoxId, (data && data.message) || `Código reenviado a ${correoObjetivo}.`, "ok");
         } catch (err) {
-          setStatusBox_("verifyStatusBox", err && err.message ? err.message : "Error al reenviar código.", "error");
-        } finally {
-          btnResend.disabled = false;
+          setStatusBox_(targetBoxId, err.message || "Error al reenviar.", "error");
         }
       }
 
-      document.getElementById("resendVerifyCodeBtn").addEventListener("click", reenviarCodigoPorCorreo_);
+      document.getElementById("resendVerifyCodeBtn").addEventListener("click", () => reenviarCodigoCorreo_("verifyStatusBox"));
+      document.getElementById("wsReenviarVerifBtn").addEventListener("click", () => reenviarCodigoCorreo_("wsDetalle"));
 
       document.getElementById("backToRegisterBtn").addEventListener("click", () => {
         document.getElementById("verifyEmailModal").classList.remove("open");
@@ -3569,20 +3049,8 @@
         document.getElementById("verifyEmailModal").classList.remove("open");
       });
 
-      document.getElementById("verifyEmailModal").addEventListener("click", (e) => {
-        if (e.target.id === "verifyEmailModal") {
-          document.getElementById("verifyEmailModal").classList.remove("open");
-        }
-      });
-
       document.getElementById("closeWorkspaceModalBtn").addEventListener("click", () => {
         document.getElementById("agentWorkspaceModal").classList.remove("open");
-      });
-
-      document.getElementById("agentWorkspaceModal").addEventListener("click", (e) => {
-        if (e.target.id === "agentWorkspaceModal") {
-          document.getElementById("agentWorkspaceModal").classList.remove("open");
-        }
       });
 
       document.getElementById("wsEntrarLibreBtn").addEventListener("click", () => {
@@ -3594,37 +3062,20 @@
         window.sellitOpenLoginModal();
       });
 
-      document.getElementById("wsReenviarVerifBtn").addEventListener("click", async () => {
-        const s = state.agentSession || {};
-        if (!s.correo) return;
-        try {
-          const data = await postToAppsScript_({
-            action: "reenviar_codigo_agente",
-            correo: s.correo
-          });
-          document.getElementById("wsBanner").textContent =
-            (data && data.message) || `Código reenviado a ${s.correo}.`;
-        } catch (err) {
-          document.getElementById("wsBanner").textContent =
-            (err && err.message) || "No se pudo reenviar el correo.";
-        }
-      });
-
       document.getElementById("toggleConfigBtn").addEventListener("click", () => {
         document.getElementById("configBar").classList.toggle("open");
       });
 
       document.getElementById("saveUrlBtn").addEventListener("click", () => {
         const val = document.getElementById("apiUrlInput").value.trim();
-        localStorage.setItem("sellit_apps_script_url", val);
+        if (val) localStorage.setItem("sellit_apps_script_url", val);
+        else localStorage.removeItem("sellit_apps_script_url");
         document.getElementById("configBar").classList.remove("open");
         state.currentPage = 1;
         loadData({ silent: false });
       });
 
-      document.getElementById("reloadBtn").addEventListener("click", () => {
-        loadData({ silent: false });
-      });
+      document.getElementById("reloadBtn").addEventListener("click", () => loadData({ silent: false }));
 
       document.getElementById("typeSelect").addEventListener("change", (e) => {
         state.currentTypeTab = e.target.value;
@@ -3709,7 +3160,6 @@
         if (state.currentPage > 1) {
           state.currentPage--;
           renderCards();
-          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       });
 
@@ -3718,17 +3168,28 @@
         if (state.currentPage < totalPages) {
           state.currentPage++;
           renderCards();
-          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       });
 
-      document.getElementById("closeModalBtn").addEventListener("click", () => {
-        document.getElementById("detailModal").classList.remove("open");
+      ["detailModal", "verifyEmailModal", "agentWorkspaceModal", "adminPanelModal"].forEach((modalId) => {
+        const el = document.getElementById(modalId);
+        if (!el) return;
+        el.addEventListener("click", (e) => {
+          if (e.target === el) el.classList.remove("open");
+        });
       });
 
-      document.getElementById("detailModal").addEventListener("click", (e) => {
-        if (e.target.id === "detailModal") {
-          document.getElementById("detailModal").classList.remove("open");
+      document.getElementById("agentModal").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) cerrarModalLogin_();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        ["adminPanelModal", "agentWorkspaceModal", "verifyEmailModal", "detailModal"].forEach((id) => {
+          document.getElementById(id)?.classList.remove("open");
+        });
+        if (document.getElementById("agentModal")?.classList.contains("open")) {
+          cerrarModalLogin_();
         }
       });
 
@@ -3739,9 +3200,8 @@
       }
       actualizarRolesUI_();
       loadData({ silent: false });
-      iniciarAutoRefresco_(AUTO_REFRESH_MS);
+      iniciarAutoRefresco_();
     })();
   </script>
 </body>
 </html>
-```[cite: 10]
