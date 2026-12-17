@@ -8,11 +8,6 @@
   <meta property="og:description" content="Inteligencia de Mercado Inmobiliario · Ficha técnica y comparativa en tiempo real." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sellit.com.ve/" />
-  <meta property="og:image" content="https://sellit.com.ve/og-sellit.jpg" />
-  <meta property="og:image:secure_url" content="https://sellit.com.ve/og-sellit.jpg" />
-  <meta property="og:image:alt" content="SELLit · Inteligencia de Mercado Inmobiliario" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://sellit.com.ve/og-sellit.jpg" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1788,12 +1783,12 @@
       const SELLIT_PUBLIC_URL = "https://sellit.com.ve";
       const SELLIT_WHATSAPP_CLIENTE = "584144313935";
       const ADMIN_USERS = ["alessandro", "alessandro laverde", "admin"];
-      const CACHE_ITEMS_KEY = "sellit_cache_items_v10";
+      const CACHE_ITEMS_KEY = "sellit_cache_items_v9";
       const AGENT_SESSION_KEY = "sellit_agent_session_v1";
       const ADMIN_AGENTS_KEY = "sellit_admin_agents_v1";
       const AUTO_REFRESH_MS = 60000;
       const FACTOR_CIERRE_ESTIMADO = 0.86;
-      const ANCHO_MINIMO_NITIDO_PX = 80;
+      const ANCHO_MINIMO_NITIDO_PX = 160;
       const PAGE_SIZE = 24;
 
       const RANGO_REFERENCIA_TIPO = {
@@ -2556,57 +2551,36 @@
         return "Sin ubicación";
       }
 
-      function extraerPrimeraUrlImagen_(rawVal) {
-        const texto = String(rawVal || "").trim();
-        if (!texto) return "";
-        const partes = texto
-          .split(/[\s,;|\n\r]+/)
-          .map((p) => p.trim().replace(/^["']+|["']+$/g, ""))
-          .filter(Boolean);
-        for (const p of partes) {
-          if (/^https?:\/\//i.test(p) || extraerDriveId_(p)) {
-            return p;
-          }
-        }
-        return texto;
-      }
-
       function extraerDriveId_(url) {
         const u = String(url || "").trim();
         if (!u) return "";
         const m =
-          u.match(/\/d\/([a-zA-Z0-9_-]{10,})/) ||
-          u.match(/[?&]id=([a-zA-Z0-9_-]{10,})/) ||
-          u.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/) ||
-          u.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]{10,})/) ||
-          u.match(/drive\.google\.com\/thumbnail\?.*id=([a-zA-Z0-9_-]{10,})/);
+          u.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+          u.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+          u.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
         return m && m[1] ? m[1] : "";
       }
 
       function normalizarImagenUrl(url) {
-        const primera = extraerPrimeraUrlImagen_(url);
-        if (!primera) return "";
-        const driveId = extraerDriveId_(primera);
+        const u = String(url || "").trim();
+        if (!u) return "";
+        const driveId = extraerDriveId_(u);
         if (driveId) {
           return `https://lh3.googleusercontent.com/d/${driveId}=w1200`;
         }
-        return /^https?:\/\//i.test(primera) ? primera : "";
+        return /^https?:\/\//i.test(u) ? u : "";
       }
 
       function obtenerFallbackImagen_(imgEl) {
         if (!imgEl || !imgEl.src) return "";
-        const step = Number(imgEl.dataset.fallbackStep || "0");
-        const driveId = extraerDriveId_(imgEl.src) || extraerDriveId_(imgEl.dataset.originalSrc || "");
+        if (imgEl.dataset.fallbackTried === "1") return "";
+        const driveId = extraerDriveId_(imgEl.src);
         if (!driveId) return "";
-        if (step === 0) {
-          imgEl.dataset.fallbackStep = "1";
+        imgEl.dataset.fallbackTried = "1";
+        if (imgEl.src.includes("lh3.googleusercontent.com")) {
           return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1600`;
         }
-        if (step === 1) {
-          imgEl.dataset.fallbackStep = "2";
-          return `https://drive.google.com/uc?export=view&id=${driveId}`;
-        }
-        return "";
+        return `https://lh3.googleusercontent.com/d/${driveId}=w1200`;
       }
 
       window.evaluarPortadaCargada_ = (imgEl) => {
@@ -2663,8 +2637,6 @@
             raw.imagen ||
             raw.Foto_URL ||
             raw.foto_url ||
-            raw.Foto ||
-            raw.foto ||
             raw.Url_Imagen ||
             raw.url_imagen ||
             raw.Media_URL ||
@@ -2954,7 +2926,7 @@
                 <div class="card-media">
                   ${
                     it.imagenUrl
-                      ? `<img src="${escapeAttr(it.imagenUrl)}" data-original-src="${escapeAttr(it.imagenUrl)}" data-fallback-step="0" alt="${escapeAttr(tipoVisible)}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />`
+                      ? `<img src="${escapeAttr(it.imagenUrl)}" alt="${escapeAttr(tipoVisible)}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />`
                       : ""
                   }
                   <div class="media-top-badges">
@@ -3050,4 +3022,726 @@
 
         document.getElementById("bandLow").textContent = p25 > 0 ? `$${p25.toLocaleString("en-US")}` : "N/D";
         document.getElementById("bandMid").textContent = p50 > 0 ? `$${p50.toLocaleString("en-US")}` : "N/D";
-        document.get
+        document.getElementById("bandHigh").textContent = p75 > 0 ? `$${p75.toLocaleString("en-US")}` : "N/D";
+
+        const byZone = new Map();
+        baseTipo
+          .filter((it) => esUbicacionLimpia(it.ubicacion))
+          .forEach((it) => {
+            const z = it.ubicacion;
+            if (!byZone.has(z)) byZone.set(z, []);
+            byZone.get(z).push(it.precioM2);
+          });
+
+        const rows = Array.from(byZone.entries())
+          .map(([z, vals]) => {
+            const ord = vals.slice().sort((a, b) => a - b);
+            const med = Math.round(percentile(ord, 0.5));
+            return {
+              zona: z,
+              count: ord.length,
+              marketMed: med,
+              closingMed: Math.round(med * FACTOR_CIERRE_ESTIMADO)
+            };
+          })
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8);
+
+        const tbody = document.getElementById("zoneStatsBody");
+        const chartList = document.getElementById("zoneChartList");
+
+        if (rows.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="3" style="color:#64748b;padding:10px 4px;">Sin suficientes muestras en venta para este tipo.</td></tr>';
+          chartList.innerHTML =
+            '<div style="font-size:11px;color:#64748b;">No hay datos suficientes para graficar este segmento.</div>';
+          return;
+        }
+
+        tbody.innerHTML = rows
+          .map(
+            (r) => `
+              <tr class="${state.compZone === r.zona ? "active-zone" : ""}" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+                <td><strong>${escapeAttr(r.zona)}</strong></td>
+                <td>${r.count}</td>
+                <td style="text-align:right;font-weight:700;">$${r.closingMed.toLocaleString("en-US")}</td>
+              </tr>
+            `
+          )
+          .join("");
+
+        const maxVal = Math.max(...rows.map((r) => r.marketMed), 1);
+        chartList.innerHTML = rows
+          .map((r) => {
+            const pct = Math.max(8, Math.round((r.marketMed / maxVal) * 100));
+            return `
+              <div class="dist-row" onclick="filterByZoneFromSidebar('${r.zona.replace(/'/g, "\\'")}')">
+                <div class="dist-meta">
+                  <span><strong>${escapeAttr(r.zona)}</strong> (${r.count})</span>
+                  <span><strong>$${r.marketMed.toLocaleString("en-US")}/m²</strong></span>
+                </div>
+                <div class="dist-track">
+                  <div class="dist-fill" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.filterByZoneFromSidebar = (zona) => {
+        state.compZone = state.compZone === zona ? "" : zona;
+        state.currentTypeTab = state.compType;
+        state.currentPage = 1;
+        document.getElementById("typeSelect").value = state.compType;
+        document.getElementById("zonaFilter").value = state.compZone;
+        applyFilters();
+        renderComparative();
+      };
+
+      window.openDetail = (filteredIdx) => {
+        const it = state.filteredItems[filteredIdx];
+        if (!it) return;
+
+        const hasSession = tieneSesionActiva_();
+        const publicPhone = String(SELLIT_WHATSAPP_CLIENTE || "").replace(/\D/g, "");
+        const tipoVisible = formatearTipoVisible_(it.tipo);
+
+        document.getElementById("modalBadges").textContent =
+          `${it.categoria} · ${it.operacion.toUpperCase()} · ${tipoVisible.toUpperCase()}`;
+        document.getElementById("modalTitle").textContent = `${tipoVisible} en ${it.ubicacion}`;
+        document.getElementById("modalSub").textContent =
+          `ID: ${it.id} · Origen: ${it.origen || "Grupo WhatsApp"} · Salió de SELLit (${getOriginUrl(it).replace(/^https?:\/\//, "")})`;
+
+        const imgEl = document.getElementById("modalImg");
+        if (it.imagenUrl) {
+          imgEl.dataset.fallbackTried = "";
+          imgEl.onload = () => {
+            const w = Number(imgEl.naturalWidth) || 0;
+            const h = Number(imgEl.naturalHeight) || 0;
+            if (w < ANCHO_MINIMO_NITIDO_PX || h < 1) {
+              const fb = obtenerFallbackImagen_(imgEl);
+              if (fb) {
+                imgEl.src = fb;
+                return;
+              }
+              imgEl.style.display = "none";
+              return;
+            }
+            imgEl.style.display = "block";
+          };
+          imgEl.onerror = () => {
+            const fb = obtenerFallbackImagen_(imgEl);
+            if (fb) {
+              imgEl.src = fb;
+              return;
+            }
+            imgEl.style.display = "none";
+          };
+          imgEl.src = it.imagenUrl;
+          imgEl.style.display = "block";
+        } else {
+          imgEl.style.display = "none";
+        }
+
+        const cierreEstM2 =
+          it.precioM2 > 0 ? Math.round(it.precioM2 * FACTOR_CIERRE_ESTIMADO) : 0;
+
+        const metrics = [
+          `<span class="chip">Precio: ${formatMoney(it.precio)}</span>`,
+          it.m2 > 0 ? `<span class="chip">Construcción: ${it.m2} m²</span>` : "",
+          it.terrenoM2 > 0 ? `<span class="chip">Terreno: ${it.terrenoM2} m²</span>` : "",
+          it.precioM2 > 0 ? `<span class="chip">Mercado: $${it.precioM2}/m²</span>` : "",
+          cierreEstM2 > 0 ? `<span class="chip">Cierre est.: ~$${cierreEstM2}/m²</span>` : ""
+        ].filter(Boolean);
+        document.getElementById("modalMetrics").innerHTML = metrics.join("");
+
+        document.getElementById("modalDesc").textContent = it.descripcion || "Sin descripción.";
+        document.getElementById("modalContact").textContent = hasSession
+          ? `${it.corredor}${it.telefono ? " · +" + it.telefono : ""}`
+          : `Asesor SELLit${publicPhone ? " · +" + publicPhone : ""}`;
+
+        const waBtn = document.getElementById("modalWhatsappBtn");
+        const waHref = buildWhatsAppUrl(it);
+        if (waHref && waHref !== "https://wa.me/?text=") {
+          waBtn.href = waHref;
+          waBtn.style.display = "inline-block";
+        } else {
+          waBtn.style.display = "none";
+        }
+
+        document.getElementById("detailModal").classList.add("open");
+      };
+
+      async function loadData(options = {}) {
+        const silent = Boolean(options.silent);
+        if (state.isSyncing) return;
+        state.isSyncing = true;
+
+        try {
+          const savedUrl =
+            localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL;
+          document.getElementById("apiUrlInput").value = savedUrl;
+
+          const cached = readCachedItems_();
+          if (cached.length > 0 && state.allItems.length === 0) {
+            state.allItems = cached;
+            populateZonaFilter();
+            applyFilters();
+            renderComparative();
+            procesarDeepLinkSiAplica_();
+          } else if (state.allItems.length === 0 && !silent) {
+            renderSkeletons(6);
+          }
+
+          if (!savedUrl) {
+            setStatus("error", "Falta URL /exec");
+            if (state.allItems.length === 0) {
+              document.getElementById("cardsGrid").innerHTML =
+                '<div class="empty-state"><strong>Configura la URL /exec</strong><p style="margin-top:6px;font-size:13px;">Haz clic en <strong>Configurar URL</strong> arriba para conectar tu hoja.</p></div>';
+            }
+            return;
+          }
+
+          if (!silent) {
+            setStatus("loading", cached.length > 0 ? "Sincronizando..." : "Conectando...");
+          }
+
+          const sep = savedUrl.indexOf("?") === -1 ? "?" : "&";
+          const bustUrl = `${savedUrl}${sep}_t=${Date.now()}`;
+          const resp = await fetch(bustUrl);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          if (!Array.isArray(data)) throw new Error("Respuesta no válida");
+
+          state.rawCount = data.length;
+          const normalizados = data.map((r, i) => normalizarRegistro(r, i)).reverse();
+          const consolidados = limpiarYConsolidarItems_(normalizados);
+
+          state.allItems = consolidados;
+          writeCachedItems_(state.allItems);
+
+          const horaTxt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          setStatus("", `En vivo · ${state.allItems.length.toLocaleString("en-US")} reg. (${horaTxt})`);
+          populateZonaFilter();
+          applyFilters();
+          renderComparative();
+          procesarDeepLinkSiAplica_();
+          if (document.getElementById("adminPanelModal").classList.contains("open")) {
+            renderAdminPanel_();
+          }
+        } catch (err) {
+          const msgErr = err && err.message ? err.message : "Error de conexión";
+          setStatus("error", state.allItems.length > 0 ? `Sin red · ${state.allItems.length.toLocaleString("en-US")} reg.` : `Error: ${msgErr}`);
+          if (state.allItems.length === 0 && !silent) {
+            document.getElementById("cardsGrid").innerHTML =
+              `<div class="empty-state"><strong>No se pudieron cargar los datos.</strong><p style="margin-top:6px;font-size:13px;">${escapeAttr(msgErr)}. Revisa la URL /exec o abre desde un servidor local / sellit.com.ve.</p></div>`;
+          }
+        } finally {
+          state.isSyncing = false;
+        }
+      }
+
+      function iniciarAutoRefresco_(intervaloMs = AUTO_REFRESH_MS) {
+        if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
+        state.autoRefreshTimer = setInterval(() => {
+          if (!document.visibilityState || document.visibilityState === "visible") {
+            loadData({ silent: true });
+          }
+        }, intervaloMs);
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            loadData({ silent: true });
+          }
+        });
+      }
+
+      document.getElementById("btnSoyAgente").addEventListener("click", window.sellitOpenLoginModal);
+
+      document.getElementById("switchToRegisterBtn").addEventListener("click", () => {
+        cambiarModoAuth_("register");
+      });
+
+      document.getElementById("switchToLoginBtn").addEventListener("click", () => {
+        cambiarModoAuth_("login");
+      });
+
+      document.getElementById("cancelRegisterBtn").addEventListener("click", () => {
+        cambiarModoAuth_("login");
+      });
+
+      document.getElementById("forgotPasswordBtn").addEventListener("click", async () => {
+        const idVal = document.getElementById("loginIdentificador").value.trim();
+        if (!idVal) {
+          setStatusBox_("agentStatusBox", "Escribe tu usuario o correo arriba y luego haz clic en ¿Se te olvidó tu contraseña?.", "error");
+          return;
+        }
+        setStatusBox_("agentStatusBox", "Solicitando código de recuperación al correo...");
+        try {
+          const data = await postToAppsScript_({
+            action: "reenviar_codigo_agente",
+            correo: idVal.includes("@") ? idVal.toLowerCase() : "",
+            usuario: idVal
+          });
+          if (!data || !data.ok) {
+            throw new Error((data && data.message) || "No se pudo enviar el código de recuperación.");
+          }
+          abrirModalVerificacionCorreo_(
+            data.correo || idVal,
+            data.usuario || idVal,
+            data.message || "Enviamos un código de verificación a tu correo."
+          );
+        } catch (err) {
+          setStatusBox_("agentStatusBox", err && err.message ? err.message : "No se pudo recuperar la cuenta.", "error");
+        }
+      });
+
+      document.getElementById("btnAdminPanel").addEventListener("click", abrirPanelAdministrador_);
+      document.getElementById("btnCerrarSesion").addEventListener("click", cerrarSesionAgente_);
+
+      document.getElementById("wsAbrirAdminBtn").addEventListener("click", () => {
+        document.getElementById("agentWorkspaceModal").classList.remove("open");
+        abrirPanelAdministrador_();
+      });
+
+      document.getElementById("closeAdminPanelBtn").addEventListener("click", () => {
+        document.getElementById("adminPanelModal").classList.remove("open");
+      });
+
+      document.getElementById("adminPanelModal").addEventListener("click", (e) => {
+        if (e.target.id === "adminPanelModal") {
+          document.getElementById("adminPanelModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("admListoBtn").addEventListener("click", () => {
+        document.getElementById("adminPanelModal").classList.remove("open");
+      });
+
+      document.getElementById("admAbrirUrlBtn").addEventListener("click", () => {
+        document.getElementById("adminPanelModal").classList.remove("open");
+        document.getElementById("configBar").classList.add("open");
+      });
+
+      document.getElementById("admLimpiarCacheBtn").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(CACHE_ITEMS_KEY);
+        } catch (_) {}
+        state.allItems = [];
+        loadData({ silent: false });
+        document.getElementById("adminBanner").textContent =
+          "Caché local limpiada y resincronizada con la hoja.";
+      });
+
+      document.getElementById("admRenovar30Btn").addEventListener("click", () => {
+        const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
+        if (state.agentSession) {
+          state.agentSession.venceEn = nuevaFecha;
+          state.agentSession.estado = "VERIFICADO · 30 días";
+          guardarSesionAgente_(state.agentSession, true);
+        }
+        document.getElementById("adminBanner").textContent =
+          `Ciclo manual extendido +30 días (nuevo vencimiento: ${nuevaFecha}).`;
+        renderAdminPanel_();
+      });
+
+      document.getElementById("admAgregarAgenteBtn").addEventListener("click", () => {
+        const u = document.getElementById("admNuevoUsuario").value.trim();
+        const c = document.getElementById("admNuevoCorreo").value.trim();
+        if (!u) return;
+        const nuevaFecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE");
+        registrarOActualizarAsesorAdmin_({
+          usuario: u,
+          correo: c,
+          venceEn: nuevaFecha,
+          estado: "VERIFICADO · 30 días"
+        });
+        document.getElementById("admNuevoUsuario").value = "";
+        document.getElementById("admNuevoCorreo").value = "";
+        document.getElementById("adminBanner").textContent =
+          `Asesor ${u} activado por 30 días (vence ${nuevaFecha}).`;
+        renderAdminPanel_();
+      });
+
+      document.getElementById("closeAgentModalBtn").addEventListener("click", cerrarModalLogin_);
+      document.getElementById("closeAgentModalRegBtn").addEventListener("click", cerrarModalLogin_);
+
+      document.getElementById("agentModal").addEventListener("click", (e) => {
+        if (e.target.id === "agentModal") {
+          cerrarModalLogin_();
+        }
+      });
+
+      document.getElementById("agentLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const identificador = document.getElementById("loginIdentificador").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const remember = document.getElementById("rememberMeCheck").checked;
+        const btnLogin = document.getElementById("btnSubmitLogin");
+
+        btnLogin.disabled = true;
+        btnLogin.textContent = "Verificando...";
+        setStatusBox_("agentStatusBox", "Validando usuario/correo y contraseña...");
+
+        try {
+          const data = await postToAppsScript_({
+            action: "login_agente",
+            identificador,
+            usuario: identificador,
+            correo: identificador.includes("@") ? identificador.toLowerCase() : "",
+            password,
+            returnUrl: SELLIT_PUBLIC_URL
+          });
+
+          if (!data || !data.ok) {
+            if (data && data.requireVerification) {
+              abrirModalVerificacionCorreo_(
+                data.correo || identificador,
+                data.usuario || identificador,
+                data.message || "Tu cuenta aún requiere verificar el código enviado a tu correo."
+              );
+              return;
+            }
+            throw new Error((data && data.message) || "Usuario, correo o contraseña inválidos.");
+          }
+
+          if (!data.session || data.session.verificado !== true) {
+            throw new Error(data.message || "La cuenta aún no está verificada por correo.");
+          }
+
+          const sessionObj = {
+            usuario: data.session.usuario || identificador,
+            correo: data.session.correo || (identificador.includes("@") ? identificador.toLowerCase() : ""),
+            creadoEn: new Date().toISOString(),
+            venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
+            estado: data.session.estado || "VERIFICADO",
+            verificado: true
+          };
+
+          guardarSesionAgente_(sessionObj, remember);
+          setStatusBox_("agentStatusBox", "Acceso concedido.", "ok");
+          abrirSegundaVentanaAgente_(sessionObj, data.message || "Sesión verificada iniciada.");
+        } catch (err) {
+          setStatusBox_("agentStatusBox", err && err.message ? err.message : "Credenciales no válidas.", "error");
+        } finally {
+          btnLogin.disabled = false;
+          btnLogin.textContent = "Acceso";
+        }
+      });
+
+      document.getElementById("agentRegisterForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const usuario = document.getElementById("agentUsuario").value.trim();
+        const correo = document.getElementById("agentCorreo").value.trim().toLowerCase();
+        const password = document.getElementById("agentPassword").value;
+        const btnSubmit = document.getElementById("btnSubmitAgent");
+
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Enviando código...";
+        setStatusBox_("agentStatusBox", "Registrando cuenta y enviando código de verificación al correo...");
+
+        state.pendingUser = usuario;
+        state.pendingEmail = correo;
+
+        try {
+          const data = await postToAppsScript_({
+            action: "registrar_agente",
+            usuario,
+            correo,
+            password,
+            returnUrl: SELLIT_PUBLIC_URL
+          });
+
+          if (!data || !data.ok) {
+            throw new Error((data && data.message) || "No se pudo completar el registro.");
+          }
+
+          if (data.alreadyVerified && data.session && data.session.verificado === true) {
+            const sessionObj = {
+              usuario: data.session.usuario || usuario,
+              correo: data.session.correo || correo,
+              creadoEn: new Date().toISOString(),
+              venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
+              estado: data.session.estado || "VERIFICADO",
+              verificado: true
+            };
+            guardarSesionAgente_(sessionObj, true);
+            abrirSegundaVentanaAgente_(sessionObj, data.message || "Cuenta verificada. Sesión iniciada.");
+            return;
+          }
+
+          setStatusBox_("agentStatusBox", data.message || "Código enviado al correo.", "ok");
+          abrirModalVerificacionCorreo_(
+            data.correo || correo,
+            data.usuario || usuario,
+            data.message || `Enviamos un código de 6 dígitos a ${correo}.`
+          );
+        } catch (err) {
+          setStatusBox_("agentStatusBox", err && err.message ? err.message : "Error al registrar.", "error");
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Registrar y verificar correo";
+        }
+      });
+
+      document.getElementById("verifyCodeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const codigo = document.getElementById("verifyCodeInput").value.trim();
+        const btnConfirm = document.getElementById("btnConfirmVerifyCode");
+
+        if (!state.pendingEmail) {
+          setStatusBox_("verifyStatusBox", "Falta el correo pendiente. Vuelve a registrar tus datos.", "error");
+          return;
+        }
+
+        btnConfirm.disabled = true;
+        btnConfirm.textContent = "Verificando...";
+        setStatusBox_("verifyStatusBox", "Validando código de 6 dígitos...");
+
+        try {
+          const data = await postToAppsScript_({
+            action: "verificar_codigo_agente",
+            correo: state.pendingEmail,
+            codigo
+          });
+
+          if (!data || !data.ok || !data.session || data.session.verificado !== true) {
+            throw new Error((data && data.message) || "El código ingresado no es válido.");
+          }
+
+          const usuarioFinal = data.session.usuario || state.pendingUser || state.pendingEmail;
+          const correoFinal = data.session.correo || state.pendingEmail;
+          const sessionObj = {
+            usuario: usuarioFinal,
+            correo: correoFinal,
+            creadoEn: new Date().toISOString(),
+            venceEn: data.session.venceEn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("es-VE"),
+            estado: data.session.estado || "VERIFICADO",
+            verificado: true
+          };
+
+          guardarSesionAgente_(sessionObj, true);
+          setStatusBox_("verifyStatusBox", data.message || "¡Correo verificado!", "ok");
+          abrirSegundaVentanaAgente_(sessionObj, data.message || "¡Cuenta verificada correctamente!");
+        } catch (err) {
+          setStatusBox_("verifyStatusBox", err && err.message ? err.message : "Error al verificar el código.", "error");
+        } finally {
+          btnConfirm.disabled = false;
+          btnConfirm.textContent = "Confirmar y entrar";
+        }
+      });
+
+      async function reenviarCodigoPorCorreo_() {
+        const correoObjetivo =
+          state.pendingEmail || (state.agentSession && state.agentSession.correo) || "";
+        if (!correoObjetivo) return;
+
+        const btnResend = document.getElementById("resendVerifyCodeBtn");
+        btnResend.disabled = true;
+        setStatusBox_("verifyStatusBox", `Reenviando código a ${correoObjetivo}...`);
+
+        try {
+          const data = await postToAppsScript_({
+            action: "reenviar_codigo_agente",
+            correo: correoObjetivo
+          });
+          if (!data || !data.ok) {
+            throw new Error((data && data.message) || "No se pudo reenviar el código.");
+          }
+          setStatusBox_("verifyStatusBox", data.message || `Nuevo código enviado a ${correoObjetivo}.`, "ok");
+        } catch (err) {
+          setStatusBox_("verifyStatusBox", err && err.message ? err.message : "Error al reenviar código.", "error");
+        } finally {
+          btnResend.disabled = false;
+        }
+      }
+
+      document.getElementById("resendVerifyCodeBtn").addEventListener("click", reenviarCodigoPorCorreo_);
+
+      document.getElementById("backToRegisterBtn").addEventListener("click", () => {
+        document.getElementById("verifyEmailModal").classList.remove("open");
+        cambiarModoAuth_("register");
+        window.sellitOpenLoginModal();
+      });
+
+      document.getElementById("closeVerifyModalBtn").addEventListener("click", () => {
+        document.getElementById("verifyEmailModal").classList.remove("open");
+      });
+
+      document.getElementById("verifyEmailModal").addEventListener("click", (e) => {
+        if (e.target.id === "verifyEmailModal") {
+          document.getElementById("verifyEmailModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("closeWorkspaceModalBtn").addEventListener("click", () => {
+        document.getElementById("agentWorkspaceModal").classList.remove("open");
+      });
+
+      document.getElementById("agentWorkspaceModal").addEventListener("click", (e) => {
+        if (e.target.id === "agentWorkspaceModal") {
+          document.getElementById("agentWorkspaceModal").classList.remove("open");
+        }
+      });
+
+      document.getElementById("wsEntrarLibreBtn").addEventListener("click", () => {
+        document.getElementById("agentWorkspaceModal").classList.remove("open");
+      });
+
+      document.getElementById("wsCambiarCuentaBtn").addEventListener("click", () => {
+        document.getElementById("agentWorkspaceModal").classList.remove("open");
+        window.sellitOpenLoginModal();
+      });
+
+      document.getElementById("wsReenviarVerifBtn").addEventListener("click", async () => {
+        const s = state.agentSession || {};
+        if (!s.correo) return;
+        try {
+          const data = await postToAppsScript_({
+            action: "reenviar_codigo_agente",
+            correo: s.correo
+          });
+          document.getElementById("wsBanner").textContent =
+            (data && data.message) || `Código reenviado a ${s.correo}.`;
+        } catch (err) {
+          document.getElementById("wsBanner").textContent =
+            (err && err.message) || "No se pudo reenviar el correo.";
+        }
+      });
+
+      document.getElementById("toggleConfigBtn").addEventListener("click", () => {
+        document.getElementById("configBar").classList.toggle("open");
+      });
+
+      document.getElementById("saveUrlBtn").addEventListener("click", () => {
+        const val = document.getElementById("apiUrlInput").value.trim();
+        localStorage.setItem("sellit_apps_script_url", val);
+        document.getElementById("configBar").classList.remove("open");
+        state.currentPage = 1;
+        loadData({ silent: false });
+      });
+
+      document.getElementById("reloadBtn").addEventListener("click", () => {
+        loadData({ silent: false });
+      });
+
+      document.getElementById("typeSelect").addEventListener("change", (e) => {
+        state.currentTypeTab = e.target.value;
+        state.currentPage = 1;
+        const mappedComp = MAPA_COMP_TIPO[state.currentTypeTab];
+        if (mappedComp) {
+          state.compType = mappedComp;
+          document.querySelectorAll("#compTabs .comp-tab").forEach((b) => {
+            b.classList.toggle("active", b.dataset.ctype === state.compType);
+          });
+          renderComparative();
+        }
+        applyFilters();
+      });
+
+      document.querySelectorAll("#compTabs .comp-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#compTabs .comp-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.compType = btn.dataset.ctype;
+          renderComparative();
+        });
+      });
+
+      document.getElementById("resetCompZoneBtn").addEventListener("click", () => {
+        state.compZone = "";
+        state.currentPage = 1;
+        document.getElementById("zonaFilter").value = "";
+        applyFilters();
+        renderComparative();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
+      document.getElementById("opFilter").addEventListener("change", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
+      document.getElementById("zonaFilter").addEventListener("change", () => {
+        state.compZone = document.getElementById("zonaFilter").value;
+        state.currentPage = 1;
+        applyFilters();
+        renderComparative();
+      });
+      document.getElementById("chkInventario").addEventListener("change", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
+      document.getElementById("chkRequerimiento").addEventListener("change", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
+      document.getElementById("minPriceInput").addEventListener("input", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
+      document.getElementById("maxPriceInput").addEventListener("input", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
+
+      document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+        const hasSession = tieneSesionActiva_();
+        document.getElementById("searchInput").value = "";
+        document.getElementById("opFilter").value = "";
+        document.getElementById("zonaFilter").value = "";
+        document.getElementById("chkInventario").checked = true;
+        document.getElementById("chkRequerimiento").checked = hasSession;
+        document.getElementById("minPriceInput").value = "";
+        document.getElementById("maxPriceInput").value = "";
+        state.compZone = "";
+        state.currentTypeTab = "TODOS";
+        state.currentPage = 1;
+        document.getElementById("typeSelect").value = "TODOS";
+        applyFilters();
+        renderComparative();
+      });
+
+      document.getElementById("prevPageBtn").addEventListener("click", () => {
+        if (state.currentPage > 1) {
+          state.currentPage--;
+          renderCards();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("nextPageBtn").addEventListener("click", () => {
+        const totalPages = Math.max(1, Math.ceil(state.filteredItems.length / PAGE_SIZE));
+        if (state.currentPage < totalPages) {
+          state.currentPage++;
+          renderCards();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        document.getElementById("detailModal").classList.remove("open");
+      });
+
+      document.getElementById("detailModal").addEventListener("click", (e) => {
+        if (e.target.id === "detailModal") {
+          document.getElementById("detailModal").classList.remove("open");
+        }
+      });
+
+      state.agentSession = leerSesionAgente_();
+      state.adminAgents = leerListaAsesoresAdmin_();
+      if (state.agentSession && state.agentSession.usuario) {
+        registrarOActualizarAsesorAdmin_(state.agentSession);
+      }
+      actualizarRolesUI_();
+      loadData({ silent: false });
+      iniciarAutoRefresco_(AUTO_REFRESH_MS);
+    })();
+  </script>
+</body>
+</html>
+```[cite: 10]
