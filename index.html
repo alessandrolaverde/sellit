@@ -177,7 +177,9 @@
       border: 1px solid #a7f3d0;
     }
 
-    .status-pill.visible { display: inline-flex; }
+    .status-pill.visible,
+    .status-pill.loading.visible,
+    .status-pill.error.visible { display: inline-flex; }
     .status-pill.loading {
       background: #fffbeb;
       color: #92400e;
@@ -1625,7 +1627,7 @@
       const AUTO_REFRESH_MS = 120000;
       const FACTOR_CIERRE_ESTIMADO = 0.86;
       const ANCHO_MINIMO_NITIDO_PX = 40;
-      const PAGE_SIZE = 16;
+      const PAGE_SIZE = 15;
 
       const RANGO_REFERENCIA_TIPO = {
         Galpon: { min: 70, max: 1350 },
@@ -1917,7 +1919,7 @@
         const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
 
-        if (statusPill) statusPill.classList.toggle("visible", hasSession);
+        if (statusPill) statusPill.classList.add("visible");
         if (toggleConfigBtn) toggleConfigBtn.style.display = hasSession ? "inline-flex" : "none";
         if (reloadBtn) reloadBtn.style.display = hasSession ? "inline-flex" : "none";
 
@@ -2362,6 +2364,10 @@
             const parKey = `${captadorKey}::${captacionKey}`;
             if (vistos.has(parKey)) continue;
             vistos.add(parKey);
+          } else if (captacionKey && !sinTexto) {
+            const sinCaptKey = `anon::${captacionKey}`;
+            if (vistos.has(sinCaptKey)) continue;
+            vistos.add(sinCaptKey);
           }
           limpios.push(it);
         }
@@ -2371,8 +2377,13 @@
       function firmaListaItems_(arr) {
         if (!Array.isArray(arr) || arr.length === 0) return "0";
         const primero = arr[0];
+        const medio = arr[Math.floor(arr.length / 2)];
         const ultimo = arr[arr.length - 1];
-        return `${arr.length}|${primero.id}:${primero.precio}|${ultimo.id}:${ultimo.precio}`;
+        let sumaPrecios = 0;
+        for (let i = 0; i < arr.length; i++) {
+          sumaPrecios += Number(arr[i].precio) || 0;
+        }
+        return `${arr.length}|${primero.id}:${primero.precio}|${medio.id}:${medio.precio}|${ultimo.id}:${ultimo.precio}|${Math.round(sumaPrecios)}`;
       }
 
       function formatMoney(num) {
