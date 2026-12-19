@@ -1635,7 +1635,7 @@
 
       // Limpia cachés viejos que pudieron quedar con filas vacías al frente
       try {
-        ["sellit_cache_items_v12", "sellit_cache_items_v13", "sellit_cache_items_v14"].forEach((k) => {
+        ["sellit_cache_items_v12", "sellit_cache_items_v13", "sellit_cache_items_v14", "sellit_cache_items_v15"].forEach((k) => {
           localStorage.removeItem(k);
         });
       } catch (_) {}
@@ -2400,15 +2400,11 @@
       function limpiarYConsolidarItems_(items) {
         if (!Array.isArray(items)) return [];
         const limpios = items.filter((it) => it && typeof it === "object");
-        // Prioriza fichas con foto y descripción completas, manteniendo orden inverso como desempate
-        limpios.sort((a, b) => {
-          const sa = puntajeCompletitud_(a);
-          const sb = puntajeCompletitud_(b);
-          if (sb !== sa) return sb - sa;
-          return (b._order || 0) - (a._order || 0);
-        });
+        // Vuelve al orden original de la hoja (primeras filas con datos en la portada)
+        limpios.sort((a, b) => (a._order || 0) - (b._order || 0));
         return limpios;
       }
+        
 
       function firmaListaItems_(arr) {
         if (!Array.isArray(arr) || arr.length === 0) return "0";
