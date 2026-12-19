@@ -1287,6 +1287,10 @@
               <input type="checkbox" id="chkRequerimiento" />
               <span>Requerimiento</span>
             </label>
+            <label class="check-pill">
+              <input type="checkbox" id="chkSoloCompletas" />
+              <span>Solo con foto y descripción</span>
+            </label>
           </div>
 
           <div class="price-range-group">
@@ -1620,14 +1624,21 @@
       const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtRX9Gkm1voiFFOis7he5qVBlaTj2F4bvPu8ZbKED1mzX7HB5a44l_SJtyCTSvOccl/exec";
       const PHONE_DESTINO = "584144313935";
       const ADMIN_USERS = ["alessandro", "alessandro laverde", "admin"];
-      const CACHE_ITEMS_KEY = "sellit_cache_items_v13";
-      const CACHE_TTL_MS = 1000 * 60 * 60 * 12;
+      const CACHE_ITEMS_KEY = "sellit_cache_items_v15";
       const AGENT_SESSION_KEY = "sellit_agent_session_v1";
       const ADMIN_AGENTS_KEY = "sellit_admin_agents_v1";
       const AUTO_REFRESH_MS = 120000;
       const FACTOR_CIERRE_ESTIMADO = 0.86;
       const ANCHO_MINIMO_NITIDO_PX = 40;
       const PAGE_SIZE = 15;
+      const MOSTRAR_SIN_DEDUPLICAR_AGRESIVA = true;
+
+      // Limpia cachés viejos que pudieron quedar con filas vacías al frente
+      try {
+        ["sellit_cache_items_v12", "sellit_cache_items_v13", "sellit_cache_items_v14"].forEach((k) => {
+          localStorage.removeItem(k);
+        });
+      } catch (_) {}
 
       const RANGO_REFERENCIA_TIPO = {
         Galpon: { min: 70, max: 1350 },
@@ -1719,6 +1730,8 @@
 
       const state = {
         allItems: [],
+        memoryCache: null,
+        rawServerCount: 0,
         filteredItems: [],
         currentTypeTab: "TODOS",
         compType: "Galpon",
@@ -1919,7 +1932,10 @@
         const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
 
-        if (statusPill) statusPill.classList.add("visible");
+        if (statusPill) {
+          const esActivo = statusPill.classList.contains("loading") || statusPill.classList.contains("error");
+          statusPill.classList.toggle("visible", hasSession || esActivo);
+        }
         if (toggleConfigBtn) toggleConfigBtn.style.display = hasSession ? "inline-flex" : "none";
         if (reloadBtn) reloadBtn.style.display = hasSession ? "inline-flex" : "none";
 
@@ -2051,43 +2067,13 @@
         return !limp || limp === "imagen sin texto" || limp === "sin descripcion" || limp === "sin descripcion detallada";
       }
 
-      function normalizarTelefonoCaptador_(telRaw, corrRaw) {
-        let digits = String(telRaw || "").replace(/\D/g, "");
-        if (!digits) {
-          const mTel = String(corrRaw || "").match(/(?:\+?58|0)?\s*(412|414|416|424|426|241|243|212)[\s.-]*(\d{3})[\s.-]*(\d{4})/);
-          if (mTel) digits = mTel[1] + mTel[2] + mTel[3];
-        }
-        if (!digits) return "";
-        if (digits.startsWith("00")) digits = digits.slice(2);
-        if (digits.startsWith("58") && digits.length >= 12) digits = digits.slice(2);
-        else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
-        return digits.length >= 10 ? digits.slice(-10) : digits;
-      }
-
-      function claveCaptador_(item) {
-        const telNorm = normalizarTelefonoCaptador_(item.telefono, item.corredor);
-        if (telNorm) return "tel:" + telNorm;
-        const corr = norm(item.corredor).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-        if (corr && corr !== "corredor" && corr !== "asesor" && corr !== "sin nombre") return "corr:" + corr;
-        return "";
-      }
-
-      function firmaCaptacion_(item) {
-        const descLimpia = norm(item.descripcion)
-          .replace(/\[imagen sin texto\]/g, "")
-          .replace(/https?:\/\/\S+/g, "")
-          .replace(/[^a-z0-9\s]/g, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 180);
-
-        if (descLimpia && !esRegistroSinTextoReal_(descLimpia)) {
-          return `txt:${descLimpia}|tipo:${norm(item.tipo)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
-        }
-        if (item.imagenUrl) {
-          return `img:${norm(item.imagenUrl)}|tipo:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
-        }
-        return `vacio:${norm(item.tipo)}|ubi:${norm(item.ubicacion)}|op:${norm(item.operacion)}|p:${Number(item.precio) || 0}`;
+      function puntajeCompletitud_(item) {
+        let score = 0;
+        if (item && item.imagenUrl) score += 2;
+        if (item && !esRegistroSinTextoReal_(item.descripcion)) score += 2;
+        if (item && item.ubicacion && item.ubicacion !== "Sin ubicación") score += 1;
+        if (item && Number(item.precio) > 0) score += 1;
+        return score;
       }
 
       function parsearNumeroPrecio_(str) {
@@ -2309,10 +2295,13 @@
         const tipo = inferirTipoReal(raw);
         const categoria = detectarCategoriaReal(raw);
         const opCandidate = String(raw.Operacion || raw.operacion || "").trim();
+        const descRaw = String(
+          raw.Descripcion || raw.descripcion || raw.Detalle || raw.detalle || raw.Observaciones || raw.observaciones || ""
+        ).trim();
         const operacion =
           opCandidate && !MAPA_TIPO_NORMALIZADO[norm(opCandidate)]
             ? opCandidate
-            : /alquiler/i.test(String(raw.Descripcion || ""))
+            : /alquiler/i.test(descRaw)
               ? "Alquiler"
               : "Venta";
         const ubicacion = extraerUbicacionVisible(raw);
@@ -2324,7 +2313,19 @@
           (precio > 0 && m2 > 0 ? Number((precio / m2).toFixed(2)) : 0);
 
         const rawImg = String(
-          raw.Imagen_URL || raw.imagen_url || raw.Imagen || raw.imagen || raw.Foto_URL || raw.foto_url || ""
+          raw.Imagen_URL ||
+            raw.imagen_url ||
+            raw.Imagen ||
+            raw.imagen ||
+            raw.Foto_URL ||
+            raw.foto_url ||
+            raw.Foto ||
+            raw.foto ||
+            ""
+        ).trim();
+
+        const corredorRaw = String(
+          raw.Corredor || raw.corredor || raw.Asesor || raw.asesor || ""
         ).trim();
 
         return {
@@ -2337,40 +2338,75 @@
           terrenoM2,
           precio,
           precioM2,
-          corredor: String(raw.Corredor || raw.corredor || "Corredor").trim(),
+          corredor: corredorRaw || "Corredor",
           telefono: String(raw.Telefono || raw.telefono || "").replace(/\D/g, ""),
           origen: String(raw.Origen || raw.origen || "").trim(),
-          descripcion: String(raw.Descripcion || raw.descripcion || "").trim(),
-          imagenUrl: normalizarImagenUrl(rawImg)
+          descripcion: descRaw,
+          imagenUrl: normalizarImagenUrl(rawImg),
+          _order: index
         };
+      }
+
+      function construirMapaPrevio_(items) {
+        const map = new Map();
+        if (!Array.isArray(items)) return map;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (it && it.id !== undefined && it.id !== null) {
+            map.set(String(it.id), it);
+          }
+        }
+        return map;
+      }
+
+      function normalizarRegistroConRescate_(raw, index, prevMap) {
+        const base = normalizarRegistro(raw, index);
+        const prev = prevMap ? prevMap.get(String(base.id)) : null;
+        if (!prev) return base;
+
+        return {
+          ...base,
+          imagenUrl: base.imagenUrl || prev.imagenUrl || "",
+          descripcion: base.descripcion || prev.descripcion || "",
+          corredor:
+            base.corredor && base.corredor !== "Corredor"
+              ? base.corredor
+              : (prev.corredor || base.corredor),
+          telefono: base.telefono || prev.telefono || "",
+          ubicacion:
+            base.ubicacion && base.ubicacion !== "Sin ubicación"
+              ? base.ubicacion
+              : (prev.ubicacion || base.ubicacion),
+          precio: base.precio > 0 ? base.precio : (prev.precio || 0),
+          m2: base.m2 > 0 ? base.m2 : (prev.m2 || 0),
+          terrenoM2: base.terrenoM2 > 0 ? base.terrenoM2 : (prev.terrenoM2 || 0)
+        };
+      }
+
+      function contarCobertura_(items) {
+        if (!Array.isArray(items) || items.length === 0) {
+          return { conImg: 0, conDesc: 0 };
+        }
+        let conImg = 0;
+        let conDesc = 0;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (it && it.imagenUrl) conImg++;
+          if (it && !esRegistroSinTextoReal_(it.descripcion)) conDesc++;
+        }
+        return { conImg, conDesc };
       }
 
       function limpiarYConsolidarItems_(items) {
         if (!Array.isArray(items)) return [];
-        const vistos = new Set();
-        const limpios = [];
-
-        for (const it of items) {
-          if (!it || typeof it !== "object") continue;
-          const sinTexto = esRegistroSinTextoReal_(it.descripcion);
-          const sinUbicacion = !esUbicacionLimpia(it.ubicacion);
-          const sinPrecio = !(Number(it.precio) > 0);
-          const sinMetraje = !(Number(it.m2) > 0 || Number(it.terrenoM2) > 0);
-          if (sinTexto && sinUbicacion && sinPrecio && sinMetraje) continue;
-
-          const captadorKey = claveCaptador_(it);
-          const captacionKey = firmaCaptacion_(it);
-          if (captadorKey && captacionKey) {
-            const parKey = `${captadorKey}::${captacionKey}`;
-            if (vistos.has(parKey)) continue;
-            vistos.add(parKey);
-          } else if (captacionKey && !sinTexto) {
-            const sinCaptKey = `anon::${captacionKey}`;
-            if (vistos.has(sinCaptKey)) continue;
-            vistos.add(sinCaptKey);
-          }
-          limpios.push(it);
-        }
+        const limpios = items.filter((it) => it && typeof it === "object");
+        // Prioriza fichas con foto y descripción completas, manteniendo orden inverso como desempate
+        limpios.sort((a, b) => {
+          const sa = puntajeCompletitud_(a);
+          const sb = puntajeCompletitud_(b);
+          if (sb !== sa) return sb - sa;
+          return (b._order || 0) - (a._order || 0);
+        });
         return limpios;
       }
 
@@ -2380,10 +2416,13 @@
         const medio = arr[Math.floor(arr.length / 2)];
         const ultimo = arr[arr.length - 1];
         let sumaPrecios = 0;
+        let sumaMedia = 0;
         for (let i = 0; i < arr.length; i++) {
           sumaPrecios += Number(arr[i].precio) || 0;
+          if (arr[i].imagenUrl) sumaMedia += 1;
+          if (!esRegistroSinTextoReal_(arr[i].descripcion)) sumaMedia += 1;
         }
-        return `${arr.length}|${primero.id}:${primero.precio}|${medio.id}:${medio.precio}|${ultimo.id}:${ultimo.precio}|${Math.round(sumaPrecios)}`;
+        return `${arr.length}|${primero.id}:${primero.precio}|${medio.id}:${medio.precio}|${ultimo.id}:${ultimo.precio}|${Math.round(sumaPrecios)}|${sumaMedia}`;
       }
 
       function formatMoney(num) {
@@ -2402,9 +2441,25 @@
       function setStatus(stateName, text) {
         const pill = document.getElementById("statusPill");
         if (!pill) return;
-        const isVisible = pill.classList.contains("visible");
-        pill.className = "status-pill " + (stateName || "") + (isVisible ? " visible" : "");
+        const hasSession = tieneSesionActiva_();
+        const esActivo = stateName === "loading" || stateName === "error";
+        pill.className = "status-pill " + (stateName || "") + (hasSession || esActivo ? " visible" : "");
         document.getElementById("statusText").textContent = text;
+      }
+
+      function actualizarContadorReal_() {
+        const hasSession = tieneSesionActiva_();
+        if (!hasSession || state.allItems.length === 0) return;
+        const total = state.allItems.length;
+        const visibles = state.filteredItems.length;
+        const horaTxt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const baseInfo = state.rawServerCount > total
+          ? ` (de ${state.rawServerCount.toLocaleString("en-US")} hoja)`
+          : "";
+        const txt = visibles === total
+          ? `En vivo · ${total.toLocaleString("en-US")} reg.${baseInfo} (${horaTxt})`
+          : `En vivo · ${visibles.toLocaleString("en-US")} de ${total.toLocaleString("en-US")} reg. (${horaTxt})`;
+        setStatus("", txt);
       }
 
       function renderSkeletons(count = 6) {
@@ -2428,12 +2483,17 @@
       }
 
       function readCachedItems_() {
+        if (state.memoryCache && Array.isArray(state.memoryCache.items) && state.memoryCache.items.length > 0) {
+          state.rawServerCount = Number(state.memoryCache.rawCount) || state.memoryCache.items.length;
+          return state.memoryCache.items;
+        }
         try {
           const raw = localStorage.getItem(CACHE_ITEMS_KEY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items)) {
-            if (parsed.savedAt && Date.now() - Number(parsed.savedAt) > CACHE_TTL_MS) return [];
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            state.rawServerCount = Number(parsed.rawCount) || parsed.items.length;
+            state.memoryCache = parsed;
             return parsed.items;
           }
           return [];
@@ -2443,8 +2503,11 @@
       }
 
       function writeCachedItems_(items) {
+        if (!Array.isArray(items) || items.length === 0) return;
+        const payload = { savedAt: Date.now(), rawCount: state.rawServerCount || items.length, items };
+        state.memoryCache = payload;
         try {
-          localStorage.setItem(CACHE_ITEMS_KEY, JSON.stringify({ savedAt: Date.now(), items }));
+          localStorage.setItem(CACHE_ITEMS_KEY, JSON.stringify(payload));
         } catch (_) {}
       }
 
@@ -2476,6 +2539,7 @@
         const zona = document.getElementById("zonaFilter").value;
         const showInv = document.getElementById("chkInventario").checked;
         const showReq = hasSession && document.getElementById("chkRequerimiento").checked;
+        const soloCompletas = document.getElementById("chkSoloCompletas").checked;
         const minP = parseFloat(document.getElementById("minPriceInput").value);
         const maxP = parseFloat(document.getElementById("maxPriceInput").value);
 
@@ -2484,6 +2548,7 @@
           if (esReq && !hasSession) return false;
           if (esReq && !showReq) return false;
           if (!esReq && !showInv) return false;
+          if (soloCompletas && (!it.imagenUrl || esRegistroSinTextoReal_(it.descripcion))) return false;
           if (!coincideConTipoFiltro_(it, state.currentTypeTab)) return false;
           if (op && !norm(it.operacion).includes(op)) return false;
           if (zona && it.ubicacion !== zona) return false;
@@ -2507,6 +2572,7 @@
           return true;
         });
 
+        actualizarContadorReal_();
         renderCards();
       }
 
@@ -2793,7 +2859,7 @@
 
           const cached = readCachedItems_();
           if (cached.length > 0 && state.allItems.length === 0) {
-            state.allItems = cached;
+            state.allItems = limpiarYConsolidarItems_(cached);
             populateZonaFilter();
             applyFilters();
             renderComparative();
@@ -2809,30 +2875,64 @@
           const data = await resp.json();
           if (!Array.isArray(data)) throw new Error("Respuesta no válida");
 
-          const normalizados = [];
-          for (let i = data.length - 1; i >= 0; i--) {
-            normalizados.push(normalizarRegistro(data[i], i));
+          if (data.length === 0) {
+            if (state.allItems.length > 0) {
+              setStatus("", `Caché activo · ${state.allItems.length.toLocaleString("en-US")} reg.`);
+              return;
+            }
+            throw new Error("El servidor devolvió 0 registros");
           }
+
+          const baseAnterior = state.allItems.length > 0 ? state.allItems : cached;
+          const prevMap = construirMapaPrevio_(baseAnterior);
+          const cobAnterior = contarCobertura_(baseAnterior);
+
+          state.rawServerCount = data.length;
+
+          const normalizados = new Array(data.length);
+          for (let i = 0; i < data.length; i++) {
+            normalizados[i] = normalizarRegistroConRescate_(data[i], i, prevMap);
+          }
+
           const consolidados = limpiarYConsolidarItems_(normalizados);
+          const cobNuevo = contarCobertura_(consolidados);
+
+          const huboCaidaSevera =
+            baseAnterior.length > 50 &&
+            cobAnterior.conDesc > 20 &&
+            cobNuevo.conDesc < cobAnterior.conDesc * 0.25 &&
+            cobAnterior.conImg > 10 &&
+            cobNuevo.conImg < cobAnterior.conImg * 0.25;
+
+          if (huboCaidaSevera) {
+            setStatus("", `Caché protegido · ${baseAnterior.length.toLocaleString("en-US")} reg.`);
+            return;
+          }
+
           const huboCambios = firmaListaItems_(consolidados) !== firmaListaItems_(state.allItems);
 
           state.allItems = consolidados;
           writeCachedItems_(state.allItems);
 
-          const horaTxt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          setStatus("", `En vivo · ${state.allItems.length.toLocaleString("en-US")} reg. (${horaTxt})`);
-
           if (huboCambios || !silent) {
             populateZonaFilter();
             applyFilters();
             renderComparative();
+          } else {
+            actualizarContadorReal_();
           }
+
           if (document.getElementById("adminPanelModal").classList.contains("open")) {
             renderAdminPanel_();
           }
         } catch (err) {
           const msgErr = err && err.message ? err.message : "Error de conexión";
-          setStatus("error", state.allItems.length > 0 ? `Sin red · ${state.allItems.length.toLocaleString("en-US")} reg.` : `Error: ${msgErr}`);
+          setStatus(
+            "error",
+            state.allItems.length > 0
+              ? `Sin red · ${state.filteredItems.length.toLocaleString("en-US")} reg.`
+              : `Error: ${msgErr}`
+          );
           if (state.allItems.length === 0 && !silent) {
             document.getElementById("cardsGrid").innerHTML =
               `<div class="empty-state"><strong>No se pudieron cargar los datos.</strong><p style="margin-top:6px;font-size:13px;">${escapeAttr(msgErr)}.</p></div>`;
@@ -2899,6 +2999,7 @@
       });
       document.getElementById("admLimpiarCacheBtn").addEventListener("click", () => {
         try { localStorage.removeItem(CACHE_ITEMS_KEY); } catch (_) {}
+        state.memoryCache = null;
         state.allItems = [];
         loadData({ silent: false });
       });
@@ -3141,6 +3242,10 @@
         state.currentPage = 1;
         applyFilters();
       });
+      document.getElementById("chkSoloCompletas").addEventListener("change", () => {
+        state.currentPage = 1;
+        applyFilters();
+      });
       document.getElementById("minPriceInput").addEventListener("input", () => {
         state.currentPage = 1;
         applyFilters();
@@ -3157,6 +3262,7 @@
         document.getElementById("zonaFilter").value = "";
         document.getElementById("chkInventario").checked = true;
         document.getElementById("chkRequerimiento").checked = hasSession;
+        document.getElementById("chkSoloCompletas").checked = false;
         document.getElementById("minPriceInput").value = "";
         document.getElementById("maxPriceInput").value = "";
         state.compZone = "";
@@ -3202,6 +3308,10 @@
         if (document.getElementById("agentModal")?.classList.contains("open")) {
           cerrarModalLogin_();
         }
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        document.getElementById("detailModal").classList.remove("open");
       });
 
       state.agentSession = leerSesionAgente_();
