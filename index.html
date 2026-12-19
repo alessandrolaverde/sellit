@@ -1284,10 +1284,10 @@
               <span>Inventario</span>
             </label>
             <label class="check-pill" id="lblChkRequerimiento">
-              <input type="checkbox" id="chkRequerimiento" />
+              <input type="checkbox" id="chkRequerimiento" checked />
               <span>Requerimiento</span>
             </label>
-            <label class="check-pill">
+            <label class="check-pill" id="lblChkSoloCompletas" style="display:none !important;">
               <input type="checkbox" id="chkSoloCompletas" />
               <span>Solo con foto y descripción</span>
             </label>
@@ -1627,7 +1627,7 @@
       const CACHE_ITEMS_KEY = "sellit_cache_items_v15";
       const AGENT_SESSION_KEY = "sellit_agent_session_v1";
       const ADMIN_AGENTS_KEY = "sellit_admin_agents_v1";
-      const AUTO_REFRESH_MS = 120000;
+      const AUTO_REFRESH_MS = 60000;
       const FACTOR_CIERRE_ESTIMADO = 0.86;
       const ANCHO_MINIMO_NITIDO_PX = 40;
       const PAGE_SIZE = 15;
@@ -1954,8 +1954,11 @@
         if (btnAdmin) btnAdmin.classList.toggle("visible", isAdmin);
         if (btnLogout) btnLogout.classList.toggle("visible", hasSession);
         if (wsAdminBtn) wsAdminBtn.style.display = isAdmin ? "inline-flex" : "none";
-        if (lblChkReq) lblChkReq.style.display = hasSession ? "inline-flex" : "none";
-        if (chkReq) chkReq.checked = hasSession;
+        const lblChkSolo = document.getElementById("lblChkSoloCompletas");
+        const chkSolo = document.getElementById("chkSoloCompletas");
+        if (lblChkSolo) lblChkSolo.style.display = "none";
+        if (chkSolo) chkSolo.checked = false;
+        if (lblChkReq) lblChkReq.style.display = "inline-flex";
       }
 
       window.sellitOpenLoginModal = () => {
@@ -2866,7 +2869,7 @@
           if (!silent) setStatus("loading", cached.length > 0 ? "Sincronizando..." : "Conectando...");
 
           const sep = activeUrl.indexOf("?") === -1 ? "?" : "&";
-          const resp = await fetch(`${activeUrl}${sep}_t=${Date.now()}`);
+          const resp = await fetch(`${activeUrl}${sep}_t=${Date.now()}`, { cache: "no-store" });
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           const data = await resp.json();
           if (!Array.isArray(data)) throw new Error("Respuesta no válida");
@@ -2938,17 +2941,33 @@
         }
       }
 
+      function precargarImagenesEnSegundoPlano_() {
+        try {
+          const start = (state.currentPage - 1) * PAGE_SIZE;
+          const pool = state.filteredItems.slice(start, start + PAGE_SIZE * 2);
+          pool.forEach((it) => {
+            if (!it || !it.imagenUrl) return;
+            const im = new Image();
+            im.decoding = "async";
+            im.src = it.imagenUrl;
+          });
+        } catch (_) {}
+      }
+
       function iniciarAutoRefresco_() {
         if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
+        setTimeout(() => {
+          precargarImagenesEnSegundoPlano_();
+        }, 1800);
         state.autoRefreshTimer = setInterval(() => {
           if (!document.visibilityState || document.visibilityState === "visible") {
-            loadData({ silent: true });
+            loadData({ silent: true }).then(() => precargarImagenesEnSegundoPlano_());
           }
         }, AUTO_REFRESH_MS);
 
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState === "visible") {
-            loadData({ silent: true });
+            loadData({ silent: true }).then(() => precargarImagenesEnSegundoPlano_());
           }
         });
       }
@@ -3257,7 +3276,7 @@
         document.getElementById("opFilter").value = "";
         document.getElementById("zonaFilter").value = "";
         document.getElementById("chkInventario").checked = true;
-        document.getElementById("chkRequerimiento").checked = hasSession;
+        document.getElementById("chkRequerimiento").checked = true;
         document.getElementById("chkSoloCompletas").checked = false;
         document.getElementById("minPriceInput").value = "";
         document.getElementById("maxPriceInput").value = "";
