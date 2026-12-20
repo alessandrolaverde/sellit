@@ -61,6 +61,7 @@
 
     header {
       background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 14px 28px;
       display: flex;
@@ -214,6 +215,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
@@ -224,6 +227,24 @@
     .btn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    .btn-fav-header {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .btn-fav-header:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .btn-fav-header.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
     }
 
     .btn-primary {
@@ -263,6 +284,34 @@
     .btn-wa:hover {
       background: var(--wa-hover);
       border-color: var(--wa-hover);
+    }
+
+    .btn-fav-blue {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-fav-blue:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .btn-fav-blue.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
     }
 
     .config-bar {
@@ -470,17 +519,37 @@
       flex-direction: column;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .card:hover {
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
     }
 
     .card-media {
       position: relative;
       height: 170px;
-      background: var(--card-top);
+      background: linear-gradient(135deg, #263547 0%, #334155 100%);
       overflow: hidden;
+    }
+
+    .card-media::after {
+      content: "Ficha sin foto disponible";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(248, 250, 252, 0.55);
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-media.has-img::after {
+      display: none;
     }
 
     .card-media img {
@@ -1204,6 +1273,9 @@
         <span id="statusText">Cargando datos...</span>
       </div>
       <div class="role-actions">
+        <button type="button" class="btn btn-fav-header" id="btnIrFavoritos" aria-pressed="false">
+          ♥ Favoritos <span id="favCountBadge">(0)</span>
+        </button>
         <button type="button" class="btn-agente" id="btnSoyAgente">Iniciar sesión</button>
         <button type="button" class="btn-admin" id="btnAdminPanel">Panel Admin</button>
         <button type="button" class="btn-logout" id="btnCerrarSesion">Cerrar sesión</button>
@@ -1226,7 +1298,7 @@
   <main class="container">
     <section>
       <div class="section-head">
-        <h1>Ficha Técnica de Propiedades y Requerimientos de Asesores</h1>
+        <h1 id="mainSectionTitle">Ficha Técnica de Propiedades y Requerimientos de Asesores</h1>
         <div class="results-meta">
           <span id="resultsCount">Mostrando 0 de 0</span> ·
           <span id="pageIndicator">Página 1</span>
@@ -1625,15 +1697,14 @@
       const PHONE_DESTINO = "584144313935";
       const ADMIN_USERS = ["alessandro", "alessandro laverde", "admin"];
       const CACHE_ITEMS_KEY = "sellit_cache_items_v15";
+      const FAVORITES_KEY = "sellit_favorites_v1";
       const AGENT_SESSION_KEY = "sellit_agent_session_v1";
       const ADMIN_AGENTS_KEY = "sellit_admin_agents_v1";
       const AUTO_REFRESH_MS = 60000;
       const FACTOR_CIERRE_ESTIMADO = 0.86;
       const ANCHO_MINIMO_NITIDO_PX = 40;
       const PAGE_SIZE = 15;
-      const MOSTRAR_SIN_DEDUPLICAR_AGRESIVA = true;
 
-      // Limpia cachés viejos que pudieron quedar con filas vacías al frente
       try {
         ["sellit_cache_items_v12", "sellit_cache_items_v13", "sellit_cache_items_v14", "sellit_cache_items_v15"].forEach((k) => {
           localStorage.removeItem(k);
@@ -1733,6 +1804,8 @@
         memoryCache: null,
         rawServerCount: 0,
         filteredItems: [],
+        favoriteIds: new Set(),
+        onlyFavorites: false,
         currentTypeTab: "TODOS",
         compType: "Galpon",
         compZone: "",
@@ -1743,6 +1816,42 @@
         adminAgents: [],
         pendingEmail: "",
         pendingUser: ""
+      };
+
+      function actualizarTituloSeccion_() {
+        const titleEl = document.getElementById("mainSectionTitle");
+        if (!titleEl) return;
+        titleEl.textContent = state.onlyFavorites
+          ? "Mis Favoritos · Propiedades Guardadas"
+          : "Ficha Técnica de Propiedades y Requerimientos de Asesores";
+      }
+
+      function leerFavoritos_() {
+        try {
+          const raw = localStorage.getItem(FAVORITES_KEY);
+          if (!raw) return new Set();
+          const arr = JSON.parse(raw);
+          return new Set(Array.isArray(arr) ? arr.map(String) : []);
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function guardarFavoritos_() {
+        try {
+          localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(state.favoriteIds)));
+        } catch (_) {}
+        const badge = document.getElementById("favCountBadge");
+        if (badge) badge.textContent = `(${state.favoriteIds.size})`;
+      }
+
+      window.toggleFavorite = (idStr) => {
+        const key = String(idStr || "");
+        if (!key) return;
+        if (state.favoriteIds.has(key)) state.favoriteIds.delete(key);
+        else state.favoriteIds.add(key);
+        guardarFavoritos_();
+        applyFilters();
       };
 
       function tieneSesionActiva_() {
@@ -1927,7 +2036,6 @@
         const reloadBtn = document.getElementById("reloadBtn");
         const wsAdminBtn = document.getElementById("wsAbrirAdminBtn");
         const lblChkReq = document.getElementById("lblChkRequerimiento");
-        const chkReq = document.getElementById("chkRequerimiento");
 
         const hasSession = tieneSesionActiva_();
         const isAdmin = Boolean(hasSession && esAdministrador_(state.agentSession.usuario));
@@ -2068,15 +2176,6 @@
       function esRegistroSinTextoReal_(descRaw) {
         const limp = norm(descRaw).replace(/[\[\]]/g, "").trim();
         return !limp || limp === "imagen sin texto" || limp === "sin descripcion" || limp === "sin descripcion detallada";
-      }
-
-      function puntajeCompletitud_(item) {
-        let score = 0;
-        if (item && item.imagenUrl) score += 2;
-        if (item && !esRegistroSinTextoReal_(item.descripcion)) score += 2;
-        if (item && item.ubicacion && item.ubicacion !== "Sin ubicación") score += 1;
-        if (item && Number(item.precio) > 0) score += 1;
-        return score;
       }
 
       function parsearNumeroPrecio_(str) {
@@ -2403,11 +2502,9 @@
       function limpiarYConsolidarItems_(items) {
         if (!Array.isArray(items)) return [];
         const limpios = items.filter((it) => it && typeof it === "object");
-        // Vuelve al orden original de la hoja (primeras filas con datos en la portada)
         limpios.sort((a, b) => (a._order || 0) - (b._order || 0));
         return limpios;
       }
-        
 
       function firmaListaItems_(arr) {
         if (!Array.isArray(arr) || arr.length === 0) return "0";
@@ -2543,6 +2640,7 @@
         const maxP = parseFloat(document.getElementById("maxPriceInput").value);
 
         state.filteredItems = state.allItems.filter((it) => {
+          if (state.onlyFavorites && !state.favoriteIds.has(String(it.id))) return false;
           const esReq = it.categoria === "REQUERIMIENTO";
           if (esReq && !hasSession) return false;
           if (esReq && !showReq) return false;
@@ -2593,8 +2691,10 @@
         document.getElementById("nextPageBtn").disabled = state.currentPage >= totalPages;
 
         if (slice.length === 0) {
-          grid.innerHTML =
-            '<div class="empty-state"><strong>No hay fichas con estos filtros.</strong><p style="margin-top:6px;font-size:13px;">Prueba cambiando el tipo de inmueble o limpiando la búsqueda.</p></div>';
+          const emptyMsg = state.onlyFavorites
+            ? '<strong>No tienes propiedades en Favoritos.</strong><p style="margin-top:6px;font-size:13px;">Toca el corazón azul (♡) en cualquier tarjeta para guardarla aquí.</p>'
+            : '<strong>No hay fichas con estos filtros.</strong><p style="margin-top:6px;font-size:13px;">Prueba cambiando el tipo de inmueble o limpiando la búsqueda.</p>';
+          grid.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
           return;
         }
 
@@ -2604,6 +2704,7 @@
           .map((it, idx) => {
             const fullIdx = start + idx;
             const tipoVisible = formatearTipoVisible_(it.tipo);
+            const isFav = state.favoriteIds.has(String(it.id));
             const catClass =
               it.categoria === "REQUERIMIENTO"
                 ? "req"
@@ -2657,6 +2758,14 @@
                     </div>
                     <div class="card-actions" onclick="event.stopPropagation()">
                       <a class="btn-wa" href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                      <button
+                        type="button"
+                        class="btn-fav-blue ${isFav ? "active" : ""}"
+                        title="${isFav ? "Quitar de favoritos" : "Guardar en favoritos"}"
+                        aria-label="${isFav ? "Quitar de favoritos" : "Guardar en favoritos"}"
+                        aria-pressed="${isFav ? "true" : "false"}"
+                        onclick="toggleFavorite('${escapeAttr(String(it.id))}')"
+                      >${isFav ? "♥" : "♡"}</button>
                       <button type="button" class="btn" onclick="openDetail(${fullIdx})">Ver ficha</button>
                     </div>
                   </div>
@@ -2972,6 +3081,16 @@
         });
       }
 
+      document.getElementById("btnIrFavoritos").addEventListener("click", () => {
+        state.onlyFavorites = !state.onlyFavorites;
+        const btn = document.getElementById("btnIrFavoritos");
+        btn.classList.toggle("active", state.onlyFavorites);
+        btn.setAttribute("aria-pressed", state.onlyFavorites ? "true" : "false");
+        actualizarTituloSeccion_();
+        state.currentPage = 1;
+        applyFilters();
+      });
+
       document.getElementById("btnSoyAgente").addEventListener("click", window.sellitOpenLoginModal);
       document.getElementById("switchToRegisterBtn").addEventListener("click", () => cambiarModoAuth_("register"));
       document.getElementById("switchToLoginBtn").addEventListener("click", () => cambiarModoAuth_("login"));
@@ -3271,7 +3390,6 @@
       });
 
       document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-        const hasSession = tieneSesionActiva_();
         document.getElementById("searchInput").value = "";
         document.getElementById("opFilter").value = "";
         document.getElementById("zonaFilter").value = "";
@@ -3280,6 +3398,11 @@
         document.getElementById("chkSoloCompletas").checked = false;
         document.getElementById("minPriceInput").value = "";
         document.getElementById("maxPriceInput").value = "";
+        state.onlyFavorites = false;
+        const btnFav = document.getElementById("btnIrFavoritos");
+        btnFav.classList.remove("active");
+        btnFav.setAttribute("aria-pressed", "false");
+        actualizarTituloSeccion_();
         state.compZone = "";
         state.currentTypeTab = "TODOS";
         state.currentPage = 1;
@@ -3329,6 +3452,8 @@
         document.getElementById("detailModal").classList.remove("open");
       });
 
+      state.favoriteIds = leerFavoritos_();
+      guardarFavoritos_();
       state.agentSession = leerSesionAgente_();
       state.adminAgents = leerListaAsesoresAdmin_();
       if (state.agentSession && state.agentSession.usuario) {
