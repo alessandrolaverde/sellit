@@ -170,9 +170,14 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #fff; border-radius: 16px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
+    .modal-sm { max-width: 440px; }
     .modal-header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
     .modal-img { width: 100%; max-height: 360px; object-fit: contain; background: #0f172a; border-radius: 10px; margin-bottom: 14px; }
     .modal-desc { white-space: pre-wrap; font-size: 13px; line-height: 1.55; background: #f8fafc; border: 1px solid var(--border); padding: 14px; border-radius: 10px; color: #1e293b; margin: 12px 0; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #334155; }
+    .form-group input, .form-group select { height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; color: var(--text); }
+    .login-msg { font-size: 12px; color: #991b1b; min-height: 18px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -194,8 +199,9 @@
           ♥ Favoritos <span id="favCountBadge">(0)</span>
         </button>
         <button type="button" class="btn-agente" id="btnSoyAgente">Iniciar sesión</button>
+        <button type="button" class="btn-admin" id="btnAdmin">Panel Admin</button>
+        <button type="button" class="btn-logout" id="btnLogout">Salir</button>
       </div>
-      <button type="button" class="btn" id="retryPhotosBtn">Reintentar fotos</button>
       <button type="button" class="btn" id="toggleConfigBtn">Configurar URL</button>
       <button type="button" class="btn btn-primary" id="reloadBtn">Actualizar</button>
     </div>
@@ -344,6 +350,40 @@
     </div>
   </div>
 
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <span style="font-size:11px;font-weight:800;color:#2563eb;">ACCESO SELLit</span>
+          <h3 style="font-size:18px;margin-top:2px;">Iniciar sesión</h3>
+        </div>
+        <button type="button" class="btn" id="closeLoginModalBtn">Cerrar ✕</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Correo o usuario</label>
+          <input type="text" id="loginEmail" required placeholder="asesor@sellit.com.ve" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Clave / Código</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label for="loginRole">Perfil</label>
+          <select id="loginRole">
+            <option value="ASESOR">Asesor inmobiliario</option>
+            <option value="ADMIN">Administrador</option>
+          </select>
+        </div>
+        <div id="loginMsg" class="login-msg"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" id="cancelLoginBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="submitLoginBtn">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     (() => {
       const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtRX9Gkm1voiFFOis7he5qVBlaTj2F4bvPu8ZbKED1mzX7HB5a44l_SJtyCTSvOccl/exec";
@@ -351,6 +391,7 @@
       const CACHE_ITEMS_KEY = "sellit_cache_items_v16";
       const FAVORITES_KEY = "sellit_favorites_v1";
       const FAVORITES_DATA_KEY = "sellit_favorites_data_v1";
+      const SESSION_KEY = "sellit_session_v1";
       const FACTOR_CIERRE_ESTIMADO = 0.86;
       const ANCHO_MINIMO_NITIDO_PX = 40;
       const PAGE_SIZE = 15;
@@ -370,11 +411,99 @@
         isSyncing: false,
         prefetchedUrls: new Set(),
         prefetchToken: 0,
-        memoryCacheItems: []
+        memoryCacheItems: [],
+        session: null
       };
 
       function getEffectiveScriptUrl_() {
         return (document.getElementById("apiUrlInput").value || localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL).trim();
+      }
+
+      function leerSesion_() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          state.session = raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          state.session = null;
+        }
+        renderSesionUi_();
+      }
+
+      function guardarSesion_(sessionObj) {
+        state.session = sessionObj;
+        try {
+          if (sessionObj) localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+          else localStorage.removeItem(SESSION_KEY);
+        } catch (_) {}
+        renderSesionUi_();
+      }
+
+      function renderSesionUi_() {
+        const btnAgente = document.getElementById("btnSoyAgente");
+        const btnAdmin = document.getElementById("btnAdmin");
+        const btnLogout = document.getElementById("btnLogout");
+        const active = !!(state.session && state.session.user);
+        btnAgente.classList.toggle("active-session", active);
+        btnAgente.textContent = active ? `Sesión: ${state.session.user}` : "Iniciar sesión";
+        btnAdmin.classList.toggle("visible", active && state.session.role === "ADMIN");
+        btnLogout.classList.toggle("visible", active);
+      }
+
+      function abrirLoginModal_() {
+        document.getElementById("loginMsg").textContent = "";
+        if (state.session && state.session.user) {
+          document.getElementById("loginEmail").value = state.session.user;
+          document.getElementById("loginRole").value = state.session.role || "ASESOR";
+        }
+        document.getElementById("loginModal").classList.add("open");
+        document.getElementById("loginEmail").focus();
+      }
+
+      function cerrarLoginModal_() {
+        document.getElementById("loginModal").classList.remove("open");
+      }
+
+      async function manejarLoginSubmit_(e) {
+        e.preventDefault();
+        const user = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const role = document.getElementById("loginRole").value;
+        const msgEl = document.getElementById("loginMsg");
+        const submitBtn = document.getElementById("submitLoginBtn");
+
+        if (!user || !password) {
+          msgEl.textContent = "Completa usuario y clave.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        msgEl.textContent = "Validando sesión...";
+
+        try {
+          const url = getEffectiveScriptUrl_();
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "login_agente", email: user, password, role })
+          });
+          const data = await resp.json().catch(() => null);
+          if (data && data.ok === false) {
+            msgEl.textContent = data.error || "Credenciales inválidas.";
+            return;
+          }
+          guardarSesion_({
+            user: (data && data.user) || user,
+            role: (data && data.role) || role,
+            at: Date.now()
+          });
+          cerrarLoginModal_();
+        } catch (_) {
+          // Fallback local si el Apps Script aún no expone login_agente
+          guardarSesion_({ user, role, at: Date.now(), localOnly: true });
+          cerrarLoginModal_();
+        } finally {
+          submitBtn.disabled = false;
+        }
       }
 
       function norm(str) {
@@ -529,22 +658,6 @@
         imgEl.style.display = "none";
         imgEl.parentElement?.classList.remove("has-img");
       };
-
-      function reintentarFotosPaginaActual_() {
-        const imgs = document.querySelectorAll("#cardsGrid .card-media img");
-        imgs.forEach((img, idx) => {
-          const base = img.dataset.baseUrl || img.src;
-          if (!base) return;
-          const isHidden = !img.parentElement?.classList.contains("has-img") || img.style.display === "none";
-          if (isHidden) {
-            img.dataset.fallbackTried = "0";
-            img.style.display = "";
-            setTimeout(() => {
-              if (img.isConnected) img.src = base;
-            }, idx * 140);
-          }
-        });
-      }
 
       function prefetchNextPageImages_() {
         const token = ++state.prefetchToken;
@@ -868,7 +981,12 @@
 
       document.getElementById("btnIrFavoritos").addEventListener("click", () => state.onlyFavorites ? salirModoFavoritos_() : entrarModoFavoritos_());
       document.getElementById("btnVolverCatalogo").addEventListener("click", salirModoFavoritos_);
-      document.getElementById("retryPhotosBtn").addEventListener("click", reintentarFotosPaginaActual_);
+      document.getElementById("btnSoyAgente").addEventListener("click", abrirLoginModal_);
+      document.getElementById("btnLogout").addEventListener("click", () => guardarSesion_(null));
+      document.getElementById("btnAdmin").addEventListener("click", () => document.getElementById("configBar").classList.toggle("open"));
+      document.getElementById("closeLoginModalBtn").addEventListener("click", cerrarLoginModal_);
+      document.getElementById("cancelLoginBtn").addEventListener("click", cerrarLoginModal_);
+      document.getElementById("loginForm").addEventListener("submit", manejarLoginSubmit_);
       document.getElementById("reloadBtn").addEventListener("click", () => loadData(false));
       document.getElementById("toggleConfigBtn").addEventListener("click", () => document.getElementById("configBar").classList.toggle("open"));
       document.getElementById("saveUrlBtn").addEventListener("click", () => {
@@ -938,6 +1056,7 @@
       });
 
       leerFavoritos_();
+      leerSesion_();
       sincronizarUiFavoritos_();
       loadData(false);
       setInterval(() => {
