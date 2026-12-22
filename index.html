@@ -103,17 +103,20 @@
     .filters-row .btn { height: 38px; padding: 0 14px; border-radius: 9px; white-space: nowrap; }
 
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 18px; }
+    .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; height: 330px; display: flex; flex-direction: column; }
+    .skeleton-block { background: #e2e8f0; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09); }
     .card-media { position: relative; height: 170px; background: linear-gradient(135deg, #263547 0%, #334155 100%); overflow: hidden; }
     .card-media::after { content: "Ficha sin foto disponible"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(248, 250, 252, 0.55); font-size: 12px; font-weight: 600; pointer-events: none; z-index: 0; }
     .card-media.has-img::after { display: none; }
-    .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; z-index: 1; transition: opacity 0.15s ease; }
+    .card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; z-index: 1; }
     .card-media.has-img img { opacity: 1; }
     .media-top-badges { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 3; }
     .badge-op { background: var(--amber); color: #1e293b; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; }
     .badge-cat { background: rgba(15, 23, 42, 0.78); color: #f8fafc; font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; }
     .badge-cat.req { background: #7c3aed; }
+    .badge-cat.vendida { background: #e11d48; }
     .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .kicker-zona { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #b45309; }
     .card-title { font-size: 15px; font-weight: 700; color: #1e293b; line-height: 1.3; }
@@ -170,14 +173,9 @@
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #fff; border-radius: 16px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
-    .modal-sm { max-width: 440px; }
     .modal-header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 14px; }
     .modal-img { width: 100%; max-height: 360px; object-fit: contain; background: #0f172a; border-radius: 10px; margin-bottom: 14px; }
     .modal-desc { white-space: pre-wrap; font-size: 13px; line-height: 1.55; background: #f8fafc; border: 1px solid var(--border); padding: 14px; border-radius: 10px; color: #1e293b; margin: 12px 0; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .form-group label { font-size: 12px; font-weight: 700; color: #334155; }
-    .form-group input, .form-group select { height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; color: var(--text); }
-    .login-msg { font-size: 12px; color: #991b1b; min-height: 18px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -199,8 +197,6 @@
           ♥ Favoritos <span id="favCountBadge">(0)</span>
         </button>
         <button type="button" class="btn-agente" id="btnSoyAgente">Iniciar sesión</button>
-        <button type="button" class="btn-admin" id="btnAdmin">Panel Admin</button>
-        <button type="button" class="btn-logout" id="btnLogout">Salir</button>
       </div>
       <button type="button" class="btn" id="toggleConfigBtn">Configurar URL</button>
       <button type="button" class="btn btn-primary" id="reloadBtn">Actualizar</button>
@@ -211,7 +207,6 @@
     <strong style="font-size:12px;">URL Web App (/exec):</strong>
     <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/TU_ID/exec" />
     <button type="button" class="btn btn-primary" id="saveUrlBtn">Guardar y Conectar</button>
-    <button type="button" class="btn" id="clearCacheBtn">Limpiar caché</button>
   </div>
 
   <main class="container">
@@ -350,40 +345,6 @@
     </div>
   </div>
 
-  <div id="loginModal" class="modal-backdrop">
-    <div class="modal modal-sm">
-      <div class="modal-header">
-        <div>
-          <span style="font-size:11px;font-weight:800;color:#2563eb;">ACCESO SELLit</span>
-          <h3 style="font-size:18px;margin-top:2px;">Iniciar sesión</h3>
-        </div>
-        <button type="button" class="btn" id="closeLoginModalBtn">Cerrar ✕</button>
-      </div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginEmail">Correo o usuario</label>
-          <input type="text" id="loginEmail" required placeholder="asesor@sellit.com.ve" />
-        </div>
-        <div class="form-group">
-          <label for="loginPassword">Clave / Código</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••" />
-        </div>
-        <div class="form-group">
-          <label for="loginRole">Perfil</label>
-          <select id="loginRole">
-            <option value="ASESOR">Asesor inmobiliario</option>
-            <option value="ADMIN">Administrador</option>
-          </select>
-        </div>
-        <div id="loginMsg" class="login-msg"></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn" id="cancelLoginBtn">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="submitLoginBtn">Entrar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
     (() => {
       const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtRX9Gkm1voiFFOis7he5qVBlaTj2F4bvPu8ZbKED1mzX7HB5a44l_SJtyCTSvOccl/exec";
@@ -391,11 +352,9 @@
       const CACHE_ITEMS_KEY = "sellit_cache_items_v16";
       const FAVORITES_KEY = "sellit_favorites_v1";
       const FAVORITES_DATA_KEY = "sellit_favorites_data_v1";
-      const SESSION_KEY = "sellit_session_v1";
       const FACTOR_CIERRE_ESTIMADO = 0.86;
       const ANCHO_MINIMO_NITIDO_PX = 40;
       const PAGE_SIZE = 15;
-      const AUTO_SYNC_MS = 90000;
 
       const state = {
         allItems: [],
@@ -409,101 +368,11 @@
         compZone: "",
         currentPage: 1,
         isSyncing: false,
-        prefetchedUrls: new Set(),
-        prefetchToken: 0,
-        memoryCacheItems: [],
-        session: null
+        _syncStartedAt: 0
       };
 
       function getEffectiveScriptUrl_() {
         return (document.getElementById("apiUrlInput").value || localStorage.getItem("sellit_apps_script_url") || DEFAULT_APPS_SCRIPT_URL).trim();
-      }
-
-      function leerSesion_() {
-        try {
-          const raw = localStorage.getItem(SESSION_KEY);
-          state.session = raw ? JSON.parse(raw) : null;
-        } catch (_) {
-          state.session = null;
-        }
-        renderSesionUi_();
-      }
-
-      function guardarSesion_(sessionObj) {
-        state.session = sessionObj;
-        try {
-          if (sessionObj) localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
-          else localStorage.removeItem(SESSION_KEY);
-        } catch (_) {}
-        renderSesionUi_();
-      }
-
-      function renderSesionUi_() {
-        const btnAgente = document.getElementById("btnSoyAgente");
-        const btnAdmin = document.getElementById("btnAdmin");
-        const btnLogout = document.getElementById("btnLogout");
-        const active = !!(state.session && state.session.user);
-        btnAgente.classList.toggle("active-session", active);
-        btnAgente.textContent = active ? `Sesión: ${state.session.user}` : "Iniciar sesión";
-        btnAdmin.classList.toggle("visible", active && state.session.role === "ADMIN");
-        btnLogout.classList.toggle("visible", active);
-      }
-
-      function abrirLoginModal_() {
-        document.getElementById("loginMsg").textContent = "";
-        if (state.session && state.session.user) {
-          document.getElementById("loginEmail").value = state.session.user;
-          document.getElementById("loginRole").value = state.session.role || "ASESOR";
-        }
-        document.getElementById("loginModal").classList.add("open");
-        document.getElementById("loginEmail").focus();
-      }
-
-      function cerrarLoginModal_() {
-        document.getElementById("loginModal").classList.remove("open");
-      }
-
-      async function manejarLoginSubmit_(e) {
-        e.preventDefault();
-        const user = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
-        const role = document.getElementById("loginRole").value;
-        const msgEl = document.getElementById("loginMsg");
-        const submitBtn = document.getElementById("submitLoginBtn");
-
-        if (!user || !password) {
-          msgEl.textContent = "Completa usuario y clave.";
-          return;
-        }
-
-        submitBtn.disabled = true;
-        msgEl.textContent = "Validando sesión...";
-
-        try {
-          const url = getEffectiveScriptUrl_();
-          const resp = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "login_agente", email: user, password, role })
-          });
-          const data = await resp.json().catch(() => null);
-          if (data && data.ok === false) {
-            msgEl.textContent = data.error || "Credenciales inválidas.";
-            return;
-          }
-          guardarSesion_({
-            user: (data && data.user) || user,
-            role: (data && data.role) || role,
-            at: Date.now()
-          });
-          cerrarLoginModal_();
-        } catch (_) {
-          // Fallback local si el Apps Script aún no expone login_agente
-          guardarSesion_({ user, role, at: Date.now(), localOnly: true });
-          cerrarLoginModal_();
-        } finally {
-          submitBtn.disabled = false;
-        }
       }
 
       function norm(str) {
@@ -519,12 +388,12 @@
         return "$" + Number(num).toLocaleString("en-US", { maximumFractionDigits: 0 });
       }
 
-      function percentile(sorted, p) {
-        if (!sorted.length) return 0;
-        const i = (sorted.length - 1) * p;
-        const lo = Math.floor(i);
-        const hi = Math.ceil(i);
-        return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+      function unwrapApiPayload_(data) {
+        if (Array.isArray(data)) return data;
+        if (data && Array.isArray(data.items)) return data.items;
+        if (data && Array.isArray(data.data)) return data.data;
+        if (data && Array.isArray(data.rows)) return data.rows;
+        return [];
       }
 
       function leerFavoritos_() {
@@ -619,12 +488,7 @@
       };
 
       function extraerDriveId_(url) {
-        const u = String(url || "").trim();
-        if (!u) return "";
-        const m =
-          u.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
-          u.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
-          u.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+        const m = String(url || "").match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
         return m && m[1] ? m[1] : "";
       }
 
@@ -638,7 +502,8 @@
       window.evaluarPortadaCargada_ = (imgEl) => {
         if (!imgEl) return;
         if (Number(imgEl.naturalWidth) < ANCHO_MINIMO_NITIDO_PX) {
-          window.manejarErrorImagen_(imgEl);
+          imgEl.style.display = "none";
+          imgEl.parentElement?.classList.remove("has-img");
           return;
         }
         imgEl.style.display = "block";
@@ -646,75 +511,22 @@
       };
 
       window.manejarErrorImagen_ = (imgEl) => {
-        if (!imgEl) return;
-        if (imgEl.dataset.fallbackTried !== "1") {
-          const id = extraerDriveId_(imgEl.dataset.baseUrl || imgEl.src);
-          if (id) {
-            imgEl.dataset.fallbackTried = "1";
-            imgEl.src = `https://lh3.googleusercontent.com/d/${id}=w800`;
-            return;
+        if (!imgEl || imgEl.dataset.fallbackTried === "1") {
+          if (imgEl) {
+            imgEl.style.display = "none";
+            imgEl.parentElement?.classList.remove("has-img");
           }
+          return;
         }
-        imgEl.style.display = "none";
-        imgEl.parentElement?.classList.remove("has-img");
+        const id = extraerDriveId_(imgEl.src);
+        if (id) {
+          imgEl.dataset.fallbackTried = "1";
+          imgEl.src = `https://lh3.googleusercontent.com/d/${id}=w1000`;
+        } else {
+          imgEl.style.display = "none";
+          imgEl.parentElement?.classList.remove("has-img");
+        }
       };
-
-      function prefetchNextPageImages_() {
-        const token = ++state.prefetchToken;
-        const startNext = state.currentPage * PAGE_SIZE;
-        const upcoming = state.filteredItems.slice(startNext, startNext + PAGE_SIZE);
-        const urls = upcoming
-          .map((it) => it && it.imagenUrl)
-          .filter((u) => u && !state.prefetchedUrls.has(u))
-          .slice(0, 5);
-
-        if (!urls.length) return;
-        let idx = 0;
-        const concurrency = 2;
-
-        const worker = () => {
-          if (token !== state.prefetchToken || idx >= urls.length) return;
-          const u = urls[idx++];
-          state.prefetchedUrls.add(u);
-          const probe = new Image();
-          probe.decoding = "async";
-          probe.onload = probe.onerror = () => {
-            if (token === state.prefetchToken) setTimeout(worker, 260);
-          };
-          probe.src = u;
-        };
-
-        for (let i = 0; i < Math.min(concurrency, urls.length); i++) {
-          setTimeout(worker, i * 260);
-        }
-      }
-
-      function firmaRegistro_(it) {
-        return [it.categoria, it.operacion, it.tipo, it.ubicacion, it.m2, it.precio, it.precioM2, it.corredor, it.descripcion, it.imagenUrl].join("|");
-      }
-
-      function mergeItemsIncremental_(prevItems, nextItems) {
-        if (!Array.isArray(prevItems) || !prevItems.length) return nextItems;
-        const prevMap = new Map(prevItems.map((it) => [String(it.id), it]));
-        let changed = prevItems.length !== nextItems.length;
-
-        const merged = nextItems.map((nextIt) => {
-          const prevIt = prevMap.get(String(nextIt.id));
-          if (!prevIt) {
-            changed = true;
-            return nextIt;
-          }
-          const resolvedImg = nextIt.imagenUrl || prevIt.imagenUrl || "";
-          const candidate = resolvedImg !== nextIt.imagenUrl ? { ...nextIt, imagenUrl: resolvedImg } : nextIt;
-          if (firmaRegistro_(prevIt) === firmaRegistro_(candidate)) {
-            return prevIt;
-          }
-          changed = true;
-          return candidate;
-        });
-
-        return changed ? merged : prevItems;
-      }
 
       function normalizarRegistro(raw, index) {
         const tipo = String(raw.Tipo_Inmueble || raw.tipo_inmueble || "Inmueble").trim();
@@ -747,11 +559,12 @@
         const current = sel.value;
         const counts = new Map();
         state.allItems.forEach((it) => {
+          if (it.categoria === "DESCARTAR") return;
           if (it.ubicacion && it.ubicacion !== "Sin ubicación") {
             counts.set(it.ubicacion, (counts.get(it.ubicacion) || 0) + 1);
           }
         });
-        const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 40);
+        const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 60);
         sel.innerHTML = '<option value="">Ubicación / Zona (Todas)</option>';
         sorted.forEach(([z, c]) => {
           const opt = document.createElement("option");
@@ -759,7 +572,127 @@
           opt.textContent = `${z} (${c})`;
           sel.appendChild(opt);
         });
-        sel.value = current;
+        if (current) sel.value = current;
+      }
+
+      function calcularPercentiles_(arr, ps) {
+        if (!arr.length) return ps.map(() => 0);
+        const s = [...arr].sort((a, b) => a - b);
+        return ps.map((p) => {
+          const idx = (s.length - 1) * p;
+          const lo = Math.floor(idx);
+          const hi = Math.ceil(idx);
+          return lo === hi ? s[lo] : s[lo] + (s[hi] - s[lo]) * (idx - lo);
+        });
+      }
+
+      function coincideTipoComparativa_(tipoRaw, target) {
+        const t = norm(tipoRaw);
+        if (target === "Galpon") return t.includes("galpon") || t.includes("nave") || t.includes("industrial");
+        if (target === "Casa") return t.includes("casa") || t.includes("quinta") || t.includes("townhouse");
+        if (target === "Apartamento") return t.includes("apto") || t.includes("apartamento");
+        if (target === "Local") return t.includes("local") || t.includes("comercial") || t.includes("oficina");
+        if (target === "Terreno") return t.includes("terreno") || t.includes("parcela") || t.includes("lote");
+        return t === norm(target);
+      }
+
+      function filtrarSinAtipicos_(valores) {
+        if (valores.length < 4) return valores;
+        const [q1, q3] = calcularPercentiles_(valores, [0.25, 0.75]);
+        const iqr = q3 - q1;
+        if (iqr <= 0) return valores;
+        return valores.filter((v) => v >= q1 - 1.5 * iqr && v <= q3 + 1.5 * iqr);
+      }
+
+      function renderComparison() {
+        const opSel = norm(document.getElementById("opFilter")?.value || "");
+        const base = state.allItems.filter((it) => {
+          if (it.categoria === "DESCARTAR" || it.categoria === "REQUERIMIENTO") return false;
+          if (opSel && !norm(it.operacion).includes(opSel)) return false;
+          if (!coincideTipoComparativa_(it.tipo, state.compType)) return false;
+          return it.precioM2 > 0 && it.precioM2 < 100000;
+        });
+
+        const scoped = state.compZone
+          ? base.filter((it) => it.ubicacion === state.compZone)
+          : base;
+
+        const muestras = filtrarSinAtipicos_(scoped.map((it) => it.precioM2));
+        const [p25, p50, p75] = calcularPercentiles_(muestras, [0.25, 0.5, 0.75]);
+        const cierreP50 = Math.round(p50 * FACTOR_CIERRE_ESTIMADO);
+
+        const tabLabel = document.querySelector(`.comp-tab[data-ctype="${state.compType}"]`)?.textContent || state.compType;
+        document.getElementById("compScopeLabel").textContent =
+          `Segmento: ${tabLabel} · ${state.compZone || "Todas las ciudades"}`;
+        document.getElementById("resetCompZoneBtn").style.display = state.compZone ? "inline-block" : "none";
+
+        document.getElementById("avgUsdM2").textContent = muestras.length ? formatMoney(Math.round(p50)) : "$0";
+        document.getElementById("closingUsdM2").textContent = muestras.length ? formatMoney(cierreP50) : "$0";
+        document.getElementById("compSampleMeta").textContent = `${muestras.length} muestras válidas`;
+        document.getElementById("bandLow").textContent = muestras.length ? formatMoney(Math.round(p25 * FACTOR_CIERRE_ESTIMADO)) : "$0";
+        document.getElementById("bandMid").textContent = muestras.length ? formatMoney(cierreP50) : "$0";
+        document.getElementById("bandHigh").textContent = muestras.length ? formatMoney(Math.round(p75 * FACTOR_CIERRE_ESTIMADO)) : "$0";
+
+        const porZona = new Map();
+        base.forEach((it) => {
+          if (!it.ubicacion || it.ubicacion === "Sin ubicación") return;
+          if (!porZona.has(it.ubicacion)) porZona.set(it.ubicacion, []);
+          porZona.get(it.ubicacion).push(it.precioM2);
+        });
+
+        const filas = Array.from(porZona.entries())
+          .map(([zona, vals]) => {
+            const lim = filtrarSinAtipicos_(vals);
+            const [, med] = calcularPercentiles_(lim, [0.25, 0.5, 0.75]);
+            return { zona, count: lim.length, cierre: Math.round(med * FACTOR_CIERRE_ESTIMADO) };
+          })
+          .filter((r) => r.count > 0 && r.cierre > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8);
+
+        const tbody = document.getElementById("zoneStatsBody");
+        tbody.innerHTML = filas.length
+          ? filas.map((r) => `
+              <tr class="${state.compZone === r.zona ? "active-zone" : ""}" data-zone="${escapeAttr(r.zona)}">
+                <td>${escapeAttr(r.zona)}</td>
+                <td>${r.count}</td>
+                <td style="text-align:right;font-weight:700;">$${r.cierre.toLocaleString("en-US")}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="3" style="color:#64748b;text-align:center;">Sin muestras para este tipo</td></tr>`;
+
+        const maxCierre = Math.max(1, ...filas.map((r) => r.cierre));
+        document.getElementById("zoneChartList").innerHTML = filas.map((r) => `
+          <div class="dist-row" data-zone="${escapeAttr(r.zona)}">
+            <div class="dist-meta"><span>${escapeAttr(r.zona)}</span><strong>$${r.cierre.toLocaleString("en-US")}/m²</strong></div>
+            <div class="dist-track"><div class="dist-fill" style="width:${Math.round((r.cierre / maxCierre) * 100)}%"></div></div>
+          </div>`).join("");
+      }
+
+      function bindComparisonEvents_() {
+        const handleZoneSelect = (e) => {
+          const target = e.target.closest("[data-zone]");
+          if (!target) return;
+          const z = target.dataset.zone || "";
+          state.compZone = state.compZone === z ? "" : z;
+          renderComparison();
+        };
+        document.getElementById("zoneStatsBody").addEventListener("click", handleZoneSelect);
+        document.getElementById("zoneChartList").addEventListener("click", handleZoneSelect);
+
+        document.querySelectorAll("#compTabs .comp-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#compTabs .comp-tab").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.compType = btn.dataset.ctype || "Galpon";
+            state.compZone = "";
+            renderComparison();
+          });
+        });
+
+        document.getElementById("resetCompZoneBtn").addEventListener("click", () => {
+          state.compZone = "";
+          renderComparison();
+        });
       }
 
       function applyFilters() {
@@ -791,7 +724,7 @@
         });
 
         renderCards();
-        renderComparative();
+        renderComparison();
       }
 
       function renderCards() {
@@ -816,12 +749,11 @@
         grid.innerHTML = slice.map((it, idx) => {
           const fullIdx = start + idx;
           const isFav = state.favoriteIds.has(String(it.id));
-          const loadMode = idx < 6 ? "eager" : "lazy";
           const waUrl = `https://wa.me/${PHONE_DESTINO}?text=${encodeURIComponent(`Hola, me interesa: ${it.tipo} en ${it.ubicacion} (Ref: ${it.id})`)}`;
           return `
             <article class="card" onclick="openDetail(${fullIdx})">
               <div class="card-media ${it.imagenUrl ? "has-img" : ""}">
-                ${it.imagenUrl ? `<img src="${escapeAttr(it.imagenUrl)}" data-base-url="${escapeAttr(it.imagenUrl)}" data-fallback-tried="0" loading="${loadMode}" decoding="async" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />` : ""}
+                ${it.imagenUrl ? `<img src="${escapeAttr(it.imagenUrl)}" loading="eager" onload="evaluarPortadaCargada_(this)" onerror="manejarErrorImagen_(this)" />` : ""}
                 <div class="media-top-badges">
                   <span class="badge-op">${escapeAttr(it.operacion)}</span>
                   <span class="badge-cat ${it.categoria === "REQUERIMIENTO" ? "req" : ""}">${escapeAttr(it.categoria)}</span>
@@ -845,59 +777,6 @@
             </article>
           `;
         }).join("");
-
-        prefetchNextPageImages_();
-      }
-
-      function renderComparative() {
-        const samples = state.allItems.filter((it) => {
-          if (it.categoria === "REQUERIMIENTO") return false;
-          if (!norm(it.tipo).includes(norm(state.compType))) return false;
-          if (state.compZone && it.ubicacion !== state.compZone) return false;
-          return it.precioM2 > 20 && it.precioM2 < 8000;
-        });
-
-        const sorted = samples.map((x) => x.precioM2).sort((a, b) => a - b);
-        const p25 = Math.round(percentile(sorted, 0.25) * FACTOR_CIERRE_ESTIMADO);
-        const p50 = Math.round(percentile(sorted, 0.5) * FACTOR_CIERRE_ESTIMADO);
-        const p75 = Math.round(percentile(sorted, 0.75) * FACTOR_CIERRE_ESTIMADO);
-        const marketMed = Math.round(percentile(sorted, 0.5));
-
-        document.getElementById("avgUsdM2").textContent = marketMed ? `$${marketMed.toLocaleString("en-US")}` : "$0";
-        document.getElementById("closingUsdM2").textContent = p50 ? `$${p50.toLocaleString("en-US")}` : "$0";
-        document.getElementById("compSampleMeta").textContent = `${sorted.length} muestras válidas`;
-        document.getElementById("bandLow").textContent = p25 ? `$${p25}` : "$0";
-        document.getElementById("bandMid").textContent = p50 ? `$${p50}` : "$0";
-        document.getElementById("bandHigh").textContent = p75 ? `$${p75}` : "$0";
-        document.getElementById("compScopeLabel").textContent = `Segmento: ${state.compType} · ${state.compZone || "Todas las ciudades"}`;
-        document.getElementById("resetCompZoneBtn").style.display = state.compZone ? "inline" : "none";
-
-        const byZone = new Map();
-        state.allItems.forEach((it) => {
-          if (it.categoria === "REQUERIMIENTO" || !norm(it.tipo).includes(norm(state.compType))) return;
-          if (!(it.precioM2 > 20 && it.precioM2 < 8000)) return;
-          if (!byZone.has(it.ubicacion)) byZone.set(it.ubicacion, []);
-          byZone.get(it.ubicacion).push(it.precioM2);
-        });
-
-        const rows = Array.from(byZone.entries())
-          .map(([z, vals]) => {
-            const ord = vals.slice().sort((a, b) => a - b);
-            const med = Math.round(percentile(ord, 0.5));
-            return { z, count: ord.length, med, closing: Math.round(med * FACTOR_CIERRE_ESTIMADO) };
-          })
-          .sort((a, b) => b.count - a.count)
-          .slice(0, 7);
-
-        document.getElementById("zoneStatsBody").innerHTML = rows.length
-          ? rows.map((r) => `<tr class="${state.compZone === r.z ? "active-zone" : ""}" data-zona="${escapeAttr(r.z)}"><td>${escapeAttr(r.z)}</td><td>${r.count}</td><td style="text-align:right;font-weight:700;">$${r.closing}</td></tr>`).join("")
-          : '<tr><td colspan="3" style="color:#64748b;">Sin muestras</td></tr>';
-
-        const maxMed = Math.max(...rows.map((r) => r.med), 1);
-        document.getElementById("zoneChartList").innerHTML = rows.map((r) => {
-          const pct = Math.max(8, Math.round((r.med / maxMed) * 100));
-          return `<div class="dist-row" data-zona="${escapeAttr(r.z)}"><div class="dist-meta"><span><strong>${escapeAttr(r.z)}</strong> (${r.count})</span><span>$${r.med}/m²</span></div><div class="dist-track"><div class="dist-fill" style="width:${pct}%"></div></div></div>`;
-        }).join("");
       }
 
       window.openDetail = (idx) => {
@@ -916,7 +795,6 @@
       };
 
       function leerCacheLocal_() {
-        if (state.memoryCacheItems.length) return state.memoryCacheItems;
         try {
           const parsed = JSON.parse(localStorage.getItem(CACHE_ITEMS_KEY) || "null");
           return parsed && Array.isArray(parsed.items) ? parsed.items : [];
@@ -924,15 +802,15 @@
       }
 
       function guardarCacheLocal_(items) {
-        state.memoryCacheItems = items;
         try {
           localStorage.setItem(CACHE_ITEMS_KEY, JSON.stringify({ savedAt: Date.now(), items }));
         } catch (_) {}
       }
 
       async function loadData(silent = false) {
-        if (state.isSyncing) return;
+        if (state.isSyncing && (Date.now() - (state._syncStartedAt || 0)) < 20000) return;
         state.isSyncing = true;
+        state._syncStartedAt = Date.now();
         const url = getEffectiveScriptUrl_();
         document.getElementById("apiUrlInput").value = url;
 
@@ -941,33 +819,30 @@
           state.allItems = cached;
           populateZonaFilter_();
           applyFilters();
+          renderComparison();
         }
 
         const pill = document.getElementById("statusPill");
-        if (!silent) {
-          pill.className = "status-pill loading visible";
-          document.getElementById("statusText").textContent = cached.length ? "Sincronizando..." : "Cargando...";
-        }
+        pill.className = "status-pill loading visible";
+        document.getElementById("statusText").textContent = cached.length ? "Sincronizando..." : "Cargando...";
 
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 15000);
         try {
-          const resp = await fetch(`${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`, { cache: "no-store" });
-          const data = await resp.json();
-          if (Array.isArray(data) && data.length) {
-            const incoming = data.map((r, i) => normalizarRegistro(r, i));
-            const prevRef = state.allItems;
-            state.allItems = mergeItemsIncremental_(state.allItems, incoming);
-
+          const resp = await fetch(`${url}${url.includes("?") ? "&" : "?"}_t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
+          const rawJson = await resp.json();
+          const rows = unwrapApiPayload_(rawJson);
+          if (rows.length) {
+            state.allItems = rows.map((r, i) => normalizarRegistro(r, i));
             state.favoriteIds.forEach((id) => {
               const found = state.allItems.find((x) => String(x.id) === id);
               if (found) state.favoriteSnapshots[id] = found;
             });
             guardarFavoritos_();
             guardarCacheLocal_(state.allItems);
-
-            if (state.allItems !== prevRef || !silent) {
-              populateZonaFilter_();
-              applyFilters();
-            }
+            populateZonaFilter_();
+            applyFilters();
+            renderComparison();
           }
           pill.className = "status-pill visible";
           document.getElementById("statusText").textContent = `En vivo · ${state.allItems.length} reg.`;
@@ -975,93 +850,51 @@
           pill.className = "status-pill error visible";
           document.getElementById("statusText").textContent = cached.length ? `Caché local · ${cached.length} reg.` : "Sin conexión";
         } finally {
+          clearTimeout(tid);
           state.isSyncing = false;
         }
       }
 
       document.getElementById("btnIrFavoritos").addEventListener("click", () => state.onlyFavorites ? salirModoFavoritos_() : entrarModoFavoritos_());
       document.getElementById("btnVolverCatalogo").addEventListener("click", salirModoFavoritos_);
-      document.getElementById("btnSoyAgente").addEventListener("click", abrirLoginModal_);
-      document.getElementById("btnLogout").addEventListener("click", () => guardarSesion_(null));
-      document.getElementById("btnAdmin").addEventListener("click", () => document.getElementById("configBar").classList.toggle("open"));
-      document.getElementById("closeLoginModalBtn").addEventListener("click", cerrarLoginModal_);
-      document.getElementById("cancelLoginBtn").addEventListener("click", cerrarLoginModal_);
-      document.getElementById("loginForm").addEventListener("submit", manejarLoginSubmit_);
-      document.getElementById("reloadBtn").addEventListener("click", () => loadData(false));
+      document.getElementById("reloadBtn").addEventListener("click", () => { state.isSyncing = false; state._syncStartedAt = 0; loadData(false); });
       document.getElementById("toggleConfigBtn").addEventListener("click", () => document.getElementById("configBar").classList.toggle("open"));
       document.getElementById("saveUrlBtn").addEventListener("click", () => {
         localStorage.setItem("sellit_apps_script_url", document.getElementById("apiUrlInput").value.trim());
         document.getElementById("configBar").classList.remove("open");
         loadData(false);
       });
-      document.getElementById("clearCacheBtn").addEventListener("click", () => {
-        state.memoryCacheItems = [];
-        state.allItems = [];
-        state.prefetchedUrls.clear();
-        state.prefetchToken++;
-        try { localStorage.removeItem(CACHE_ITEMS_KEY); } catch (_) {}
-        loadData(false);
-      });
       document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("detailModal").classList.remove("open"));
-      document.getElementById("prevPageBtn").addEventListener("click", () => { if (state.currentPage > 1) { state.currentPage--; renderCards(); } });
-      document.getElementById("nextPageBtn").addEventListener("click", () => { state.currentPage++; renderCards(); });
-      document.querySelectorAll("#compTabs .comp-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#compTabs .comp-tab").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          state.compType = btn.dataset.ctype;
-          renderComparative();
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
         });
       });
-      document.getElementById("resetCompZoneBtn").addEventListener("click", () => {
-        state.compZone = "";
-        document.getElementById("zonaFilter").value = "";
-        applyFilters();
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+        }
       });
-      const onZoneClick = (e) => {
-        const el = e.target.closest("[data-zona]");
-        if (!el) return;
-        const z = el.dataset.zona;
-        state.compZone = state.compZone === z ? "" : z;
-        document.getElementById("zonaFilter").value = state.compZone;
-        state.currentPage = 1;
-        applyFilters();
-      };
-      document.getElementById("zoneStatsBody").addEventListener("click", onZoneClick);
-      document.getElementById("zoneChartList").addEventListener("click", onZoneClick);
+      document.getElementById("prevPageBtn").addEventListener("click", () => { if (state.currentPage > 1) { state.currentPage--; renderCards(); } });
+      document.getElementById("nextPageBtn").addEventListener("click", () => { state.currentPage++; renderCards(); });
       ["searchInput", "opFilter", "zonaFilter", "typeSelect", "chkInventario", "chkRequerimiento", "minPriceInput", "maxPriceInput"].forEach((id) => {
-        const handler = () => {
-          if (id === "typeSelect") state.currentTypeTab = document.getElementById("typeSelect").value;
-          state.prefetchedUrls.clear();
-          state.currentPage = 1;
-          applyFilters();
-        };
-        document.getElementById(id).addEventListener("input", handler);
-        document.getElementById(id).addEventListener("change", handler);
+        document.getElementById(id).addEventListener("input", () => { state.currentPage = 1; applyFilters(); });
+        document.getElementById(id).addEventListener("change", () => { state.currentPage = 1; applyFilters(); });
       });
       document.getElementById("clearFiltersBtn").addEventListener("click", () => {
         document.getElementById("searchInput").value = "";
         document.getElementById("opFilter").value = "";
         document.getElementById("zonaFilter").value = "";
         document.getElementById("typeSelect").value = "TODOS";
-        document.getElementById("minPriceInput").value = "";
-        document.getElementById("maxPriceInput").value = "";
-        document.getElementById("chkInventario").checked = true;
-        document.getElementById("chkRequerimiento").checked = true;
         state.currentTypeTab = "TODOS";
-        state.compZone = "";
-        state.prefetchedUrls.clear();
         state.currentPage = 1;
         applyFilters();
       });
 
+      bindComparisonEvents_();
       leerFavoritos_();
-      leerSesion_();
       sincronizarUiFavoritos_();
       loadData(false);
-      setInterval(() => {
-        if (!document.visibilityState || document.visibilityState === "visible") loadData(true);
-      }, AUTO_SYNC_MS);
     })();
   </script>
 </body>
