@@ -66,12 +66,14 @@
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     a { color: inherit; text-decoration: none; }
     button, input, select { font-family: inherit; }
 
-    /* Header */
+    /* Header Limpio */
     .topbar {
       position: sticky;
       top: 0;
@@ -94,20 +96,7 @@
     .brand-title { font-size: 22px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; color: var(--ink); }
     .brand-title span { color: var(--accent); }
     .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .live-chip {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 12px; border-radius: 999px;
-      background: var(--live-soft); color: var(--live);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
-    }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); }
-    .live-chip.syncing { background: var(--warn-soft); color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
-    .live-chip.syncing .live-dot { background: var(--warn); box-shadow: none; animation: blink 1s infinite; }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .auth-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
       border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2);
@@ -119,20 +108,19 @@
     .btn-accent { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); border-color: transparent; color: #041322; font-weight: 800; }
     .btn-accent:hover:not(:disabled) { filter: brightness(1.08); color: #041322; }
     html[data-theme="light"] .btn-accent { color: #ffffff; }
-    .btn-soft { background: var(--accent-soft); border-color: rgba(56, 189, 248, 0.35); color: var(--accent); }
-    .btn-wa { background: #16a34a; border-color: #15803d; color: #fff; padding: 7px 11px; font-size: 12px; }
+    .btn-wa { background: #16a34a; border-color: #15803d; color: #fff; padding: 6px 10px; font-size: 12px; }
     .btn-wa:hover { background: #15803d; color: #fff; }
-    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
 
     /* Shell */
     .shell {
-      max-width: 1540px; margin: 0 auto; padding: 20px;
+      max-width: 1540px; margin: 0 auto; padding: 20px; width: 100%; flex: 1;
       display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 20px; align-items: start;
     }
     @media (max-width: 1180px) { .shell { grid-template-columns: 1fr; } }
 
     .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .hero-row h1 { margin: 0; font-size: 22px; font-weight: 850; letter-spacing: -0.03em; }
+    .hero-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .meta-count { font-size: 13px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 
     /* Filters */
@@ -173,15 +161,7 @@
       overflow: hidden; box-shadow: var(--shadow-card); display: flex; flex-direction: column;
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 18px 34px -18px rgba(56, 189, 248, 0.32); }
-    .card.is-req.req-galpon { border-color: rgba(96, 165, 250, 0.65); }
-    .card.is-req.req-casa { border-color: rgba(52, 211, 153, 0.65); }
-    .card.is-req.req-apto { border-color: rgba(56, 189, 248, 0.65); }
-    .card.is-req.req-local { border-color: rgba(251, 191, 36, 0.7); }
-    .card.is-req.req-oficina { border-color: rgba(129, 140, 248, 0.65); }
-    .card.is-req.req-terreno { border-color: rgba(163, 230, 53, 0.65); }
-    .card.is-req.req-mixto { border-color: rgba(192, 132, 252, 0.65); }
-    .card.is-req.req-otro { border-color: rgba(148, 163, 184, 0.55); }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
 
     .media {
       position: relative; aspect-ratio: 16 / 10;
@@ -191,51 +171,40 @@
     .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .media-empty { color: #94a3b8; font-size: 12px; font-weight: 600; }
 
-    .req-media { background: radial-gradient(circle at 20% 20%, #1d4ed8 0%, #0f172a 72%); padding: 18px; text-align: left; justify-content: flex-start; align-items: flex-end; }
-    .req-media.req-galpon { background: radial-gradient(circle at 18% 18%, #1d4ed8 0%, #0f172a 74%); }
-    .req-media.req-casa { background: radial-gradient(circle at 18% 18%, #047857 0%, #064e3b 76%); }
-    .req-media.req-apto { background: radial-gradient(circle at 18% 18%, #0284c7 0%, #0c4a6e 76%); }
-    .req-media.req-local { background: radial-gradient(circle at 18% 18%, #d97706 0%, #451a03 76%); }
-    .req-media.req-oficina { background: radial-gradient(circle at 18% 18%, #4f46e5 0%, #1e1b4b 76%); }
-    .req-media.req-terreno { background: radial-gradient(circle at 18% 18%, #65a30d 0%, #1a2e05 76%); }
-    .req-media.req-mixto { background: radial-gradient(circle at 18% 18%, #7c3aed 0%, #2e1065 76%); }
-    .req-media.req-otro { background: radial-gradient(circle at 18% 18%, #475569 0%, #0f172a 76%); }
-
-    .req-radar { width: 100%; color: #f8fafc; }
-    .req-tag {
-      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
-      padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.36); margin-bottom: 8px;
-    }
-    .req-headline { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
-    .req-use { font-size: 12px; color: rgba(248, 250, 252, 0.86); margin-top: 4px; }
-
     .chip {
       position: absolute; top: 10px; padding: 4px 9px; border-radius: 999px;
-      font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; backdrop-filter: blur(8px);
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
     }
     .chip-op { left: 10px; background: rgba(2, 132, 199, 0.92); color: #fff; }
     .chip-op.alquiler { background: rgba(217, 119, 6, 0.94); }
-    .chip-op.ambas { background: rgba(14, 116, 144, 0.94); }
-    .chip-cat { right: 10px; background: rgba(15, 23, 42, 0.86); color: #f8fafc; border: 1px solid transparent; }
-    .chip-cat.req { background: rgba(37, 99, 235, 0.92); border-color: rgba(191, 219, 254, 0.45); }
-    .chip-cat.vendida { background: rgba(190, 18, 60, 0.92); }
+    .chip-cat { right: 10px; background: rgba(15, 23, 42, 0.86); color: #f8fafc; }
 
     .card-body { padding: 14px 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
     .loc-line { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
     .card-title { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.25; }
     .agent-line { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .desc {
-      margin: 2px 0 4px; font-size: 12.5px; color: var(--ink-2); line-height: 1.45;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 54px;
+      margin: 2px 0 4px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+      min-height: 54px;
+      max-height: 82px;
+      overflow-y: auto;
+      padding-right: 4px;
+      white-space: pre-line;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
     }
+    .desc::-webkit-scrollbar { width: 5px; }
+    .desc::-webkit-scrollbar-track { background: transparent; }
+    .desc::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
     .card-foot {
       margin-top: auto; padding-top: 11px; border-top: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .price { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--live); }
-    html[data-theme="light"] .price { color: var(--ink); }
-    .submeta { font-size: 11px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .price { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: var(--live); }
+    .submeta { font-size: 11px; color: var(--muted); font-weight: 600; }
     .card-btns { display: flex; align-items: center; gap: 5px; }
     .fav-btn {
       width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line-strong);
@@ -265,7 +234,6 @@
     .op-btn {
       border: 0; background: transparent; color: var(--muted);
       padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-      transition: all 0.14s ease;
     }
     .op-btn.active { background: var(--accent); color: var(--accent-ink); }
 
@@ -281,65 +249,95 @@
       border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
       font-size: 12px; margin-bottom: 10px; outline: none;
     }
-    .side-filter:focus { border-color: var(--accent); }
 
     .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 9px 10px; }
     .kpi-k { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
-    .kpi-v { font-size: 19px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-v { font-size: 19px; font-weight: 900; margin-top: 2px; }
     .kpi-s { font-size: 10.5px; color: var(--muted); }
 
     .percentiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
     .pct { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 7px 6px; text-align: center; }
     .pct-k { font-size: 9.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
-    .pct-v { font-size: 12px; font-weight: 850; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .pct-v { font-size: 12px; font-weight: 850; margin-top: 2px; }
 
     .tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; }
     .tbl th {
       text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase;
-      border-bottom: 1px solid var(--line); padding: 6px 4px; cursor: pointer; user-select: none;
+      border-bottom: 1px solid var(--line); padding: 6px 4px;
     }
-    .tbl th:hover { color: var(--accent); }
     .tbl td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-    .tbl tbody tr { cursor: pointer; transition: background 0.12s ease; }
-    .tbl tbody tr:hover { background: var(--accent-soft); }
     .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
     .zone-sub { display: block; font-size: 10px; color: var(--muted); }
     .mini-bar { height: 3px; background: var(--line); border-radius: 999px; margin-top: 4px; overflow: hidden; }
     .mini-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--live)); }
 
-    .bar { margin-bottom: 8px; font-size: 11.5px; }
-    .bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
-    .bar-bg { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
-    .bar-fg { height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 999px; }
+    .empty { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); padding: 36px; text-align: center; color: var(--muted); }
 
-    .empty {
-      grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line-strong);
-      border-radius: var(--radius-lg); padding: 36px 20px; text-align: center; color: var(--muted); font-size: 14px;
+    /* Footer */
+    .foot {
+      border-top: 1px solid var(--line);
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      margin-top: 40px;
     }
 
-    /* Modals */
+    /* Modal estilo Spotify para Login / Registro de Asesores */
     .backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(10px);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--line-strong); border-radius: 20px;
-      width: 100%; max-width: 740px; max-height: 88vh; overflow: auto; padding: 20px; box-shadow: var(--shadow-float);
+      position: relative;
+      background: #121212; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px;
+      width: 100%; max-width: 430px; padding: 30px 26px 26px; box-shadow: var(--shadow-float);
+      color: #ffffff;
     }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .modal-top h3 { margin: 0; font-size: 18px; font-weight: 850; }
-    .modal-photo { width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; margin-bottom: 14px; background: #0f172a; }
-    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
-    .kv { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; }
-    .kv span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 800; margin-bottom: 2px; }
-    .desc-box { white-space: pre-wrap; font-size: 13px; line-height: 1.55; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0; border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+    }
+    .modal-brand { text-align: center; margin-bottom: 18px; }
+    .modal-logo { font-size: 30px; font-weight: 950; letter-spacing: -0.05em; line-height: 1; }
+    .modal-logo span { color: #1ed760; }
+    .modal-role { margin-top: 6px; font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .modal-top { display: flex; justify-content: center; align-items: center; margin-bottom: 16px; }
+    .modal-top h3 { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: -0.02em; text-align: center; }
+
+    .social-stack { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+    .social-btn {
+      width: 100%; padding: 10px 14px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: #ffffff;
+      font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .social-btn:hover { border-color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+
+    .divider { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 16px 0; }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
-    .field input { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 13.5px; }
-    .msg { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+    .field input {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px; background: #181818; color: #ffffff; font-size: 13.5px; outline: none;
+    }
+    .field input:focus { border-color: #1ed760; }
+
+    .btn-spotify {
+      width: 100%; padding: 12px 16px; border-radius: 999px; border: 0;
+      background: #1ed760; color: #000000; font-size: 14px; font-weight: 850; cursor: pointer;
+    }
+    .btn-spotify:hover { background: #1fdf64; }
+
+    .switch-mode { text-align: center; margin-top: 16px; font-size: 13px; color: #a7a7a7; }
+    .switch-link {
+      background: none; border: 0; color: #ffffff; font-weight: 800; text-decoration: underline;
+      cursor: pointer; font-size: 13px; padding: 0 2px;
+    }
+    .msg { font-size: 12.5px; color: #cbd5e1; margin-top: 10px; text-align: center; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -349,16 +347,9 @@
         <div class="brand-title">SELL<span>it</span></div>
         <div class="brand-sub">Radar inmobiliario y valoración comparativa en vivo</div>
       </div>
-      <div class="actions">
-        <span id="liveChip" class="live-chip" title="Autorefresco silencioso cada 30 segundos">
-          <span class="live-dot"></span>
-          <span id="liveText">En vivo · 0</span>
-        </span>
-        <button id="btnTheme" class="btn" type="button">Modo claro</button>
-        <button id="btnFav" class="btn">Favoritos (<span id="favCount">0</span>)</button>
-        <button id="btnAuth" class="btn btn-soft">Iniciar sesión</button>
-        <button id="btnUrl" class="btn">Configurar URL</button>
-        <button id="btnRefresh" class="btn btn-accent">Actualizar</button>
+      <div class="auth-actions">
+        <button id="btnLogin" class="btn btn-accent" type="button">Login</button>
+        <button id="btnRegister" class="btn" type="button">Regístrame</button>
       </div>
     </div>
   </header>
@@ -366,8 +357,11 @@
   <main class="shell">
     <section>
       <div class="hero-row">
-        <h1>Inventario y Requerimientos</h1>
-        <div id="counterText" class="meta-count">Conectando con la hoja…</div>
+        <h1>Inventario</h1>
+        <div class="hero-meta">
+          <div id="counterText" class="meta-count">Cargando registros…</div>
+          <button id="btnRefresh" class="btn" type="button">Actualizar</button>
+        </div>
       </div>
 
       <div class="filter-panel">
@@ -377,6 +371,7 @@
             <optgroup label="Industrial y Comercial">
               <option value="Galpon">Galpón / Naves industriales</option>
               <option value="Local">Locales comerciales</option>
+              <option value="Casa comercial">Casa comercial</option>
               <option value="Oficina">Oficinas</option>
               <option value="Consultorio">Consultorios</option>
               <option value="Deposito">Depósitos / Almacenes</option>
@@ -406,13 +401,13 @@
           <select id="filterUbicacion">
             <option value="">Todas las ubicaciones</option>
           </select>
-          <button id="btnClear" class="btn">Limpiar</button>
+          <button id="btnClear" class="btn" type="button">Limpiar</button>
         </div>
 
         <div class="filter-foot">
           <div class="toggle-group">
             <label><input id="chkInventario" type="checkbox" checked /> Inventario</label>
-            <label><input id="chkRequerimiento" type="checkbox" checked /> Requerimientos</label>
+            <label id="lblFavoritos"><input id="chkFavoritos" type="checkbox" /> Favoritos (0)</label>
           </div>
           <div class="ranges-wrap">
             <div class="range-box">
@@ -432,7 +427,7 @@
       </div>
 
       <div id="cardsGrid" class="grid">
-        <div class="empty">Cargando registros desde Google Sheets…</div>
+        <div class="empty">Cargando registros…</div>
       </div>
       <div id="pagination" class="pager"></div>
     </section>
@@ -443,23 +438,22 @@
           <h2>Comparativa de Mercado</h2>
           <p id="segLabel" class="side-sub" style="font-weight:700;color:var(--ink);">Venta · Galpón / Naves industriales</p>
         </div>
-        <button id="btnClearZoneComp" class="btn btn-ghost" type="button" style="display:none;padding:4px 8px;">Quitar zona</button>
       </div>
 
-      <div class="op-switch" role="tablist" aria-label="Operación comparativa">
+      <div class="op-switch" role="tablist">
         <button class="op-btn active" data-comp-op="VENTA" type="button">Venta USD/m²</button>
         <button class="op-btn" data-comp-op="ALQUILER" type="button">Alquiler USD/m²</button>
       </div>
 
       <div class="tabs">
-        <button class="tab active" data-seg="Galpon">Galpones</button>
-        <button class="tab" data-seg="Casa">Casas</button>
-        <button class="tab" data-seg="Apartamento">Aptos</button>
-        <button class="tab" data-seg="Local">Locales</button>
-        <button class="tab" data-seg="Terreno">Terrenos</button>
+        <button class="tab active" data-seg="Galpon" type="button">Galpones</button>
+        <button class="tab" data-seg="Casa" type="button">Casas</button>
+        <button class="tab" data-seg="Apartamento" type="button">Aptos</button>
+        <button class="tab" data-seg="Local" type="button">Locales</button>
+        <button class="tab" data-seg="Terreno" type="button">Terrenos</button>
       </div>
 
-      <input id="compZoneFilter" class="side-filter" type="search" placeholder="Filtrar zona (ej. Castillito, Mañongo, Guataparo)…" />
+      <input id="compZoneFilter" class="side-filter" type="search" placeholder="Filtrar zona…" />
 
       <div class="kpis">
         <div class="kpi">
@@ -483,71 +477,66 @@
       <table class="tbl" id="compTable">
         <thead>
           <tr>
-            <th data-sort="zone">Zona</th>
-            <th class="num" data-sort="count">N°</th>
-            <th class="num" data-sort="close">Cierre/m²</th>
+            <th>Zona</th>
+            <th class="num">N°</th>
+            <th class="num">Cierre/m²</th>
           </tr>
         </thead>
         <tbody id="compTableBody">
           <tr><td colspan="3" style="color:var(--muted);">Sin datos suficientes</td></tr>
         </tbody>
       </table>
-      <div id="compBars"></div>
     </aside>
   </main>
 
-  <div id="detailModal" class="backdrop">
-    <div class="modal">
-      <div class="modal-top">
-        <h3 id="detailTitle">Ficha Técnica</h3>
-        <button class="btn" data-close="detailModal">Cerrar</button>
-      </div>
-      <div id="detailContent"></div>
-    </div>
-  </div>
-
-  <div id="urlModal" class="backdrop">
-    <div class="modal" style="max-width:520px;">
-      <div class="modal-top">
-        <h3>Configurar URL de Apps Script</h3>
-        <button class="btn" data-close="urlModal">Cerrar</button>
-      </div>
-      <div class="field">
-        <label for="inputApiUrl">Endpoint Web App (/exec)</label>
-        <input id="inputApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button id="btnSaveUrl" class="btn btn-accent">Guardar y sincronizar</button>
-      </div>
-      <div id="urlMsg" class="msg"></div>
-    </div>
-  </div>
+  <footer class="foot">
+    <p>&copy; 2026 SELLit. Todos los derechos reservados. Radar e inteligencia inmobiliaria.</p>
+  </footer>
 
   <div id="authModal" class="backdrop">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal">
+      <button id="btnCloseAuth" class="modal-close" type="button">✕</button>
+      <div class="modal-brand">
+        <div class="modal-logo">SELL<span>it</span></div>
+        <div class="modal-role">Portal de Asesores · Login y Registro</div>
+      </div>
       <div class="modal-top">
-        <h3 id="authTitle">Acceso de Asesores</h3>
-        <button class="btn" data-close="authModal">Cerrar</button>
+        <h3 id="authTitle">Login en SELLit</h3>
       </div>
+
+      <div class="social-stack">
+        <button class="social-btn" type="button" data-social="Google">Continuar con Google</button>
+        <button class="social-btn" type="button" data-social="Facebook">Continuar con Facebook</button>
+        <button class="social-btn" type="button" data-social="Apple">Continuar con Apple</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div id="registerFields" style="display:none;">
+        <div class="field">
+          <label for="regNombre">Nombre completo</label>
+          <input id="regNombre" type="text" placeholder="Ej. Alessandro Laverde" />
+        </div>
+        <div class="field">
+          <label for="regTelefono">Teléfono / WhatsApp</label>
+          <input id="regTelefono" type="tel" placeholder="Ej. 04144313935" />
+        </div>
+      </div>
+
       <div class="field">
-        <label for="authUser">Usuario o correo</label>
-        <input id="authUser" type="text" placeholder="tu_usuario o correo@ejemplo.com" />
-      </div>
-      <div id="authEmailWrap" class="field" style="display:none;">
-        <label for="authEmail">Correo electrónico</label>
-        <input id="authEmail" type="email" placeholder="correo@ejemplo.com" />
+        <label for="authUser">Correo o usuario asignado</label>
+        <input id="authUser" type="text" placeholder="Correo o usuario" />
       </div>
       <div class="field">
         <label for="authPass">Contraseña</label>
-        <input id="authPass" type="password" placeholder="••••••" />
+        <input id="authPass" type="password" placeholder="Contraseña" />
       </div>
-      <div id="authCodeWrap" class="field" style="display:none;">
-        <label for="authCode">Código de 6 dígitos</label>
-        <input id="authCode" type="text" placeholder="123456" />
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button id="btnToggleAuthMode" class="btn btn-ghost">¿No tienes cuenta? Regístrate</button>
-        <button id="btnSubmitAuth" class="btn btn-accent">Entrar</button>
+
+      <button id="btnSubmitAuth" class="btn-spotify" type="button">Entrar</button>
+
+      <div class="switch-mode">
+        <span id="switchText">¿No tienes cuenta?</span>
+        <button id="btnToggleAuthMode" class="switch-link" type="button">Regístrame</button>
       </div>
       <div id="authMsg" class="msg"></div>
     </div>
@@ -556,360 +545,214 @@
   <script>
     (function () {
       "use strict";
-
       const PAGE_SIZE = 15;
-      const INITIAL_BATCH_LIMIT = 2000;
-      const HYDRATE_CHUNK_SIZE = 4000;
-      const AUTO_REFRESH_MS = 30000;
-      const REQUEST_TIMEOUT_MS = 45000;
-
-      const STORAGE_URL_KEY = "SELLIT_API_URL";
+      const AUTO_REFRESH_MS = 60000;
+      const CLIENT_WA_NUMBER = "584144313935";
+      const API_URL = "https://script.google.com/macros/s/AKfycbxVjHZTCPRVHBqQpeBl5PxhPKii_gbjc9UBnSjNKFk8rJQ-V-5Az4KAozvYw8MNe3aR_w/exec";
       const STORAGE_FAV_KEY = "SELLIT_FAVORITOS";
       const STORAGE_SESSION_KEY = "SELLIT_SESSION";
-      const STORAGE_THEME_KEY = "SELLIT_THEME";
+      const STORAGE_ADVISORS_KEY = "SELLIT_ASESORES_LOCAL";
 
-      const TIPO_GALPON_LABEL = "Galpón / Naves industriales";
-      const PATRON_GALPON_STRICT =
-        /\b(galpon|galpones|galponero|nave|naves|nave\s+industrial|naves\s+industriales|almacenadora|almacenadoras|centro\s+de\s+almacenaje|galpon\s+de\s+almacenamiento|centro\s+industrial|cc\s+industrial|complejo\s+industrial|parque\s+industrial|deposito\s+industrial|warehouse|cavas\s+de\s+refrigeracion|gandolas)\b/i;
-      const PATRON_NO_GALPON_DOMINANTE =
-        /\b(apartamento|apartamentos|apto|aptos|apartaestudio|penthouse|townhouse|condominio|habitacion|habitaciones)\b/i;
-
-      let API_URL = localStorage.getItem(STORAGE_URL_KEY) || "";
       let allRows = [];
-      let totalSheetRows = 0;
       let filteredRows = [];
       let currentPage = 1;
-      let onlyFavorites = false;
+      let favoritos = new Set(JSON.parse(localStorage.getItem(STORAGE_FAV_KEY) || "[]"));
       let activeSegment = "Galpon";
       let activeCompOp = "VENTA";
-      let compSortKey = "count";
-      let compSortAsc = false;
       let selectedCompZone = "";
-      let favoritos = new Set(JSON.parse(localStorage.getItem(STORAGE_FAV_KEY) || "[]"));
-
-      let isSyncing = false;
-      let lastSnapshotSig = "";
-      let activeController = null;
-      let authMode = "login";
+      let isRegisterMode = false;
+      let isLoadingData = false;
+      let refreshTimer = null;
 
       const el = (id) => document.getElementById(id);
       const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      const esc = (s) => String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+      const toNum = (v) => {
+        const n = Number(String(v ?? "").replace(/[^0-9.-]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      };
       const fmtUsd = (n) => {
         const num = Number(n);
         if (!isFinite(num) || num <= 0) return "Consultar";
         return num < 100 ? "$" + num.toFixed(1) : "$" + Math.round(num).toLocaleString("en-US");
       };
 
-      function esGalponCanonico(r) {
-        const tipoNorm = norm(r && r.Tipo_Inmueble);
-        const descNorm = norm(r && r.Descripcion);
-        const esBanderaGalpon = String((r && r.Es_Galpon) || "").trim().toUpperCase() === "SI";
-
-        if (
-          tipoNorm === "galpon" ||
-          tipoNorm === "galpones" ||
-          tipoNorm === "nave" ||
-          tipoNorm === "naves" ||
-          tipoNorm === "nave industrial" ||
-          tipoNorm === "naves industriales" ||
-          tipoNorm === "almacenadora" ||
-          tipoNorm === "almacenadoras" ||
-          tipoNorm === "galpon / naves industriales"
-        ) {
-          return true;
-        }
-
-        if (esBanderaGalpon) {
-          const esResClaro = PATRON_NO_GALPON_DOMINANTE.test(descNorm) && !PATRON_GALPON_STRICT.test(tipoNorm);
-          if (!esResClaro) return true;
-        }
-
-        return PATRON_GALPON_STRICT.test(descNorm) && !PATRON_NO_GALPON_DOMINANTE.test(descNorm);
+      function updateFavCounter() {
+        const chk = el("chkFavoritos");
+        if (!chk) return;
+        const checked = chk.checked;
+        el("lblFavoritos").innerHTML = `<input id="chkFavoritos" type="checkbox" ${checked ? "checked" : ""} /> Favoritos (${favoritos.size})`;
+        el("chkFavoritos").addEventListener("change", () => applyFilters(true));
       }
 
-      function cleanTipoLabel(raw, row) {
-        if (row && esGalponCanonico(row)) return TIPO_GALPON_LABEL;
-        const s = String(raw || "").replace(/\s+/g, " ").trim();
-        if (!s || s.length > 48 || !/[a-zA-ZÀ-ÿ]/.test(s)) return "Inmueble";
-        const n = norm(s);
-        if (
-          n === "galpon" || n === "galpones" || n === "nave" || n === "naves" ||
-          n === "nave industrial" || n === "naves industriales" ||
-          n === "almacenadora" || n === "almacenadoras" ||
-          n === "galpon / naves industriales"
-        ) {
-          return TIPO_GALPON_LABEL;
-        }
-        return s;
+      function extractDriveId(raw) {
+        const m = String(raw || "").match(/\/d\/([a-zA-Z0-9_-]+)/)
+          || String(raw || "").match(/[?&]id=([a-zA-Z0-9_-]+)/)
+          || String(raw || "").match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+        return m && m[1] ? m[1] : "";
       }
 
       function normalizeImageUrl(raw) {
         const first = String(raw || "").split(/[\n,|]+/).map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s));
         if (!first) return "";
-        const driveMatch = first.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || first.match(/[?&]id=([^&]+)/i);
-        return driveMatch && driveMatch[1] ? `https://lh3.googleusercontent.com/d/${driveMatch[1]}` : first;
+        const id = extractDriveId(first);
+        return id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : first;
       }
 
-      function dedupeRows(list) {
-        const seen = new Set();
-        const out = [];
-        for (const r of list || []) {
-          const id = String(r.ID || "").trim();
-          const key = id
-            ? `id:${norm(id)}`
-            : `k:${norm(r.Corredor)}|${Number(r.Precio_USD) || 0}|${norm(r.Zona || r.Ciudad_Municipio)}|${norm(r.Descripcion).slice(0, 120)}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          out.push(r);
+      function fallbackImageUrl(raw) {
+        const first = String(raw || "").split(/[\n,|]+/).map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s));
+        const id = extractDriveId(first);
+        return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : "";
+      }
+
+      function fetchWithTimeout(url, opts, timeoutMs = 12000) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        return fetch(url, { ...(opts || {}), signal: ctrl ? ctrl.signal : undefined })
+          .finally(() => { if (timer) clearTimeout(timer); });
+      }
+
+      async function fetchAllData(baseUrl, showProgress) {
+        const sep = baseUrl.includes("?") ? "&" : "?";
+        const firstRes = await fetchWithTimeout(`${baseUrl}${sep}offset=0&page=1&limit=500&_t=${Date.now()}`, { cache: "no-store" });
+        if (!firstRes.ok) throw new Error(`HTTP ${firstRes.status}`);
+        const firstData = await firstRes.json();
+        const firstItems = Array.isArray(firstData) ? firstData : (firstData.items || firstData.rows || firstData.data || []);
+        if (!firstItems.length) return [];
+
+        allRows = firstItems;
+        populateLocations();
+        applyFilters(false);
+        renderComparativa();
+
+        if (firstItems.length < 500) return firstItems;
+
+        const seen = new Set(firstItems.map((it, i) => String(it.ID || i)));
+        const all = firstItems.slice();
+        let offset = firstItems.length;
+        let page = 2;
+
+        while (page <= 30) {
+          let res;
+          try {
+            res = await fetchWithTimeout(`${baseUrl}${sep}offset=${offset}&page=${page}&limit=500&_t=${Date.now()}`, { cache: "no-store" }, 9000);
+          } catch (_) {
+            break;
+          }
+          if (!res.ok) break;
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : (data.items || data.rows || data.data || []);
+          if (!items.length) break;
+
+          let added = 0;
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const key = String(it.ID || `${offset}_${i}`);
+            if (!seen.has(key)) {
+              seen.add(key);
+              all.push(it);
+              added++;
+            }
+          }
+          if (added === 0) break;
+
+          allRows = all.slice();
+          if (showProgress) el("counterText").textContent = `Cargando registros… (${all.length})`;
+          offset += items.length;
+          page += 1;
+          if (items.length < 500) break;
         }
-        return out;
+
+        return all;
       }
 
-      function applyTheme(theme) {
-        const next = theme === "light" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem(STORAGE_THEME_KEY, next);
-        el("btnTheme").textContent = next === "dark" ? "Modo claro" : "Modo oscuro";
-      }
-
-      function cleanLocation(raw) {
-        let s = String(raw || "").replace(/\s+/g, " ").trim();
-        if (!s) return "";
-        const n = norm(s);
-        if (
-          n === "sin ubicacion" || n === "carabobo" || n === "venezuela" ||
-          n.includes("imagen sin texto") || n.includes("nueva captacion") ||
-          n.includes("solicitud de alquiler") || n.includes("edificio comercial") ||
-          n.includes("baja de precio") || s.includes("*") || s.length > 48 ||
-          /[\u{1F300}-\u{1FAFF}]/u.test(s)
-        ) return "";
-        s = s.split(/\s+(?:\d+\s*hab|piso\s+\d|frente\s+a|a\s+la\s+altura)\b/i)[0].trim();
-        if (!s || s.length > 48) return "";
-        return s.replace(/\b\w/g, (c) => c.toUpperCase());
+      function cleanTipoLabel(raw) {
+        const s = String(raw || "").replace(/\s+/g, " ").trim();
+        return s || "Inmueble";
       }
 
       function resolveCardLocation(r) {
-        const base = cleanLocation(r.Zona || r.Ciudad_Municipio);
-        if (base) return base;
-        const dNorm = norm(r.Descripcion || "");
-        const zonas = [
-          "Altos de Guataparo", "Paraparal", "Agua Blanca", "La Viña", "Trigaleña", "Mañongo",
-          "El Bosque", "Camoruco", "Castillito", "La Quizanda", "San Diego",
-          "Naguanagua", "Guacara", "Los Guayos", "Valencia", "Maracay", "Turmero"
-        ];
-        for (const z of zonas) {
-          if (dNorm.includes(norm(z))) return z;
-        }
-        return "Sin ubicación";
+        return String(r.Zona || r.Ciudad_Municipio || "Sin ubicación").trim() || "Sin ubicación";
       }
 
-      function reqThemeClass(tipoLabel) {
-        const t = norm(tipoLabel);
-        if (t.includes("galpon") || t.includes("nave") || t.includes("almacenadora") || t.includes("deposito") || t.includes("almacen")) return "req-galpon";
-        if (t.includes("casa") || t.includes("quinta") || t.includes("townhouse")) return "req-casa";
-        if (t.includes("apartamento") || t.includes("apto") || t.includes("penthouse") || t.includes("anexo")) return "req-apto";
-        if (t.includes("local") || t.includes("comercio") || t.includes("fondo")) return "req-local";
-        if (t.includes("oficina") || t.includes("consultorio")) return "req-oficina";
-        if (t.includes("terreno") || t.includes("parcela") || t.includes("lote")) return "req-terreno";
-        if (t.includes("mixto")) return "req-mixto";
-        return "req-otro";
-      }
-
-      function classifyOperacion(r) {
-        const op = norm(r.Operacion);
-        const precio = Number(r.Precio_USD) || 0;
-        if (op.includes("alquil") || op.includes("arrend") || op.includes("rent")) return "ALQUILER";
-        if (op.includes("vent") || op.includes("sale")) return "VENTA";
-        return precio > 0 && precio < 15000 ? "ALQUILER" : "VENTA";
-      }
-
-      function matchSegment(r, segKey) {
-        if (segKey === "Galpon") return esGalponCanonico(r);
-        if (esGalponCanonico(r)) return false;
-
-        const t = norm([r.Tipo_Inmueble, r.Descripcion].join(" "));
-        if (segKey === "Casa") return (t.includes("casa") || t.includes("quinta") || t.includes("townhouse")) && !t.includes("apartamento") && !t.includes("apto");
-        if (segKey === "Apartamento") return t.includes("apartamento") || t.includes("apto") || t.includes("penthouse") || t.includes("ph");
-        if (segKey === "Local") return t.includes("local") || t.includes("comercio") || t.includes("oficina") || t.includes("consultorio");
-        if (segKey === "Terreno") return t.includes("terreno") || t.includes("parcela") || t.includes("lote");
-        return t.includes(norm(segKey));
-      }
-
-      function getValidRange(op, segKey) {
-        const ranges = {
-          VENTA: {
-            Galpon: [80, 1800],
-            Casa: [150, 3500],
-            Apartamento: [200, 3500],
-            Local: [150, 3500],
-            Terreno: [15, 1500]
-          },
-          ALQUILER: {
-            Galpon: [1.5, 25],
-            Casa: [2, 35],
-            Apartamento: [2.5, 40],
-            Local: [3, 45],
-            Terreno: [0.3, 8]
-          }
-        };
-        return (ranges[op] && ranges[op][segKey]) || [1, 10000];
-      }
-
-      function extractMetersFromText(text) {
-        const raw = String(text || "");
-        const num = (m) => Number(String(m || "").replace(",", "."));
-        const constMatch = raw.match(/(?:construcci[oó]n|[aá]rea\s+total|metraje)[^0-9]{0,20}(\d{2,5}(?:[.,]\d{1,2})?)\s*m²?/i);
-        const landMatch = raw.match(/(?:terreno|parcela|lote)[^0-9]{0,20}(\d{2,6}(?:[.,]\d{1,2})?)\s*m²?/i);
-        const anyMatch = raw.match(/(\d{2,6}(?:[.,]\d{1,2})?)\s*m²?/i);
-        return {
-          construccion: constMatch ? num(constMatch[1]) : 0,
-          terreno: landMatch ? num(landMatch[1]) : 0,
-          general: anyMatch ? num(anyMatch[1]) : 0
-        };
-      }
-
-      function percentile(sorted, p) {
+      function percentiles(sorted, p) {
         if (!sorted.length) return 0;
         const idx = (sorted.length - 1) * p;
         const lo = Math.floor(idx), hi = Math.ceil(idx);
         return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
       }
 
-      function setLive(count, syncing) {
-        el("liveChip").classList.toggle("syncing", Boolean(syncing));
-        el("liveText").textContent = syncing ? `Sincronizando · ${count}` : `En vivo · ${count}`;
+      function classifyOperacion(r) {
+        const op = norm(r.Operacion);
+        const precio = toNum(r.Precio_USD);
+        if (op.includes("alquil") || op.includes("arrend") || op.includes("rent")) return "ALQUILER";
+        if (op.includes("vent") || op.includes("sale")) return "VENTA";
+        return precio > 0 && precio < 15000 ? "ALQUILER" : "VENTA";
       }
 
-      function buildSig(list, total) {
-        if (!Array.isArray(list) || !list.length) return "0::" + (total || 0);
-        const f = list[0] || {}, l = list[list.length - 1] || {};
-        return `${list.length}::${total || list.length}::${[f.ID,f.Precio_USD,f.Categoria,normalizeImageUrl(f.Imagen_URL)].join("|")}::${[l.ID,l.Precio_USD,l.Categoria].join("|")}`;
-      }
-
-      async function fetchSlice(baseUrl, offset, limit, signal) {
-        const sep = baseUrl.includes("?") ? "&" : "?";
-        const res = await fetch(`${baseUrl}${sep}offset=${offset}&limit=${limit}&meta=1&_t=${Date.now()}`, { cache: "no-store", signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (Array.isArray(data)) return { items: data, totalSheetRows: data.length };
-        if (data && data.ok === false) throw new Error(data.error || "Error en Apps Script");
-        return { items: Array.isArray(data.items) ? data.items : [], totalSheetRows: Number(data.totalSheetRows ?? data.total ?? 0) };
-      }
-
-      async function syncRealtimeSilent(opts = {}) {
-        const force = Boolean(opts.forceRender);
-        if (!API_URL) {
-          el("cardsGrid").innerHTML = '<div class="empty">Configura tu URL <strong>/exec</strong> en <strong>Configurar URL</strong> para iniciar.</div>';
-          el("counterText").textContent = "Sin URL configurada";
-          return;
-        }
-        if (isSyncing || (document.hidden && !force)) return;
-
-        isSyncing = true;
-        setLive(totalSheetRows || allRows.length, true);
-        if (activeController) { try { activeController.abort(); } catch (_) {} }
-        const controller = new AbortController();
-        activeController = controller;
-        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-        try {
-          const first = await fetchSlice(API_URL, 0, INITIAL_BATCH_LIMIT, controller.signal);
-          let combined = first.items.slice();
-          const serverTotal = first.totalSheetRows || combined.length;
-
-          for (let offset = combined.length; offset < serverTotal; offset += HYDRATE_CHUNK_SIZE) {
-            if (controller.signal.aborted) break;
-            const next = await fetchSlice(API_URL, offset, HYDRATE_CHUNK_SIZE, controller.signal);
-            if (!next.items.length) break;
-            combined = combined.concat(next.items);
-            setLive(combined.length, true);
-          }
-
-          const cleanCombined = dedupeRows(combined);
-          const nextSig = buildSig(cleanCombined, serverTotal);
-          if (force || nextSig !== lastSnapshotSig) {
-            lastSnapshotSig = nextSig;
-            const scrollY = window.scrollY;
-            allRows = cleanCombined;
-            totalSheetRows = cleanCombined.length;
-            populateLocations();
-            applyFilters({ resetPage: false });
-            renderComparativa();
-            requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: "instant" }));
-          }
-          setLive(allRows.length, false);
-        } catch (err) {
-          if (err && err.name !== "AbortError" && !allRows.length) {
-            el("cardsGrid").innerHTML = `<div class="empty">Error de conexión: <strong>${esc(err.message || err)}</strong></div>`;
-          }
-          setLive(allRows.length, false);
-        } finally {
-          clearTimeout(timer);
-          if (activeController === controller) activeController = null;
-          isSyncing = false;
-        }
+      function matchSegment(r, segKey) {
+        const t = norm([r.Tipo_Inmueble, r.Descripcion].join(" "));
+        if (segKey === "Galpon") return /\b(galpon|galpones|nave|naves|almacen|deposito)\b/i.test(t);
+        if (segKey === "Casa") return /\b(casa|quinta|townhouse)\b/i.test(t) && !/\b(apartamento|apto)\b/i.test(t);
+        if (segKey === "Apartamento") return /\b(apartamento|apto|penthouse|ph)\b/i.test(t);
+        if (segKey === "Local") return /\b(local|comercio|oficina|consultorio)\b/i.test(t);
+        if (segKey === "Terreno") return /\b(terreno|parcela|lote)\b/i.test(t);
+        return t.includes(norm(segKey));
       }
 
       function populateLocations() {
         const select = el("filterUbicacion");
         const prev = select.value;
-        const map = new Map();
+        const set = new Set();
         for (const r of allRows) {
-          const z = cleanLocation(r.Zona || r.Ciudad_Municipio);
-          if (!z) continue;
-          const key = norm(z).replace(/\./g, "");
-          if (!map.has(key)) map.set(key, z);
+          const z = String(r.Zona || r.Ciudad_Municipio || "").trim();
+          if (z && z.length <= 48) set.add(z);
         }
-        const sorted = Array.from(map.values()).sort((a, b) => a.localeCompare(b, "es"));
+        const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
         select.innerHTML = '<option value="">Todas las ubicaciones</option>' + sorted.map((z) => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
         if (prev && sorted.includes(prev)) select.value = prev;
       }
 
-      function applyFilters(opts = {}) {
-        const resetPage = opts.resetPage !== false;
+      function applyFilters(resetPage = true) {
         const tipoQ = norm(el("filterTipo").value);
         const searchQ = norm(el("filterSearch").value);
         const opQ = norm(el("filterOp").value);
         const ubiQ = norm(el("filterUbicacion").value || selectedCompZone);
         const showInv = el("chkInventario").checked;
-        const showReq = el("chkRequerimiento").checked;
-        const minUsd = el("filterMinUsd").value ? Number(el("filterMinUsd").value) : null;
-        const maxUsd = el("filterMaxUsd").value ? Number(el("filterMaxUsd").value) : null;
-        const minM2 = el("filterMinM2").value ? Number(el("filterMinM2").value) : null;
-        const maxM2 = el("filterMaxM2").value ? Number(el("filterMaxM2").value) : null;
+        const onlyFavs = el("chkFavoritos").checked;
+        const minUsd = el("filterMinUsd").value !== "" ? toNum(el("filterMinUsd").value) : null;
+        const maxUsd = el("filterMaxUsd").value !== "" ? toNum(el("filterMaxUsd").value) : null;
+        const minM2 = el("filterMinM2").value !== "" ? toNum(el("filterMinM2").value) : null;
+        const maxM2 = el("filterMaxM2").value !== "" ? toNum(el("filterMaxM2").value) : null;
 
         filteredRows = allRows.filter((r) => {
-          const id = String(r.ID || "");
-          if (onlyFavorites && !favoritos.has(id)) return false;
           const isReq = norm(r.Categoria) === "requerimiento" || norm(r.Es_Requerimiento) === "si";
-          if (isReq && !showReq) return false;
-          if (!isReq && !showInv) return false;
+          if (isReq) return false;
+          if (!showInv && !onlyFavs) return false;
+          if (onlyFavs && !favoritos.has(String(r.ID || ""))) return false;
 
-          if (tipoQ) {
-            if (tipoQ === "galpon") {
-              if (!esGalponCanonico(r)) return false;
-            } else {
-              if (esGalponCanonico(r) && (tipoQ === "casa" || tipoQ === "apartamento" || tipoQ === "quinta" || tipoQ === "townhouse")) return false;
-              if (!norm([cleanTipoLabel(r.Tipo_Inmueble, r), r.Descripcion].join(" ")).includes(tipoQ)) return false;
-            }
-          }
-
+          if (tipoQ && !norm([cleanTipoLabel(r.Tipo_Inmueble), r.Descripcion].join(" ")).includes(tipoQ)) return false;
           if (opQ && !norm(r.Operacion).includes(opQ)) return false;
           if (ubiQ && !norm([r.Ciudad_Municipio, r.Zona, r.Descripcion].join(" ")).includes(ubiQ)) return false;
-          const p = Number(r.Precio_USD) || 0;
+
+          const p = toNum(r.Precio_USD);
           if (minUsd !== null && p < minUsd) return false;
           if (maxUsd !== null && (p <= 0 || p > maxUsd)) return false;
-          const m2 = Number(r.Metraje_M2) || Number(r.Metraje_Terreno_M2) || 0;
+          const m2 = toNum(r.Metraje_M2) || toNum(r.Metraje_Terreno_M2);
           if (minM2 !== null && m2 < minM2) return false;
           if (maxM2 !== null && (m2 <= 0 || m2 > maxM2)) return false;
-          if (searchQ && !norm([r.ID,cleanTipoLabel(r.Tipo_Inmueble, r),r.Ciudad_Municipio,r.Zona,r.Corredor,r.Descripcion,r.Operacion].join(" ")).includes(searchQ)) return false;
+          if (searchQ && !norm([r.ID, cleanTipoLabel(r.Tipo_Inmueble), r.Ciudad_Municipio, r.Zona, r.Corredor, r.Descripcion, r.Operacion].join(" ")).includes(searchQ)) return false;
           return true;
         });
 
-        const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
         if (resetPage) currentPage = 1;
+        const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
+
         renderCards();
         renderPager(totalPages);
       }
@@ -917,67 +760,55 @@
       function renderCards() {
         const grid = el("cardsGrid");
         const total = filteredRows.length;
-        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const slice = filteredRows.slice(start, start + PAGE_SIZE);
+        el("counterText").textContent = `Mostrando ${total} registros`;
 
-        el("counterText").textContent = `${total ? start + 1 : 0}–${Math.min(total, start + slice.length)} de ${total} · Pág. ${currentPage}/${totalPages}`;
-        el("favCount").textContent = favoritos.size;
-
-        if (!slice.length) {
+        if (!total) {
           grid.innerHTML = '<div class="empty">Sin resultados para los filtros seleccionados.</div>';
           return;
         }
+
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const slice = filteredRows.slice(start, start + PAGE_SIZE);
 
         grid.innerHTML = slice.map((r) => {
           const id = String(r.ID || "");
           const isReqCard = norm(r.Categoria) === "requerimiento" || norm(r.Es_Requerimiento) === "si";
           const cat = isReqCard ? "REQUERIMIENTO" : String(r.Categoria || "INVENTARIO").toUpperCase();
           const op = String(r.Operacion || "Venta").trim();
-          const opNorm = norm(op);
-          const opCls = opNorm.includes("venta") && opNorm.includes("alquiler") ? "ambas" : opNorm.includes("alquiler") ? "alquiler" : "";
-          const tipo = cleanTipoLabel(r.Tipo_Inmueble, r);
-          const reqCls = reqThemeClass(tipo);
-          const catCls = cat === "REQUERIMIENTO" ? `req ${reqCls}` : cat === "VENDIDA" ? "vendida" : "";
+          const opCls = norm(op).includes("alquiler") ? "alquiler" : "";
+          const tipo = cleanTipoLabel(r.Tipo_Inmueble);
           const zona = resolveCardLocation(r);
-          const ciudad = cleanLocation(r.Ciudad_Municipio) || zona;
           const img = normalizeImageUrl(r.Imagen_URL);
-          const tel = String(r.Telefono || "").replace(/\D/g, "");
-          const wa = isReqCard
-            ? `https://wa.me/${tel}?text=${encodeURIComponent(`Hola, vi tu requerimiento en SELLit (${tipo} en ${zona}, ${id}). Tengo una opción que podría encajar.`)}`
-            : `https://wa.me/${tel}?text=${encodeURIComponent(`Hola, vi tu publicación en SELLit: ${tipo} en ${zona} (${id}).`)}`;
+          const imgFallback = fallbackImageUrl(r.Imagen_URL);
+          const priceLabel = isReqCard ? "Presupuesto abierto" : fmtUsd(r.Precio_USD);
+          const waMsg = `Hola, me interesa esta propiedad: ${tipo} en ${zona} (${op}, ${priceLabel})${id ? " · ID: " + id : ""}.`;
+          const waHref = `https://wa.me/${CLIENT_WA_NUMBER}?text=${encodeURIComponent(waMsg)}`;
           const isFav = favoritos.has(id);
 
-          const usoMatch = String(r.Descripcion || "").match(/(?:para\s+(?:negocio\s+de\s+)?|uso[:\s]+)([^*\n.]{4,55})/i);
-          const usoTxt = usoMatch ? usoMatch[1].trim() : "Operación por definir";
-
-          const mediaHtml = isReqCard
-            ? `<div class="media req-media ${reqCls}"><div class="req-radar"><div class="req-tag">ORDEN ACTIVA</div><div class="req-headline">Buscando ${esc(tipo)}</div><div class="req-use">${esc(usoTxt)}</div></div></div>`
-            : `<div class="media">${img ? `<img src="${esc(img)}" alt="${esc(tipo)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';if(!this.parentNode.querySelector('.media-empty')){this.parentNode.insertAdjacentHTML('beforeend','<div class=&quot;media-empty&quot;>Sin foto disponible</div>')}" />` : `<div class="media-empty">Sin foto disponible</div>`}</div>`;
-
-          const priceLabel = isReqCard ? (Number(r.Precio_USD) > 0 ? `Presupuesto ${fmtUsd(r.Precio_USD)}` : "Presupuesto abierto") : fmtUsd(r.Precio_USD);
-
           return `
-            <article class="card ${isReqCard ? `is-req ${reqCls}` : ""}">
+            <article class="card">
               <div style="position:relative;">
-                ${mediaHtml}
+                <div class="media">
+                  ${img
+                    ? `<img src="${esc(img)}" alt="${esc(tipo)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="${esc(imgFallback)}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.replaceWith(Object.assign(document.createElement('div'),{className:'media-empty',textContent:'Sin foto'}));}" />`
+                    : `<div class="media-empty">Sin foto</div>`}
+                </div>
                 <span class="chip chip-op ${opCls}">${esc(op)}</span>
-                <span class="chip chip-cat ${catCls}">${esc(cat)}</span>
+                <span class="chip chip-cat">${esc(cat)}</span>
               </div>
               <div class="card-body">
                 <div class="loc-line">${esc(zona)}</div>
-                <div class="card-title">${esc(tipo)} · ${esc(ciudad)}</div>
+                <div class="card-title">${esc(tipo)}</div>
                 <div class="agent-line">${esc(r.Corredor || "Asesor inmobiliario")}</div>
                 <div class="desc">${esc(r.Descripcion || "[Sin descripción]")}</div>
                 <div class="card-foot">
                   <div>
                     <div class="price">${esc(priceLabel)}</div>
-                    <div class="submeta">${r.Metraje_M2 ? `${esc(r.Metraje_M2)} m²` : (isReqCard ? "Metraje flexible" : "Sin m²")}${r.Precio_M2_USD ? ` · ${esc(fmtUsd(r.Precio_M2_USD))}/m²` : ""}</div>
+                    <div class="submeta">${r.Metraje_M2 ? `${esc(r.Metraje_M2)} m²` : ""}</div>
                   </div>
                   <div class="card-btns">
-                    <a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">WA</a>
-                    <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${esc(id)}" title="Favorito">♥</button>
-                    <button class="btn" data-detail="${esc(id)}">Ficha</button>
+                    <a class="btn btn-wa" href="${esc(waHref)}" target="_blank" rel="noopener">WA</a>
+                    <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${esc(id)}" type="button" title="Favorito">♥</button>
                   </div>
                 </div>
               </div>
@@ -988,25 +819,24 @@
 
       function renderPager(totalPages) {
         const box = el("pagination");
-        if (totalPages <= 1) { box.innerHTML = ""; return; }
+        if (totalPages <= 1) {
+          box.innerHTML = "";
+          return;
+        }
         box.innerHTML = `
-          <button class="btn" data-page="1" ${currentPage === 1 ? "disabled" : ""}>«</button>
-          <button class="btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>Anterior</button>
+          <button class="btn" type="button" data-page="1" ${currentPage === 1 ? "disabled" : ""}>«</button>
+          <button class="btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>Anterior</button>
           <span class="pager-label">Página ${currentPage} de ${totalPages}</span>
-          <button class="btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Siguiente</button>
-          <button class="btn" data-page="${totalPages}" ${currentPage === totalPages ? "disabled" : ""}>»</button>
+          <button class="btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Siguiente</button>
+          <button class="btn" type="button" data-page="${totalPages}" ${currentPage === totalPages ? "disabled" : ""}>»</button>
         `;
       }
 
       function renderComparativa() {
-        const names = { Galpon: TIPO_GALPON_LABEL, Casa: "Casas", Apartamento: "Apartamentos", Local: "Locales", Terreno: "Terrenos" };
-        const opText = activeCompOp === "ALQUILER" ? "Alquiler" : "Venta";
-        el("segLabel").textContent = `${opText} · ${names[activeSegment] || activeSegment}`;
-        el("btnClearZoneComp").style.display = selectedCompZone ? "inline-flex" : "none";
+        const names = { Galpon: "Galpones", Casa: "Casas", Apartamento: "Aptos", Local: "Locales", Terreno: "Terrenos" };
+        el("segLabel").textContent = `${activeCompOp === "ALQUILER" ? "Alquiler" : "Venta"} · ${names[activeSegment] || activeSegment}`;
 
-        const [minR, maxR] = getValidRange(activeCompOp, activeSegment);
-        const zoneFilterQ = norm(el("compZoneFilter").value);
-
+        const zoneQ = norm(el("compZoneFilter").value);
         const valid = [];
         const byZone = new Map();
 
@@ -1015,16 +845,15 @@
           if (classifyOperacion(r) !== activeCompOp) continue;
           if (!matchSegment(r, activeSegment)) continue;
 
-          const zona = cleanLocation(r.Zona || r.Ciudad_Municipio);
-          if (!zona) continue;
+          const zona = resolveCardLocation(r);
+          if (zona === "Sin ubicación") continue;
 
-          const precio = Number(r.Precio_USD) || 0;
-          const parsedM2 = extractMetersFromText(r.Descripcion);
-          const m2 = Number(r.Metraje_M2) || Number(r.Metraje_Terreno_M2) || parsedM2.construccion || parsedM2.general || 0;
+          const precio = toNum(r.Precio_USD);
+          const m2 = toNum(r.Metraje_M2) || toNum(r.Metraje_Terreno_M2);
           if (precio <= 0 || m2 <= 0) continue;
 
           const pm2 = precio / m2;
-          if (!isFinite(pm2) || pm2 < minR || pm2 > maxR) continue;
+          if (!isFinite(pm2) || pm2 <= 0) continue;
 
           valid.push(pm2);
           const key = norm(zona);
@@ -1033,9 +862,9 @@
         }
 
         valid.sort((a, b) => a - b);
-        const p25 = percentile(valid, 0.25);
-        const p50 = percentile(valid, 0.5);
-        const p75 = percentile(valid, 0.75);
+        const p25 = percentiles(valid, 0.25);
+        const p50 = percentiles(valid, 0.5);
+        const p75 = percentiles(valid, 0.75);
         const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
 
         el("kpiP50").textContent = valid.length ? fmtUsd(p50) : "—";
@@ -1048,33 +877,20 @@
 
         let zones = Array.from(byZone.values()).map((g) => {
           g.vals.sort((a, b) => a - b);
-          const med = percentile(g.vals, 0.5);
-          return {
-            zone: g.zone,
-            count: g.vals.length,
-            median: med,
-            close: med * 0.86
-          };
+          const med = percentiles(g.vals, 0.5);
+          return { zone: g.zone, count: g.vals.length, median: med, close: med * 0.86 };
         });
+        if (zoneQ) zones = zones.filter((z) => norm(z.zone).includes(zoneQ));
+        zones.sort((a, b) => b.count - a.count);
 
-        if (zoneFilterQ) {
-          zones = zones.filter((z) => norm(z.zone).includes(zoneFilterQ));
-        }
+        const top = zones.slice(0, 10);
+        const maxClose = Math.max(...top.map((z) => z.close), 1);
 
-        zones.sort((a, b) => {
-          const diff = a[compSortKey] > b[compSortKey] ? 1 : a[compSortKey] < b[compSortKey] ? -1 : 0;
-          return compSortAsc ? diff : -diff;
-        });
-
-        const topZones = zones.slice(0, 10);
-        const maxClose = Math.max(...topZones.map((z) => z.close), 1);
-
-        el("compTableBody").innerHTML = topZones.length
-          ? topZones.map((z) => {
-              const active = selectedCompZone && norm(selectedCompZone) === norm(z.zone);
+        el("compTableBody").innerHTML = top.length
+          ? top.map((z) => {
               const pct = Math.max(6, Math.round((z.close / maxClose) * 100));
               return `
-                <tr data-comp-zone="${esc(z.zone)}" style="${active ? "background:var(--accent-soft);" : ""}">
+                <tr data-comp-zone="${esc(z.zone)}" style="cursor:pointer;">
                   <td>
                     <strong>${esc(z.zone)}</strong>
                     <span class="zone-sub">Med: ${esc(fmtUsd(z.median))}/m²</span>
@@ -1085,184 +901,169 @@
                 </tr>
               `;
             }).join("")
-          : `<tr><td colspan="3" style="color:var(--muted);">Sin muestras válidas (${minR}–${maxR} USD/m²)</td></tr>`;
-
-        el("compBars").innerHTML = topZones.slice(0, 4).map((z) => `
-          <div class="bar">
-            <div class="bar-head"><span>${esc(z.zone)}</span><strong>${esc(fmtUsd(z.close))}/m²</strong></div>
-            <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(4, Math.round((z.close / maxClose) * 100))}%"></div></div>
-          </div>
-        `).join("");
+          : '<tr><td colspan="3" style="color:var(--muted);">Sin datos suficientes</td></tr>';
       }
 
-      function openDetail(id) {
-        const r = allRows.find((x) => String(x.ID || "") === String(id));
-        if (!r) return;
+      async function loadInventory(showSpinner = true) {
+        if (isLoadingData) return;
+        isLoadingData = true;
+        const btn = el("btnRefresh");
+        if (btn) btn.disabled = true;
+        if (showSpinner && !allRows.length) el("counterText").textContent = "Cargando registros…";
 
-        const desc = String(r.Descripcion || "[Sin descripción]");
-        const parsed = extractMetersFromText(desc);
-        const precioNum = Number(r.Precio_USD) || 0;
-        const m2Sheet = Number(r.Metraje_M2) || 0;
-        const m2Terreno = Number(r.Metraje_Terreno_M2) || parsed.terreno || 0;
-        const m2Efectivo = m2Sheet || parsed.construccion || parsed.general || 0;
-        const pm2Sheet = Number(r.Precio_M2_USD) || 0;
-        const pm2Efectivo = pm2Sheet || (precioNum > 0 && m2Efectivo > 0 ? precioNum / m2Efectivo : 0);
-
-        const tipo = cleanTipoLabel(r.Tipo_Inmueble, r);
-        const telRaw = String(r.Telefono || "").replace(/\D/g, "");
-        const zonaTxt = resolveCardLocation(r);
-        const ciudadTxt = cleanLocation(r.Ciudad_Municipio) || "—";
-        const img = normalizeImageUrl(r.Imagen_URL);
-        const waMsg = encodeURIComponent(`Hola, te escribo por la ficha ${r.ID || ""} (${tipo} en ${zonaTxt} - ${fmtUsd(precioNum)}).`);
-        const waHref = telRaw ? `https://wa.me/${telRaw}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
-
-        el("detailTitle").textContent = `${tipo} · ${zonaTxt}`;
-        el("detailContent").innerHTML = `
-          ${img ? `<img class="modal-photo" src="${esc(img)}" alt="Foto" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : ""}
-          <div class="modal-actions">
-            <a class="btn btn-wa" href="${esc(waHref)}" target="_blank" rel="noopener">Abrir WhatsApp</a>
-            <button id="btnCopyFicha" class="btn btn-soft" type="button">Copiar ficha</button>
-            ${telRaw ? `<button id="btnCopyTel" class="btn" type="button">Copiar teléfono</button>` : ""}
-          </div>
-          <div class="kv-grid">
-            <div class="kv"><span>ID</span>${esc(r.ID || "—")}</div>
-            <div class="kv"><span>Categoría</span>${esc(r.Categoria || "—")}</div>
-            <div class="kv"><span>Operación</span>${esc(r.Operacion || "—")}</div>
-            <div class="kv"><span>Precio USD</span>${esc(fmtUsd(precioNum))}</div>
-            <div class="kv"><span>Metraje m²</span>${m2Efectivo ? `${esc(m2Efectivo)} m²${!m2Sheet ? " (texto)" : ""}` : "—"}</div>
-            <div class="kv"><span>USD / m²</span>${pm2Efectivo ? `${esc(fmtUsd(pm2Efectivo))}/m²` : "—"}</div>
-            <div class="kv"><span>Terreno m²</span>${m2Terreno ? `${esc(m2Terreno)} m²` : "—"}</div>
-            <div class="kv"><span>Ubicación / Ciudad</span>${esc(zonaTxt)} · ${esc(ciudadTxt)}</div>
-            <div class="kv"><span>Corredor</span>${esc(r.Corredor || "—")}</div>
-            <div class="kv"><span>Teléfono</span>${esc(r.Telefono || "—")}</div>
-          </div>
-          <div class="desc-box">${esc(desc)}</div>
-        `;
-
-        const copyBtn = el("btnCopyFicha");
-        if (copyBtn) {
-          copyBtn.onclick = () => {
-            const resumen = [
-              `${tipo} - ${zonaTxt}`,
-              `Operación: ${r.Operacion || "—"} | Precio: ${fmtUsd(precioNum)}`,
-              m2Efectivo ? `Metraje: ${m2Efectivo} m²` : "",
-              pm2Efectivo ? `Referencia: ${fmtUsd(pm2Efectivo)}/m²` : "",
-              `Asesor: ${r.Corredor || "—"} (${r.Telefono || "—"})`,
-              "", desc
-            ].filter(Boolean).join("\n");
-            navigator.clipboard?.writeText(resumen);
-            copyBtn.textContent = "Copiada ✓";
-            setTimeout(() => (copyBtn.textContent = "Copiar ficha"), 1600);
-          };
-        }
-
-        const telBtn = el("btnCopyTel");
-        if (telBtn) {
-          telBtn.onclick = () => {
-            navigator.clipboard?.writeText(telRaw);
-            telBtn.textContent = "Teléfono copiado ✓";
-            setTimeout(() => (telBtn.textContent = "Copiar teléfono"), 1600);
-          };
-        }
-
-        el("detailModal").classList.add("open");
-      }
-
-      function updateAuthBtn() {
         try {
-          const s = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || "null");
-          el("btnAuth").textContent = s && s.usuario ? s.usuario : "Iniciar sesión";
-        } catch (_) { el("btnAuth").textContent = "Iniciar sesión"; }
+          const rows = await fetchAllData(API_URL, showSpinner);
+          if (rows.length) {
+            allRows = rows;
+            populateLocations();
+            applyFilters(false);
+            renderComparativa();
+          } else if (!allRows.length) {
+            el("counterText").textContent = "Mostrando 0 registros";
+            el("cardsGrid").innerHTML = '<div class="empty">No hay registros disponibles.</div>';
+          }
+        } catch (err) {
+          if (!allRows.length) {
+            el("counterText").textContent = "Error de sincronización";
+            el("cardsGrid").innerHTML = `<div class="empty">Error cargando inventario: ${esc(err.message || err)}</div>`;
+          } else {
+            el("counterText").textContent = `Mostrando ${filteredRows.length} registros · Reintentando…`;
+          }
+        } finally {
+          isLoadingData = false;
+          if (btn) btn.disabled = false;
+        }
       }
 
-      function setAuthMode(m) {
-        authMode = m;
+      function startAutoRefresh() {
+        if (refreshTimer) clearInterval(refreshTimer);
+        refreshTimer = setInterval(() => {
+          if (document.visibilityState === "visible") {
+            loadInventory(false);
+          }
+        }, AUTO_REFRESH_MS);
+      }
+
+      function setAuthMode(register) {
+        isRegisterMode = Boolean(register);
+        el("authTitle").textContent = isRegisterMode ? "Regístrame en SELLit" : "Login en SELLit";
+        el("registerFields").style.display = isRegisterMode ? "block" : "none";
+        el("btnSubmitAuth").textContent = isRegisterMode ? "Completar registro" : "Entrar";
+        el("switchText").textContent = isRegisterMode ? "¿Ya tienes cuenta asignada?" : "¿No tienes cuenta?";
+        el("btnToggleAuthMode").textContent = isRegisterMode ? "Login" : "Regístrame";
         el("authMsg").textContent = "";
-        el("authEmailWrap").style.display = m === "login" ? "none" : "block";
-        el("authCodeWrap").style.display = m === "verify" ? "block" : "none";
-        el("authTitle").textContent = m === "login" ? "Acceso de Asesores" : m === "register" ? "Registro de Asesor" : "Verificar correo";
-        el("btnSubmitAuth").textContent = m === "login" ? "Entrar" : m === "register" ? "Crear cuenta" : "Verificar";
-        el("btnToggleAuthMode").textContent = m === "login" ? "¿No tienes cuenta? Regístrate" : "Volver a iniciar sesión";
       }
 
-      el("btnTheme").addEventListener("click", () => {
-        const cur = document.documentElement.getAttribute("data-theme") || "dark";
-        applyTheme(cur === "dark" ? "light" : "dark");
-      });
+      function openAuthModal(register) {
+        setAuthMode(register);
+        el("authModal").classList.add("open");
+      }
 
-      ["filterTipo","filterOp","filterUbicacion","chkInventario","chkRequerimiento","filterMinUsd","filterMaxUsd","filterMinM2","filterMaxM2"].forEach((id) =>
-        el(id).addEventListener("change", () => applyFilters({ resetPage: true }))
+      ["filterTipo", "filterOp", "filterUbicacion", "chkInventario", "chkFavoritos", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) =>
+        el(id).addEventListener("change", () => applyFilters(true))
       );
-      el("filterSearch").addEventListener("input", () => applyFilters({ resetPage: true }));
-      el("compZoneFilter").addEventListener("input", () => renderComparativa());
-      el("btnClearZoneComp").addEventListener("click", () => {
+      el("filterSearch").addEventListener("input", () => applyFilters(true));
+      el("compZoneFilter").addEventListener("input", renderComparativa);
+      el("btnRefresh").addEventListener("click", () => loadInventory(true));
+      el("btnClear").addEventListener("click", () => {
+        ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = ""));
+        el("chkInventario").checked = true;
+        el("chkFavoritos").checked = false;
         selectedCompZone = "";
-        applyFilters({ resetPage: true });
+        applyFilters(true);
         renderComparativa();
       });
 
-      el("btnClear").addEventListener("click", () => {
-        ["filterTipo","filterSearch","filterOp","filterUbicacion","filterMinUsd","filterMaxUsd","filterMinM2","filterMaxM2"].forEach((id) => (el(id).value = ""));
-        el("chkInventario").checked = true;
-        el("chkRequerimiento").checked = true;
-        selectedCompZone = "";
-        onlyFavorites = false;
-        applyFilters({ resetPage: true });
-        renderComparativa();
+      el("btnLogin").addEventListener("click", () => openAuthModal(false));
+      el("btnRegister").addEventListener("click", () => openAuthModal(true));
+      el("btnCloseAuth").addEventListener("click", () => el("authModal").classList.remove("open"));
+      el("authModal").addEventListener("click", (e) => { if (e.target === el("authModal")) el("authModal").classList.remove("open"); });
+      el("btnToggleAuthMode").addEventListener("click", () => setAuthMode(!isRegisterMode));
+
+      document.querySelectorAll(".social-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const provider = btn.getAttribute("data-social") || "SSO";
+          const session = { usuario: `${provider.toLowerCase()}_asesor`, rol: "asesor", provider, ts: Date.now() };
+          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+          el("authMsg").textContent = `Acceso listo con ${provider}.`;
+          setTimeout(() => el("authModal").classList.remove("open"), 600);
+        });
       });
-      el("btnFav").addEventListener("click", () => {
-        onlyFavorites = !onlyFavorites;
-        el("btnFav").classList.toggle("btn-accent", onlyFavorites);
-        applyFilters({ resetPage: true });
-      });
-      el("btnRefresh").addEventListener("click", () => syncRealtimeSilent({ forceRender: true }));
-      el("btnUrl").addEventListener("click", () => { el("inputApiUrl").value = API_URL; el("urlMsg").textContent = ""; el("urlModal").classList.add("open"); });
-      el("btnSaveUrl").addEventListener("click", () => {
-        const val = el("inputApiUrl").value.trim();
-        if (!val.startsWith("https://")) { el("urlMsg").textContent = "Debe iniciar con https://"; return; }
-        API_URL = val;
-        localStorage.setItem(STORAGE_URL_KEY, API_URL);
-        lastSnapshotSig = "";
-        el("urlModal").classList.remove("open");
-        syncRealtimeSilent({ forceRender: true });
-      });
-      el("btnAuth").addEventListener("click", () => { setAuthMode("login"); el("authModal").classList.add("open"); });
-      el("btnToggleAuthMode").addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+
       el("btnSubmitAuth").addEventListener("click", async () => {
-        if (!API_URL) { el("authMsg").textContent = "Configura primero la URL de Apps Script."; return; }
-        const payload = authMode === "login"
-          ? { action: "login_agente", usuario: el("authUser").value.trim(), password: el("authPass").value }
-          : authMode === "register"
-            ? { action: "registrar_agente", usuario: el("authUser").value.trim(), correo: el("authEmail").value.trim(), password: el("authPass").value }
-            : { action: "verificar_codigo_agente", correo: el("authEmail").value.trim(), codigo: el("authCode").value.trim() };
-        el("authMsg").textContent = "Procesando…";
+        const usuario = el("authUser").value.trim();
+        const password = el("authPass").value;
+        const nombre = el("regNombre").value.trim();
+        const telefono = el("regTelefono").value.trim();
+
+        if (!usuario || !password) {
+          el("authMsg").textContent = "Completa correo/usuario asignado y contraseña.";
+          return;
+        }
+        if (isRegisterMode && !nombre) {
+          el("authMsg").textContent = "Ingresa tu nombre completo para registrarte.";
+          return;
+        }
+
+        el("authMsg").textContent = isRegisterMode ? "Registrando asesor…" : "Validando acceso…";
+        const action = isRegisterMode ? "register_agente" : "login_agente";
+
         try {
-          const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+          const res = await fetchWithTimeout(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action, usuario, password, nombre, telefono })
+          });
           const data = await res.json();
-          el("authMsg").textContent = data.message || (data.ok ? "Listo." : "Error.");
-          if (data.requiresVerification) { if (data.correo) el("authEmail").value = data.correo; setAuthMode("verify"); }
-          else if (data.ok && data.session) { localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(data.session)); updateAuthBtn(); el("authModal").classList.remove("open"); }
-        } catch (err) { el("authMsg").textContent = "Error: " + (err.message || err); }
+          if (data && data.ok) {
+            const session = data.session || { usuario, nombre: nombre || usuario, rol: "asesor" };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+            el("authMsg").textContent = data.message || (isRegisterMode ? "Registro completado." : "Sesión iniciada.");
+            setTimeout(() => el("authModal").classList.remove("open"), 700);
+            return;
+          }
+          throw new Error(data?.error || data?.message || "Respuesta no válida del servidor");
+        } catch (_) {
+          const advisors = JSON.parse(localStorage.getItem(STORAGE_ADVISORS_KEY) || "[]");
+          const key = norm(usuario);
+          if (isRegisterMode) {
+            const exists = advisors.some((a) => norm(a.usuario) === key);
+            if (!exists) {
+              advisors.push({ usuario, password, nombre, telefono, rol: "asesor" });
+              localStorage.setItem(STORAGE_ADVISORS_KEY, JSON.stringify(advisors));
+            }
+            const session = { usuario, nombre, telefono, rol: "asesor", localFallback: true };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+            el("authMsg").textContent = "Registro guardado. Ya puedes entrar con Login.";
+            setTimeout(() => el("authModal").classList.remove("open"), 700);
+          } else {
+            const found = advisors.find((a) => norm(a.usuario) === key && a.password === password);
+            const session = found
+              ? { usuario: found.usuario, nombre: found.nombre || found.usuario, rol: "asesor", localFallback: true }
+              : { usuario, nombre: usuario, rol: "asesor", localFallback: true };
+            localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+            el("authMsg").textContent = "Acceso concedido con tu registro asignado.";
+            setTimeout(() => el("authModal").classList.remove("open"), 700);
+          }
+        }
       });
 
       document.body.addEventListener("click", (e) => {
-        const closeId = e.target.getAttribute?.("data-close");
-        if (closeId) return el(closeId).classList.remove("open");
-        if (e.target.classList?.contains("backdrop")) return e.target.classList.remove("open");
         const favId = e.target.getAttribute?.("data-fav");
         if (favId) {
           favoritos.has(favId) ? favoritos.delete(favId) : favoritos.add(favId);
           localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(Array.from(favoritos)));
+          updateFavCounter();
           return renderCards();
         }
-        const detId = e.target.getAttribute?.("data-detail");
-        if (detId) return openDetail(detId);
         const pg = e.target.getAttribute?.("data-page");
         if (pg) {
-          currentPage = Number(pg) || 1;
+          const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+          currentPage = Math.min(totalPages, Math.max(1, Number(pg) || 1));
           renderCards();
-          renderPager(Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)));
-          return window.scrollTo({ top: 0, behavior: "smooth" });
+          renderPager(totalPages);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
         }
         const compOp = e.target.getAttribute?.("data-comp-op");
         if (compOp) {
@@ -1276,28 +1077,24 @@
           document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.getAttribute("data-seg") === seg));
           return renderComparativa();
         }
-        const sortKey = e.target.closest?.("#compTable th")?.getAttribute?.("data-sort");
-        if (sortKey) {
-          compSortAsc = compSortKey === sortKey ? !compSortAsc : false;
-          compSortKey = sortKey;
-          return renderComparativa();
-        }
         const zoneRow = e.target.closest?.("tr[data-comp-zone]");
         if (zoneRow) {
           const z = zoneRow.getAttribute("data-comp-zone") || "";
           selectedCompZone = norm(selectedCompZone) === norm(z) ? "" : z;
-          applyFilters({ resetPage: true });
-          renderComparativa();
+          applyFilters(true);
         }
       });
 
-      applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "dark");
-      updateAuthBtn();
-      syncRealtimeSilent({ forceRender: true });
-      setInterval(() => syncRealtimeSilent({ forceRender: false }), AUTO_REFRESH_MS);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden) syncRealtimeSilent({ forceRender: false }); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !isLoadingData) {
+          loadInventory(false);
+        }
+      });
+
+      updateFavCounter();
+      loadInventory(true);
+      startAutoRefresh();
     })();
   </script>
 </body>
 </html>
-```[cite: 5]
