@@ -68,6 +68,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -110,6 +111,15 @@
     html[data-theme="light"] .btn-accent { color: #ffffff; }
     .btn-wa { background: #16a34a; border-color: #15803d; color: #fff; padding: 6px 10px; font-size: 12px; }
     .btn-wa:hover { background: #15803d; color: #fff; }
+    .theme-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 16px;
+      line-height: 1;
+    }
 
     /* Shell */
     .shell {
@@ -213,7 +223,7 @@
     .fav-btn.active { color: var(--danger); border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.14); }
 
     .pager { margin-top: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pager-label { font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 0 6px; }
+    .pager-label { font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 0 6px; font-variant-numeric: tabular-nums; }
 
     /* Sidebar interactiva */
     .side {
@@ -350,6 +360,7 @@
       <div class="auth-actions">
         <button id="btnLogin" class="btn btn-accent" type="button">Login</button>
         <button id="btnRegister" class="btn" type="button">Regístrame</button>
+        <button id="btnTheme" class="btn theme-btn" type="button" title="Cambiar a modo día" aria-label="Cambiar modo oscuro o día">☾</button>
       </div>
     </div>
   </header>
@@ -552,6 +563,7 @@
       const STORAGE_FAV_KEY = "SELLIT_FAVORITOS";
       const STORAGE_SESSION_KEY = "SELLIT_SESSION";
       const STORAGE_ADVISORS_KEY = "SELLIT_ASESORES_LOCAL";
+      const STORAGE_THEME_KEY = "SELLIT_THEME";
 
       let allRows = [];
       let filteredRows = [];
@@ -581,12 +593,81 @@
         return num < 100 ? "$" + num.toFixed(1) : "$" + Math.round(num).toLocaleString("en-US");
       };
 
+      function applyTheme(theme) {
+        const safeTheme = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", safeTheme);
+        const btn = el("btnTheme");
+        if (btn) {
+          btn.textContent = safeTheme === "light" ? "☀" : "☾";
+          btn.title = safeTheme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo día";
+        }
+      }
+
+      function rowFingerprint(it) {
+        if (it && it.ID !== undefined && String(it.ID).trim() !== "") {
+          return `ID:${String(it.ID).trim()}`;
+        }
+        return [
+          "FP",
+          norm(it?.Tipo_Inmueble),
+          norm(it?.Operacion),
+          norm(it?.Zona || it?.Ciudad_Municipio),
+          toNum(it?.Precio_USD),
+          toNum(it?.Metraje_M2),
+          norm(it?.Corredor),
+          norm(it?.Descripcion).slice(0, 60)
+        ].join("|");
+      }
+
+      function favKeysForRow(r) {
+        const keys = [];
+        if (r && r.ID !== undefined && String(r.ID).trim() !== "") {
+          const id = String(r.ID).trim();
+          keys.push(id, `ID:${id}`);
+        }
+        keys.push(rowFingerprint(r));
+        keys.push([
+          norm(r?.Tipo_Inmueble),
+          norm(r?.Zona || r?.Ciudad_Municipio),
+          toNum(r?.Precio_USD),
+          toNum(r?.Metraje_M2)
+        ].join("|"));
+        return keys;
+      }
+
+      function isFavoriteRow(r) {
+        return favKeysForRow(r).some((k) => favoritos.has(k));
+      }
+
+      function handleFavCheckboxChange() {
+        const chk = el("chkFavoritos");
+        if (!chk) return;
+        if (chk.checked) {
+          el("filterTipo").value = "";
+          el("filterOp").value = "";
+          el("filterUbicacion").value = "";
+          el("filterSearch").value = "";
+          el("filterMinUsd").value = "";
+          el("filterMaxUsd").value = "";
+          el("filterMinM2").value = "";
+          el("filterMaxM2").value = "";
+          selectedCompZone = "";
+        }
+        applyFilters(true);
+      }
+
+      function bindFavCheckbox() {
+        const chk = el("chkFavoritos");
+        if (!chk) return;
+        chk.onchange = handleFavCheckboxChange;
+      }
+
       function updateFavCounter() {
         const chk = el("chkFavoritos");
         if (!chk) return;
         const checked = chk.checked;
         el("lblFavoritos").innerHTML = `<input id="chkFavoritos" type="checkbox" ${checked ? "checked" : ""} /> Favoritos (${favoritos.size})`;
-        el("chkFavoritos").addEventListener("change", () => applyFilters(true));
+        bindFavCheckbox();
       }
 
       function extractDriveId(raw) {
@@ -618,50 +699,68 @@
 
       async function fetchAllData(baseUrl, showProgress) {
         const sep = baseUrl.includes("?") ? "&" : "?";
-        const firstRes = await fetchWithTimeout(`${baseUrl}${sep}offset=0&page=1&limit=500&_t=${Date.now()}`, { cache: "no-store" });
+        const firstRes = await fetchWithTimeout(
+          `${baseUrl}${sep}offset=0&page=1&limit=500&_t=${Date.now()}`,
+          { cache: "no-store" }
+        );
         if (!firstRes.ok) throw new Error(`HTTP ${firstRes.status}`);
         const firstData = await firstRes.json();
-        const firstItems = Array.isArray(firstData) ? firstData : (firstData.items || firstData.rows || firstData.data || []);
+        const firstItems = Array.isArray(firstData)
+          ? firstData
+          : (firstData.items || firstData.rows || firstData.data || []);
+
         if (!firstItems.length) return [];
 
-        allRows = firstItems;
-        populateLocations();
-        applyFilters(false);
-        renderComparativa();
+        const seen = new Set();
+        const all = [];
+        for (const it of firstItems) {
+          const k = rowFingerprint(it);
+          if (!seen.has(k)) {
+            seen.add(k);
+            all.push(it);
+          }
+        }
 
-        if (firstItems.length < 500) return firstItems;
+        if (firstItems.length < 500) return all;
 
-        const seen = new Set(firstItems.map((it, i) => String(it.ID || i)));
-        const all = firstItems.slice();
         let offset = firstItems.length;
         let page = 2;
 
         while (page <= 30) {
+          if (showProgress && !allRows.length) {
+            el("counterText").textContent = `Cargando registros… (${all.length})`;
+          }
+
           let res;
           try {
-            res = await fetchWithTimeout(`${baseUrl}${sep}offset=${offset}&page=${page}&limit=500&_t=${Date.now()}`, { cache: "no-store" }, 9000);
+            res = await fetchWithTimeout(
+              `${baseUrl}${sep}offset=${offset}&page=${page}&limit=500&_t=${Date.now()}`,
+              { cache: "no-store" },
+              9000
+            );
           } catch (_) {
             break;
           }
           if (!res.ok) break;
+
           const data = await res.json();
-          const items = Array.isArray(data) ? data : (data.items || data.rows || data.data || []);
+          const items = Array.isArray(data)
+            ? data
+            : (data.items || data.rows || data.data || []);
           if (!items.length) break;
 
           let added = 0;
-          for (let i = 0; i < items.length; i++) {
-            const it = items[i];
-            const key = String(it.ID || `${offset}_${i}`);
-            if (!seen.has(key)) {
-              seen.add(key);
+          for (const it of items) {
+            const k = rowFingerprint(it);
+            if (!seen.has(k)) {
+              seen.add(k);
               all.push(it);
               added++;
             }
           }
+
           if (added === 0) break;
 
-          allRows = all.slice();
-          if (showProgress) el("counterText").textContent = `Cargando registros… (${all.length})`;
           offset += items.length;
           page += 1;
           if (items.length < 500) break;
@@ -733,7 +832,7 @@
           const isReq = norm(r.Categoria) === "requerimiento" || norm(r.Es_Requerimiento) === "si";
           if (isReq) return false;
           if (!showInv && !onlyFavs) return false;
-          if (onlyFavs && !favoritos.has(String(r.ID || ""))) return false;
+          if (onlyFavs && !isFavoriteRow(r)) return false;
 
           if (tipoQ && !norm([cleanTipoLabel(r.Tipo_Inmueble), r.Descripcion].join(" ")).includes(tipoQ)) return false;
           if (opQ && !norm(r.Operacion).includes(opQ)) return false;
@@ -770,8 +869,10 @@
         const start = (currentPage - 1) * PAGE_SIZE;
         const slice = filteredRows.slice(start, start + PAGE_SIZE);
 
-        grid.innerHTML = slice.map((r) => {
-          const id = String(r.ID || "");
+        grid.innerHTML = slice.map((r, idx) => {
+          const rowIndex = start + idx;
+          const id = String(r.ID || "").trim();
+          const primaryFavKey = id || rowFingerprint(r);
           const isReqCard = norm(r.Categoria) === "requerimiento" || norm(r.Es_Requerimiento) === "si";
           const cat = isReqCard ? "REQUERIMIENTO" : String(r.Categoria || "INVENTARIO").toUpperCase();
           const op = String(r.Operacion || "Venta").trim();
@@ -783,7 +884,7 @@
           const priceLabel = isReqCard ? "Presupuesto abierto" : fmtUsd(r.Precio_USD);
           const waMsg = `Hola, me interesa esta propiedad: ${tipo} en ${zona} (${op}, ${priceLabel})${id ? " · ID: " + id : ""}.`;
           const waHref = `https://wa.me/${CLIENT_WA_NUMBER}?text=${encodeURIComponent(waMsg)}`;
-          const isFav = favoritos.has(id);
+          const isFav = isFavoriteRow(r);
 
           return `
             <article class="card">
@@ -808,7 +909,7 @@
                   </div>
                   <div class="card-btns">
                     <a class="btn btn-wa" href="${esc(waHref)}" target="_blank" rel="noopener">WA</a>
-                    <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${esc(id)}" type="button" title="Favorito">♥</button>
+                    <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${esc(primaryFavKey)}" data-fav-idx="${rowIndex}" type="button" title="Favorito">♥</button>
                   </div>
                 </div>
               </div>
@@ -819,16 +920,21 @@
 
       function renderPager(totalPages) {
         const box = el("pagination");
-        if (totalPages <= 1) {
+        if (!box) return;
+        if (!filteredRows.length) {
           box.innerHTML = "";
           return;
         }
+        const safeTotal = Math.max(1, Number(totalPages) || 1);
+        if (currentPage > safeTotal) currentPage = safeTotal;
+        if (currentPage < 1) currentPage = 1;
+
         box.innerHTML = `
           <button class="btn" type="button" data-page="1" ${currentPage === 1 ? "disabled" : ""}>«</button>
           <button class="btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>Anterior</button>
-          <span class="pager-label">Página ${currentPage} de ${totalPages}</span>
-          <button class="btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Siguiente</button>
-          <button class="btn" type="button" data-page="${totalPages}" ${currentPage === totalPages ? "disabled" : ""}>»</button>
+          <span class="pager-label">Página ${currentPage} de ${safeTotal}</span>
+          <button class="btn" type="button" data-page="${currentPage + 1}" ${currentPage === safeTotal ? "disabled" : ""}>Siguiente</button>
+          <button class="btn" type="button" data-page="${safeTotal}" ${currentPage === safeTotal ? "disabled" : ""}>»</button>
         `;
       }
 
@@ -926,8 +1032,6 @@
           if (!allRows.length) {
             el("counterText").textContent = "Error de sincronización";
             el("cardsGrid").innerHTML = `<div class="empty">Error cargando inventario: ${esc(err.message || err)}</div>`;
-          } else {
-            el("counterText").textContent = `Mostrando ${filteredRows.length} registros · Reintentando…`;
           }
         } finally {
           isLoadingData = false;
@@ -959,9 +1063,10 @@
         el("authModal").classList.add("open");
       }
 
-      ["filterTipo", "filterOp", "filterUbicacion", "chkInventario", "chkFavoritos", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) =>
+      ["filterTipo", "filterOp", "filterUbicacion", "chkInventario", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) =>
         el(id).addEventListener("change", () => applyFilters(true))
       );
+      bindFavCheckbox();
       el("filterSearch").addEventListener("input", () => applyFilters(true));
       el("compZoneFilter").addEventListener("input", renderComparativa);
       el("btnRefresh").addEventListener("click", () => loadInventory(true));
@@ -972,6 +1077,13 @@
         selectedCompZone = "";
         applyFilters(true);
         renderComparativa();
+      });
+
+      el("btnTheme")?.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = current === "dark" ? "light" : "dark";
+        localStorage.setItem(STORAGE_THEME_KEY, next);
+        applyTheme(next);
       });
 
       el("btnLogin").addEventListener("click", () => openAuthModal(false));
@@ -1049,29 +1161,42 @@
       });
 
       document.body.addEventListener("click", (e) => {
-        const favId = e.target.getAttribute?.("data-fav");
-        if (favId) {
-          favoritos.has(favId) ? favoritos.delete(favId) : favoritos.add(favId);
+        const favBtn = e.target.closest?.("[data-fav]");
+        if (favBtn) {
+          const idx = Number(favBtn.getAttribute("data-fav-idx"));
+          const row = Number.isFinite(idx) ? filteredRows[idx] : null;
+          const keys = row ? favKeysForRow(row) : [favBtn.getAttribute("data-fav") || ""].filter(Boolean);
+          const alreadyFav = row ? isFavoriteRow(row) : keys.some((k) => favoritos.has(k));
+
+          if (alreadyFav) {
+            keys.forEach((k) => favoritos.delete(k));
+          } else if (keys.length) {
+            favoritos.add(keys[0]);
+          }
+
           localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(Array.from(favoritos)));
           updateFavCounter();
+          if (el("chkFavoritos")?.checked) {
+            return applyFilters(false);
+          }
           return renderCards();
         }
-        const pg = e.target.getAttribute?.("data-page");
-        if (pg) {
+        const pgBtn = e.target.closest?.("[data-page]");
+        if (pgBtn && !pgBtn.disabled) {
           const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-          currentPage = Math.min(totalPages, Math.max(1, Number(pg) || 1));
+          currentPage = Math.min(totalPages, Math.max(1, Number(pgBtn.getAttribute("data-page")) || 1));
           renderCards();
           renderPager(totalPages);
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
-        const compOp = e.target.getAttribute?.("data-comp-op");
+        const compOp = e.target.closest?.("[data-comp-op]")?.getAttribute("data-comp-op");
         if (compOp) {
           activeCompOp = compOp;
           document.querySelectorAll(".op-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-comp-op") === compOp));
           return renderComparativa();
         }
-        const seg = e.target.getAttribute?.("data-seg");
+        const seg = e.target.closest?.("[data-seg]")?.getAttribute("data-seg");
         if (seg) {
           activeSegment = seg;
           document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.getAttribute("data-seg") === seg));
@@ -1091,6 +1216,7 @@
         }
       });
 
+      applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "dark");
       updateFavCounter();
       loadInventory(true);
       startAutoRefresh();
