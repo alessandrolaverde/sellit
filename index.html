@@ -247,17 +247,21 @@
     }
     .op-btn.active { background: var(--accent); color: var(--accent-ink); }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .tab {
-      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
-      padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    .side-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-
     .side-filter {
-      width: 100%; padding: 7px 10px; border-radius: 9px;
+      width: 100%; padding: 8px 10px; border-radius: 9px;
       border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-      font-size: 12px; margin-bottom: 10px; outline: none;
+      font-size: 12.5px; margin-bottom: 10px; outline: none;
+    }
+    .side-filter:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
     .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -277,6 +281,7 @@
       border-bottom: 1px solid var(--line); padding: 6px 4px;
     }
     .tbl td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .tbl tr.active-zone { background: var(--accent-soft); }
     .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
     .zone-sub { display: block; font-size: 10px; color: var(--muted); }
     .mini-bar { height: 3px; background: var(--line); border-radius: 999px; margin-top: 4px; overflow: hidden; }
@@ -447,7 +452,7 @@
       <div class="side-head">
         <div>
           <h2>Comparativa de Mercado</h2>
-          <p id="segLabel" class="side-sub" style="font-weight:700;color:var(--ink);">Venta · Galpón / Naves industriales</p>
+          <p id="segLabel" class="side-sub" style="font-weight:700;color:var(--ink);">Venta · Todos los tipos</p>
         </div>
       </div>
 
@@ -456,15 +461,34 @@
         <button class="op-btn" data-comp-op="ALQUILER" type="button">Alquiler USD/m²</button>
       </div>
 
-      <div class="tabs">
-        <button class="tab active" data-seg="Galpon" type="button">Galpones</button>
-        <button class="tab" data-seg="Casa" type="button">Casas</button>
-        <button class="tab" data-seg="Apartamento" type="button">Aptos</button>
-        <button class="tab" data-seg="Local" type="button">Locales</button>
-        <button class="tab" data-seg="Terreno" type="button">Terrenos</button>
-      </div>
+      <label for="compTipo" class="side-label">Categoría en comparativa</label>
+      <select id="compTipo" class="side-filter">
+        <option value="">Todos los tipos</option>
+        <optgroup label="Industrial y Comercial">
+          <option value="Galpon">Galpón / Naves industriales</option>
+          <option value="Local">Locales comerciales</option>
+          <option value="Casa comercial">Casa comercial</option>
+          <option value="Oficina">Oficinas</option>
+          <option value="Consultorio">Consultorios</option>
+          <option value="Deposito">Depósitos / Almacenes</option>
+          <option value="Fondo de Comercio">Fondos de comercio</option>
+          <option value="Mixto">Mixtos (Local + Galpón)</option>
+        </optgroup>
+        <optgroup label="Residencial">
+          <option value="Apartamento">Apartamentos</option>
+          <option value="Casa">Casas</option>
+          <option value="Townhouse">Townhouses</option>
+          <option value="Penthouse">Penthouse / Dúplex</option>
+          <option value="Quinta">Quintas / Casas quintas</option>
+          <option value="Anexo">Anexos / Habitaciones</option>
+        </optgroup>
+        <optgroup label="Tierra y Otros">
+          <option value="Terreno">Terrenos</option>
+          <option value="Parcela">Parcelas / Lotes</option>
+        </optgroup>
+      </select>
 
-      <input id="compZoneFilter" class="side-filter" type="search" placeholder="Filtrar zona…" />
+      <input id="compZoneFilter" class="side-filter" type="search" placeholder="Filtrar macro-zona…" />
 
       <div class="kpis">
         <div class="kpi">
@@ -488,7 +512,7 @@
       <table class="tbl" id="compTable">
         <thead>
           <tr>
-            <th>Zona</th>
+            <th>Macro-Zona</th>
             <th class="num">N°</th>
             <th class="num">Cierre/m²</th>
           </tr>
@@ -569,7 +593,6 @@
       let filteredRows = [];
       let currentPage = 1;
       let favoritos = new Set(JSON.parse(localStorage.getItem(STORAGE_FAV_KEY) || "[]"));
-      let activeSegment = "Galpon";
       let activeCompOp = "VENTA";
       let selectedCompZone = "";
       let isRegisterMode = false;
@@ -644,6 +667,7 @@
         if (!chk) return;
         if (chk.checked) {
           el("filterTipo").value = "";
+          el("compTipo").value = "";
           el("filterOp").value = "";
           el("filterUbicacion").value = "";
           el("filterSearch").value = "";
@@ -654,6 +678,7 @@
           selectedCompZone = "";
         }
         applyFilters(true);
+        renderComparativa();
       }
 
       function bindFavCheckbox() {
@@ -778,6 +803,73 @@
         return String(r.Zona || r.Ciudad_Municipio || "Sin ubicación").trim() || "Sin ubicación";
       }
 
+      function normalizeMacroZone(r) {
+        const txt = norm([r.Zona, r.Ciudad_Municipio, r.Descripcion].join(" "));
+
+        if (/\b(castillito|san diego.*industrial|industrial.*san diego)\b/i.test(txt)) {
+          return "Zona Ind. Castillito";
+        }
+        if (/\b(municipal norte|la quizanda|quizanda|michelena|zona industrial.*valencia|zona industrial.*carabobo)\b/i.test(txt)) {
+          return "Zona Ind. Valencia";
+        }
+        if (/\b(manongo|sambil|hesperia|naranjagua|tazajal|la granja|palma real|naguanagua|tarapio|la cidra)\b/i.test(txt)) {
+          return "Naguanagua";
+        }
+        if (/\b(el vinedo|la vina|guaparo|prebo|el parral|agua blanca|camoruco|trigal|trigalena|los mangos|av\.?\s*bolivar|av\.?\s*cedeno|sabana larga|la alegria)\b/i.test(txt)) {
+          return "Valencia Norte";
+        }
+        if (/\b(san diego|el remanso|monteserino|la esmeralda|tulipan|morro|los jarales|valle verde|don julio centeno)\b/i.test(txt)) {
+          return "San Diego";
+        }
+        if (/\b(guacara|ciudad alianza|yagua|el recreo)\b/i.test(txt)) {
+          return "Guacara";
+        }
+        if (/\b(los guayos|paraparal|las aguitas)\b/i.test(txt)) {
+          return "Los Guayos";
+        }
+        if (/\b(tocuyito|libertador|campo de carabobo|sabana del medio)\b/i.test(txt)) {
+          return "Tocuyito / Libertador";
+        }
+        if (/\b(puerto cabello|rancho grande|la sorpresa|cumboto|vistamar|el palito)\b/i.test(txt)) {
+          return "Puerto Cabello";
+        }
+        if (/\b(autopista regional del centro|arc)\b/i.test(txt)) {
+          return "Eje ARC";
+        }
+        if (/\b(valencia)\b/i.test(txt)) {
+          return "Valencia (Otros)";
+        }
+
+        return "Otras Zonas";
+      }
+
+      function matchTipoExacto(r, tipoVal) {
+        const t = norm(tipoVal);
+        if (!t) return true;
+        const txt = norm([r.Tipo_Inmueble, r.Descripcion].join(" "));
+
+        const rules = {
+          "galpon": /\b(galpon|galpones|nave|naves)\b/i,
+          "local": /\b(local|locales|comercio|comercial)\b/i,
+          "casa comercial": /\b(casa comercial|quinta comercial)\b/i,
+          "oficina": /\b(oficina|oficinas)\b/i,
+          "consultorio": /\b(consultorio|consultorios)\b/i,
+          "deposito": /\b(deposito|depositos|almacen|almacenes)\b/i,
+          "fondo de comercio": /\b(fondo de comercio|traspaso)\b/i,
+          "mixto": /\b(mixto|local.*galpon|galpon.*local)\b/i,
+          "apartamento": /\b(apartamento|apartamentos|apto|aptos)\b/i,
+          "casa": /\b(casa|casas)\b/i,
+          "townhouse": /\b(townhouse|townhouses)\b/i,
+          "penthouse": /\b(penthouse|ph|duplex)\b/i,
+          "quinta": /\b(quinta|quintas)\b/i,
+          "anexo": /\b(anexo|anexos|habitacion|habitaciones)\b/i,
+          "terreno": /\b(terreno|terrenos)\b/i,
+          "parcela": /\b(parcela|parcelas|lote|lotes)\b/i
+        };
+
+        return rules[t] ? rules[t].test(txt) : txt.includes(t);
+      }
+
       function percentiles(sorted, p) {
         if (!sorted.length) return 0;
         const idx = (sorted.length - 1) * p;
@@ -793,14 +885,10 @@
         return precio > 0 && precio < 15000 ? "ALQUILER" : "VENTA";
       }
 
-      function matchSegment(r, segKey) {
-        const t = norm([r.Tipo_Inmueble, r.Descripcion].join(" "));
-        if (segKey === "Galpon") return /\b(galpon|galpones|nave|naves|almacen|deposito)\b/i.test(t);
-        if (segKey === "Casa") return /\b(casa|quinta|townhouse)\b/i.test(t) && !/\b(apartamento|apto)\b/i.test(t);
-        if (segKey === "Apartamento") return /\b(apartamento|apto|penthouse|ph)\b/i.test(t);
-        if (segKey === "Local") return /\b(local|comercio|oficina|consultorio)\b/i.test(t);
-        if (segKey === "Terreno") return /\b(terreno|parcela|lote)\b/i.test(t);
-        return t.includes(norm(segKey));
+      function syncOpButtons() {
+        document.querySelectorAll(".op-btn").forEach((b) =>
+          b.classList.toggle("active", b.getAttribute("data-comp-op") === activeCompOp)
+        );
       }
 
       function populateLocations() {
@@ -808,8 +896,8 @@
         const prev = select.value;
         const set = new Set();
         for (const r of allRows) {
-          const z = String(r.Zona || r.Ciudad_Municipio || "").trim();
-          if (z && z.length <= 48) set.add(z);
+          const z = normalizeMacroZone(r);
+          if (z && z !== "Otras Zonas") set.add(z);
         }
         const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
         select.innerHTML = '<option value="">Todas las ubicaciones</option>' + sorted.map((z) => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
@@ -817,10 +905,10 @@
       }
 
       function applyFilters(resetPage = true) {
-        const tipoQ = norm(el("filterTipo").value);
+        const tipoVal = el("filterTipo").value;
         const searchQ = norm(el("filterSearch").value);
         const opQ = norm(el("filterOp").value);
-        const ubiQ = norm(el("filterUbicacion").value || selectedCompZone);
+        const ubiVal = el("filterUbicacion").value;
         const showInv = el("chkInventario").checked;
         const onlyFavs = el("chkFavoritos").checked;
         const minUsd = el("filterMinUsd").value !== "" ? toNum(el("filterMinUsd").value) : null;
@@ -834,9 +922,12 @@
           if (!showInv && !onlyFavs) return false;
           if (onlyFavs && !isFavoriteRow(r)) return false;
 
-          if (tipoQ && !norm([cleanTipoLabel(r.Tipo_Inmueble), r.Descripcion].join(" ")).includes(tipoQ)) return false;
+          if (tipoVal && !matchTipoExacto(r, tipoVal)) return false;
           if (opQ && !norm(r.Operacion).includes(opQ)) return false;
-          if (ubiQ && !norm([r.Ciudad_Municipio, r.Zona, r.Descripcion].join(" ")).includes(ubiQ)) return false;
+
+          const macroZone = normalizeMacroZone(r);
+          if (selectedCompZone && norm(macroZone) !== norm(selectedCompZone)) return false;
+          if (ubiVal && norm(macroZone) !== norm(ubiVal)) return false;
 
           const p = toNum(r.Precio_USD);
           if (minUsd !== null && p < minUsd) return false;
@@ -844,7 +935,7 @@
           const m2 = toNum(r.Metraje_M2) || toNum(r.Metraje_Terreno_M2);
           if (minM2 !== null && m2 < minM2) return false;
           if (maxM2 !== null && (m2 <= 0 || m2 > maxM2)) return false;
-          if (searchQ && !norm([r.ID, cleanTipoLabel(r.Tipo_Inmueble), r.Ciudad_Municipio, r.Zona, r.Corredor, r.Descripcion, r.Operacion].join(" ")).includes(searchQ)) return false;
+          if (searchQ && !norm([r.ID, cleanTipoLabel(r.Tipo_Inmueble), r.Ciudad_Municipio, r.Zona, macroZone, r.Corredor, r.Descripcion, r.Operacion].join(" ")).includes(searchQ)) return false;
           return true;
         });
 
@@ -939,8 +1030,10 @@
       }
 
       function renderComparativa() {
-        const names = { Galpon: "Galpones", Casa: "Casas", Apartamento: "Aptos", Local: "Locales", Terreno: "Terrenos" };
-        el("segLabel").textContent = `${activeCompOp === "ALQUILER" ? "Alquiler" : "Venta"} · ${names[activeSegment] || activeSegment}`;
+        const compSelect = el("compTipo");
+        const tipoVal = compSelect ? compSelect.value : "";
+        const tipoText = compSelect?.selectedOptions?.[0]?.textContent || "Todos los tipos";
+        el("segLabel").textContent = `${activeCompOp === "ALQUILER" ? "Alquiler" : "Venta"} · ${tipoText}`;
 
         const zoneQ = norm(el("compZoneFilter").value);
         const valid = [];
@@ -949,10 +1042,10 @@
         for (const r of allRows) {
           if (norm(r.Categoria) === "requerimiento" || norm(r.Es_Requerimiento) === "si") continue;
           if (classifyOperacion(r) !== activeCompOp) continue;
-          if (!matchSegment(r, activeSegment)) continue;
+          if (tipoVal && !matchTipoExacto(r, tipoVal)) continue;
 
-          const zona = resolveCardLocation(r);
-          if (zona === "Sin ubicación") continue;
+          const zona = normalizeMacroZone(r);
+          if (zona === "Otras Zonas") continue;
 
           const precio = toNum(r.Precio_USD);
           const m2 = toNum(r.Metraje_M2) || toNum(r.Metraje_Terreno_M2);
@@ -989,14 +1082,15 @@
         if (zoneQ) zones = zones.filter((z) => norm(z.zone).includes(zoneQ));
         zones.sort((a, b) => b.count - a.count);
 
-        const top = zones.slice(0, 10);
+        const top = zones.slice(0, 12);
         const maxClose = Math.max(...top.map((z) => z.close), 1);
 
         el("compTableBody").innerHTML = top.length
           ? top.map((z) => {
               const pct = Math.max(6, Math.round((z.close / maxClose) * 100));
+              const isAct = norm(selectedCompZone) === norm(z.zone);
               return `
-                <tr data-comp-zone="${esc(z.zone)}" style="cursor:pointer;">
+                <tr data-comp-zone="${esc(z.zone)}" class="${isAct ? "active-zone" : ""}" style="cursor:pointer;">
                   <td>
                     <strong>${esc(z.zone)}</strong>
                     <span class="zone-sub">Med: ${esc(fmtUsd(z.median))}/m²</span>
@@ -1063,18 +1157,41 @@
         el("authModal").classList.add("open");
       }
 
-      ["filterTipo", "filterOp", "filterUbicacion", "chkInventario", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) =>
-        el(id).addEventListener("change", () => applyFilters(true))
+      el("filterTipo").addEventListener("change", () => {
+        el("compTipo").value = el("filterTipo").value;
+        applyFilters(true);
+        renderComparativa();
+      });
+
+      el("compTipo").addEventListener("change", () => {
+        el("filterTipo").value = el("compTipo").value;
+        applyFilters(true);
+        renderComparativa();
+      });
+
+      ["filterOp", "filterUbicacion", "chkInventario", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) =>
+        el(id).addEventListener("change", () => {
+          if (id === "filterUbicacion") selectedCompZone = "";
+          if (id === "filterOp") {
+            const opVal = norm(el("filterOp").value);
+            if (opVal.includes("alquil")) activeCompOp = "ALQUILER";
+            else if (opVal.includes("vent")) activeCompOp = "VENTA";
+            syncOpButtons();
+          }
+          applyFilters(true);
+          renderComparativa();
+        })
       );
       bindFavCheckbox();
       el("filterSearch").addEventListener("input", () => applyFilters(true));
       el("compZoneFilter").addEventListener("input", renderComparativa);
       el("btnRefresh").addEventListener("click", () => loadInventory(true));
       el("btnClear").addEventListener("click", () => {
-        ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = ""));
+        ["filterTipo", "compTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = ""));
         el("chkInventario").checked = true;
         el("chkFavoritos").checked = false;
         selectedCompZone = "";
+        syncOpButtons();
         applyFilters(true);
         renderComparativa();
       });
@@ -1193,20 +1310,18 @@
         const compOp = e.target.closest?.("[data-comp-op]")?.getAttribute("data-comp-op");
         if (compOp) {
           activeCompOp = compOp;
-          document.querySelectorAll(".op-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-comp-op") === compOp));
-          return renderComparativa();
-        }
-        const seg = e.target.closest?.("[data-seg]")?.getAttribute("data-seg");
-        if (seg) {
-          activeSegment = seg;
-          document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.getAttribute("data-seg") === seg));
+          el("filterOp").value = compOp === "ALQUILER" ? "Alquiler" : "Venta";
+          syncOpButtons();
+          applyFilters(true);
           return renderComparativa();
         }
         const zoneRow = e.target.closest?.("tr[data-comp-zone]");
         if (zoneRow) {
           const z = zoneRow.getAttribute("data-comp-zone") || "";
           selectedCompZone = norm(selectedCompZone) === norm(z) ? "" : z;
+          el("filterUbicacion").value = "";
           applyFilters(true);
+          renderComparativa();
         }
       });
 
@@ -1217,6 +1332,7 @@
       });
 
       applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || "dark");
+      syncOpButtons();
       updateFavCounter();
       loadInventory(true);
       startAutoRefresh();
