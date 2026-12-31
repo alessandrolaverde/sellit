@@ -426,9 +426,19 @@
       const STORAGE_SESSION_KEY = "SELLIT_SESSION_V2";
       const STORAGE_THEME_KEY = "SELLIT_THEME";
 
-      /* Rutas de las hojas internas (ajusta si las guardas en otra carpeta) */
+      /* Rutas de las hojas internas (con respaldo seguro para evitar 404) */
       const ADMIN_SHEET_URL = "admin.html";
       const AGENT_SHEET_URL = "agente.html";
+      const FALLBACK_SHEET_URL = "index.html";
+
+      async function resolveSheetTarget(url) {
+        try {
+          const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+          return res.ok ? url : FALLBACK_SHEET_URL;
+        } catch (_) {
+          return FALLBACK_SHEET_URL;
+        }
+      }
 
       let allRows = [];
       let filteredRows = [];
@@ -822,8 +832,12 @@
         el("authMsg").textContent = "";
       }
 
-      function redirectByRole(rol) {
-        window.location.href = rol === "admin" ? ADMIN_SHEET_URL : AGENT_SHEET_URL;
+      async function redirectByRole(rol) {
+        const desired = rol === "admin" ? ADMIN_SHEET_URL : AGENT_SHEET_URL;
+        const target = await resolveSheetTarget(desired);
+        window.location.href = target === FALLBACK_SHEET_URL
+          ? `${FALLBACK_SHEET_URL}#${rol === "admin" ? "admin" : "agente"}`
+          : target;
       }
 
       el("btnOpenLogin").addEventListener("click", () => { setAuthMode(false); el("authModal").classList.add("open"); });
@@ -889,7 +903,7 @@
           };
           sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
           localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
-          redirectByRole(session.rol);
+          await redirectByRole(session.rol);
         } catch (err) {
           msgBox.textContent = `Error de conexión: ${err?.message || err}`;
           msgBox.classList.add("msg-err");
@@ -975,3 +989,4 @@
   </script>
 </body>
 </html>
+```[cite: 7]
