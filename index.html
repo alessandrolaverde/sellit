@@ -93,6 +93,11 @@
     .brand-sub { font-size: 12px; color: var(--muted); }
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+    .nav-tabs { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 3px; }
+    .nav-tab { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 750; cursor: pointer; }
+    .nav-tab.active { background: var(--accent); color: var(--accent-ink); }
+    .session-pill { font-size: 12px; font-weight: 700; color: var(--live); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 6px 10px; border-radius: 999px; }
+
     .btn {
       border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2);
       padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 650;
@@ -105,13 +110,30 @@
     .btn-gold { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); border-color: transparent; color: #111827; font-weight: 800; }
     .btn-gold.is-active { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 4px var(--gold-soft); }
     .btn-wa { background: #16a34a; border-color: #15803d; color: #fff; padding: 6px 10px; font-size: 12px; }
+    .btn-danger { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.45); color: var(--danger); }
     .theme-btn { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 10px; font-size: 16px; }
 
     .shell {
       max-width: 1540px; margin: 0 auto; padding: 20px; width: 100%; flex: 1;
       display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 20px; align-items: start;
     }
+    .shell.single-col { grid-template-columns: 1fr; }
     @media (max-width: 1180px) { .shell { grid-template-columns: 1fr; } }
+
+    .panel-card {
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: var(--radius-lg);
+      padding: 22px; box-shadow: var(--shadow-card);
+    }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .panel-head h1 { margin: 0; font-size: 22px; font-weight: 850; }
+    .panel-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .panel-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 900px) { .panel-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .panel-grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    @media (max-width: 1020px) { .panel-grid-2 { grid-template-columns: 1fr; } }
+    .panel-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; }
+    .panel-box h3 { margin: 0 0 10px; font-size: 14px; font-weight: 800; }
 
     .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .hero-row h1 {
@@ -213,7 +235,6 @@
     .op-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 3px; margin-bottom: 10px; }
     .op-btn { border: 0; background: transparent; color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .op-btn.active { background: var(--accent); color: var(--accent-ink); }
-    .side-label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
     .side-filter { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 12.5px; margin-bottom: 10px; outline: none; }
     .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 9px 10px; }
@@ -259,6 +280,7 @@
     .detail-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
     .detail-box small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
     .detail-box strong { font-size: 13.5px; color: var(--ink); }
+    .is-hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -268,16 +290,26 @@
         <div class="brand-title">SELL<span>it</span></div>
         <div class="brand-sub">Inventario inmobiliario y valoración comparativa</div>
       </div>
+
+      <div class="nav-tabs" role="tablist" aria-label="Hojas de SELLit">
+        <button id="tabCliente" class="nav-tab active" data-view="cliente" type="button">1. Cliente</button>
+        <button id="tabAdmin" class="nav-tab is-hidden" data-view="admin" type="button">2. Admin</button>
+        <button id="tabAgente" class="nav-tab is-hidden" data-view="agente" type="button">3. Agentes</button>
+      </div>
+
       <div class="top-actions">
+        <span id="sessionBadge" class="session-pill is-hidden"></span>
         <button id="btnFeaturedFilter" class="btn btn-gold" type="button" aria-pressed="false">★ Destacados</button>
         <button id="btnOpenLogin" class="btn btn-accent" type="button">Iniciar sesión</button>
         <button id="btnOpenRegister" class="btn" type="button">Registrarse</button>
+        <button id="btnLogout" class="btn btn-danger is-hidden" type="button">Salir</button>
         <button id="btnTheme" class="btn theme-btn" type="button" title="Cambiar modo" aria-label="Cambiar modo">☾</button>
       </div>
     </div>
   </header>
 
-  <main class="shell">
+  <!-- HOJA 1: CLIENTE -->
+  <main id="viewCliente" class="shell">
     <section>
       <div class="hero-row">
         <h1>Inventario</h1>
@@ -377,11 +409,83 @@
     </aside>
   </main>
 
+  <!-- HOJA 2: ADMIN (PANEL DE CONTROL) -->
+  <main id="viewAdmin" class="shell single-col is-hidden">
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h1>Panel de Control · Administrador</h1>
+          <p id="adminSubtitle">Sesión activa de administración</p>
+        </div>
+        <div class="top-actions">
+          <button id="btnAdminRefresh" class="btn" type="button">Actualizar datos</button>
+          <button id="btnAdminGoCliente" class="btn btn-accent" type="button">Ver hoja Cliente</button>
+        </div>
+      </div>
+
+      <div class="panel-kpis">
+        <div class="kpi"><div class="kpi-k">Total registros</div><div id="admTotal" class="kpi-v">—</div><div class="kpi-s">Base consolidada</div></div>
+        <div class="kpi"><div class="kpi-k">Inventario</div><div id="admInv" class="kpi-v">—</div><div class="kpi-s">Fichas activas</div></div>
+        <div class="kpi"><div class="kpi-k">Requerimientos</div><div id="admReq" class="kpi-v">—</div><div class="kpi-s">Solicitudes captación</div></div>
+        <div class="kpi"><div class="kpi-k">Destacados</div><div id="admFeat" class="kpi-v">—</div><div class="kpi-s">Selección VIP/PRO</div></div>
+      </div>
+
+      <div class="panel-grid-2">
+        <div class="panel-box">
+          <h3>Resumen por Macro-Zona</h3>
+          <table class="tbl">
+            <thead><tr><th>Macro-Zona</th><th class="num">Fichas</th></tr></thead>
+            <tbody id="adminZonesBody"><tr><td colspan="2" style="color:var(--muted);">Cargando…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-box">
+          <h3>Accesos operativos</h3>
+          <p style="font-size:13px;color:var(--ink-2);line-height:1.5;margin:0 0 12px;">
+            Desde aquí supervisas el inventario global y puedes cambiar a la vista de agentes para revisar su flujo.
+          </p>
+          <div class="top-actions">
+            <button id="btnAdminGoAgente" class="btn btn-gold" type="button">Abrir hoja Agentes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HOJA 3: AGENTES -->
+  <main id="viewAgente" class="shell single-col is-hidden">
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h1>Portal de Agentes</h1>
+          <p id="agenteSubtitle">Workspace operativo para asesores inmobiliarios</p>
+        </div>
+        <div class="top-actions">
+          <button id="btnAgenteGoCliente" class="btn btn-accent" type="button">Explorar inventario</button>
+        </div>
+      </div>
+
+      <div class="panel-kpis">
+        <div class="kpi"><div class="kpi-k">Inventario disponible</div><div id="agtInv" class="kpi-v">—</div><div class="kpi-s">Listo para compartir</div></div>
+        <div class="kpi"><div class="kpi-k">Requerimientos activos</div><div id="agtReq" class="kpi-v">—</div><div class="kpi-s">Captación / búsqueda</div></div>
+        <div class="kpi"><div class="kpi-k">Favoritos guardados</div><div id="agtFav" class="kpi-v">—</div><div class="kpi-s">En este navegador</div></div>
+        <div class="kpi"><div class="kpi-k">Destacados</div><div id="agtFeat" class="kpi-v">—</div><div class="kpi-s">Prioridad comercial</div></div>
+      </div>
+
+      <div class="panel-box">
+        <h3>Últimos requerimientos para captación</h3>
+        <table class="tbl">
+          <thead><tr><th>Tipo</th><th>Zona</th><th>Operación</th></tr></thead>
+          <tbody id="agenteReqBody"><tr><td colspan="3" style="color:var(--muted);">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <footer class="foot">
     <p>&copy; 2026 SELLit. Todos los derechos reservados.</p>
   </footer>
 
-  <!-- Auth Modal (solo entrada / registro para redirigir a la hoja correspondiente) -->
+  <!-- Auth Modal -->
   <div id="authModal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal">
       <button id="btnCloseAuth" class="modal-close" type="button" aria-label="Cerrar">✕</button>
@@ -426,19 +530,10 @@
       const STORAGE_SESSION_KEY = "SELLIT_SESSION_V2";
       const STORAGE_THEME_KEY = "SELLIT_THEME";
 
-      /* Rutas de las hojas internas (con respaldo seguro para evitar 404) */
+      // Si algún día subes archivos externos a la raíz de main, puedes activar este flag.
+      const USE_EXTERNAL_ROLE_FILES = false;
       const ADMIN_SHEET_URL = "admin.html";
       const AGENT_SHEET_URL = "agente.html";
-      const FALLBACK_SHEET_URL = "index.html";
-
-      async function resolveSheetTarget(url) {
-        try {
-          const res = await fetch(url, { method: "HEAD", cache: "no-store" });
-          return res.ok ? url : FALLBACK_SHEET_URL;
-        } catch (_) {
-          return FALLBACK_SHEET_URL;
-        }
-      }
 
       let allRows = [];
       let filteredRows = [];
@@ -449,6 +544,7 @@
       let selectedCompZone = "";
       let onlyFeatured = false;
       let isRegisterMode = false;
+      let activeView = "cliente";
 
       const el = (id) => document.getElementById(id);
       const getApiUrl = () => (localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_URL).trim() || DEFAULT_API_URL;
@@ -456,6 +552,100 @@
       const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const toNum = (v) => { const n = Number(String(v ?? "").replace(/[^0-9.-]/g, "")); return Number.isFinite(n) ? n : 0; };
       const fmtUsd = (n) => { const num = Number(n); if (!isFinite(num) || num <= 0) return "Consultar"; return num < 100 ? "$" + num.toFixed(1) : "$" + Math.round(num).toLocaleString("en-US"); };
+
+      function getSession() {
+        try {
+          const raw = sessionStorage.getItem(STORAGE_SESSION_KEY) || localStorage.getItem(STORAGE_SESSION_KEY);
+          if (!raw) return null;
+          const s = JSON.parse(raw);
+          if (!s || (s.expiresAt && Date.now() > Number(s.expiresAt))) return null;
+          return s;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function normalizeRole(rol) {
+        const r = norm(rol);
+        if (r === "admin" || r === "administrador") return "admin";
+        if (r === "agente" || r === "asesor" || r === "corredor") return "agente";
+        return "cliente";
+      }
+
+      function syncSessionUi() {
+        const s = getSession();
+        const role = s ? normalizeRole(s.rol) : "cliente";
+        const badge = el("sessionBadge");
+        const btnLogin = el("btnOpenLogin");
+        const btnRegister = el("btnOpenRegister");
+        const btnLogout = el("btnLogout");
+        const tabAdmin = el("tabAdmin");
+        const tabAgente = el("tabAgente");
+
+        tabAdmin.classList.add("is-hidden");
+        tabAgente.classList.add("is-hidden");
+
+        if (s) {
+          badge.textContent = `${s.usuario || "Usuario"} · ${role.toUpperCase()}`;
+          badge.classList.remove("is-hidden");
+          btnLogin.classList.add("is-hidden");
+          btnRegister.classList.add("is-hidden");
+          btnLogout.classList.remove("is-hidden");
+
+          if (role === "admin") {
+            tabAdmin.classList.remove("is-hidden");
+            tabAgente.classList.remove("is-hidden");
+          } else if (role === "agente") {
+            tabAgente.classList.remove("is-hidden");
+          }
+        } else {
+          badge.classList.add("is-hidden");
+          btnLogin.classList.remove("is-hidden");
+          btnRegister.classList.remove("is-hidden");
+          btnLogout.classList.add("is-hidden");
+        }
+      }
+
+      function setView(viewName, updateHash = true) {
+        const s = getSession();
+        const role = s ? normalizeRole(s.rol) : "cliente";
+
+        let target = viewName;
+        if (target === "admin" && role !== "admin") target = "cliente";
+        if (target === "agente" && role !== "admin" && role !== "agente") target = "cliente";
+
+        activeView = target;
+        el("viewCliente").classList.toggle("is-hidden", target !== "cliente");
+        el("viewAdmin").classList.toggle("is-hidden", target !== "admin");
+        el("viewAgente").classList.toggle("is-hidden", target !== "agente");
+
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-view") === target);
+        });
+
+        if (updateHash) {
+          const nextHash = target === "cliente" ? "" : `#${target}`;
+          if (window.location.hash !== nextHash) {
+            history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
+          }
+        }
+
+        renderRolePanels();
+      }
+
+      function redirectByRole(rol) {
+        const role = normalizeRole(rol);
+        if (USE_EXTERNAL_ROLE_FILES && role === "admin") {
+          window.location.href = ADMIN_SHEET_URL;
+          return;
+        }
+        if (USE_EXTERNAL_ROLE_FILES && role === "agente") {
+          window.location.href = AGENT_SHEET_URL;
+          return;
+        }
+        syncSessionUi();
+        setView(role === "admin" ? "admin" : role === "agente" ? "agente" : "cliente", true);
+      }
 
       const NEED_REGEX = /\b(solicito|solicito\s+captador|necesito|requiero|busco\s+captador|se\s+solicita|se\s+requiere|se\s+necesita|en\s+busca\s+de|cliente\s+busca|andamos\s+buscando)\b/i;
       function isRequirementRow(r) {
@@ -558,7 +748,7 @@
       }
 
       function matchesCurrentFilters(r, opts = {}) {
-        if (isRequirementRow(r)) return false; // Hoja 1: solo inventario
+        if (isRequirementRow(r)) return false;
         if (!opts.ignoreFeatured && onlyFeatured && !isFeaturedRow(r)) return false;
 
         const tipoVal = el("filterTipo").value, searchQ = norm(el("filterSearch").value), opQ = norm(el("filterOp").value);
@@ -605,6 +795,43 @@
         renderFeatured();
         renderCards();
         renderPager(totalPages);
+      }
+
+      function renderRolePanels() {
+        const s = getSession();
+        const invRows = allRows.filter((r) => !isRequirementRow(r));
+        const reqRows = allRows.filter((r) => isRequirementRow(r));
+        const featRows = invRows.filter((r) => isFeaturedRow(r));
+        const favCount = invRows.filter((r) => isFavoriteRow(r)).length;
+
+        if (s) {
+          el("adminSubtitle").textContent = `Conectado como ${s.nombre || s.usuario} (${s.usuario}) · Rol: ${s.rol}`;
+          el("agenteSubtitle").textContent = `Conectado como ${s.nombre || s.usuario} (${s.usuario}) · Rol: ${s.rol}`;
+        }
+
+        el("admTotal").textContent = String(allRows.length);
+        el("admInv").textContent = String(invRows.length);
+        el("admReq").textContent = String(reqRows.length);
+        el("admFeat").textContent = String(featRows.length);
+
+        const zoneCounts = new Map();
+        for (const r of invRows) {
+          const z = normalizeMacroZone(r);
+          zoneCounts.set(z, (zoneCounts.get(z) || 0) + 1);
+        }
+        const topZones = Array.from(zoneCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        el("adminZonesBody").innerHTML = topZones.length
+          ? topZones.map(([z, n]) => `<tr><td><strong>${esc(z)}</strong></td><td class="num">${n}</td></tr>`).join("")
+          : '<tr><td colspan="2" style="color:var(--muted);">Sin datos</td></tr>';
+
+        el("agtInv").textContent = String(invRows.length);
+        el("agtReq").textContent = String(reqRows.length);
+        el("agtFav").textContent = String(favCount);
+        el("agtFeat").textContent = String(featRows.length);
+
+        el("agenteReqBody").innerHTML = reqRows.length
+          ? reqRows.slice(0, 10).map((r) => `<tr><td>${esc(cleanTipoLabel(r.Tipo_Inmueble))}</td><td>${esc(resolveCardLocation(r))}</td><td>${esc(r.Operacion || "—")}</td></tr>`).join("")
+          : '<tr><td colspan="3" style="color:var(--muted);">No hay requerimientos cargados</td></tr>';
       }
 
       function cardHtml(r, rowIndex, isFeaturedCard = false) {
@@ -657,11 +884,11 @@
 
       function getFavGroupLabel(r) {
         const hay = `${norm(r?.Tipo_Inmueble)} ${norm(r?.Descripcion)}`;
-        if (/ (galpon|galpones|nave|naves|deposito|depositos|almacen|almacenes) /i.test(hay)) return "Galpones";
-        if (/ (casa|casas|quinta|quintas|townhouse|townhouses|anexo|anexos) /i.test(hay)) return "Casas";
-        if (/ (local|locales|comercio|comercial|fondo de comercio|mixto) /i.test(hay)) return "Locales comerciales";
-        if (/ (oficina|oficinas|consultorio|consultorios) /i.test(hay)) return "Oficinas";
-        if (/ (terreno|terrenos|parcela|parcelas|lote|lotes) /i.test(hay)) return "Terrenos";
+        if (/\b(galpon|galpones|nave|naves|deposito|depositos|almacen|almacenes)\b/i.test(hay)) return "Galpones";
+        if (/\b(casa|casas|quinta|quintas|townhouse|townhouses|anexo|anexos)\b/i.test(hay)) return "Casas";
+        if (/\b(local|locales|comercio|comercial|fondo de comercio|mixto)\b/i.test(hay)) return "Locales comerciales";
+        if (/\b(oficina|oficinas|consultorio|consultorios)\b/i.test(hay)) return "Oficinas";
+        if (/\b(terreno|terrenos|parcela|parcelas|lote|lotes)\b/i.test(hay)) return "Terrenos";
         return "Apartamentos";
       }
 
@@ -803,12 +1030,14 @@
           populateLocations();
           applyFilters(true);
           renderComparativa();
+          renderRolePanels();
         } catch (err) {
           if (merged.length) {
             allRows = merged;
             populateLocations();
             applyFilters(true);
             renderComparativa();
+            renderRolePanels();
           } else {
             el("counterText").textContent = "Error cargando inventario";
             el("cardsGrid").innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
@@ -832,18 +1061,30 @@
         el("authMsg").textContent = "";
       }
 
-      async function redirectByRole(rol) {
-        const desired = rol === "admin" ? ADMIN_SHEET_URL : AGENT_SHEET_URL;
-        const target = await resolveSheetTarget(desired);
-        window.location.href = target === FALLBACK_SHEET_URL
-          ? `${FALLBACK_SHEET_URL}#${rol === "admin" ? "admin" : "agente"}`
-          : target;
-      }
-
       el("btnOpenLogin").addEventListener("click", () => { setAuthMode(false); el("authModal").classList.add("open"); });
       el("btnOpenRegister").addEventListener("click", () => { setAuthMode(true); el("authModal").classList.add("open"); });
       el("btnCloseAuth").addEventListener("click", () => el("authModal").classList.remove("open"));
       el("btnToggleAuthMode").addEventListener("click", () => setAuthMode(!isRegisterMode));
+
+      el("btnLogout").addEventListener("click", () => {
+        sessionStorage.removeItem(STORAGE_SESSION_KEY);
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+        syncSessionUi();
+        setView("cliente", true);
+      });
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => setView(btn.getAttribute("data-view"), true));
+      });
+      el("btnAdminRefresh").addEventListener("click", loadInventory);
+      el("btnAdminGoCliente").addEventListener("click", () => setView("cliente", true));
+      el("btnAdminGoAgente").addEventListener("click", () => setView("agente", true));
+      el("btnAgenteGoCliente").addEventListener("click", () => setView("cliente", true));
+
+      window.addEventListener("hashchange", () => {
+        const h = norm(window.location.hash.replace(/^#/, ""));
+        setView(h === "admin" || h === "agente" ? h : "cliente", false);
+      });
 
       el("authForm").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -903,7 +1144,8 @@
           };
           sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
           localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
-          await redirectByRole(session.rol);
+          el("authModal").classList.remove("open");
+          redirectByRole(session.rol);
         } catch (err) {
           msgBox.textContent = `Error de conexión: ${err?.message || err}`;
           msgBox.classList.add("msg-err");
@@ -950,7 +1192,9 @@
           const alreadyFav = row ? isFavoriteRow(row) : keys.some((k) => favoritos.has(k));
           if (alreadyFav) keys.forEach((k) => favoritos.delete(k)); else if (keys.length) favoritos.add(keys[0]);
           localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(Array.from(favoritos)));
-          return applyFilters(false);
+          applyFilters(false);
+          renderRolePanels();
+          return;
         }
         if (e.target.closest?.("a.btn-wa")) return;
         const openCard = e.target.closest?.("article.card[data-open-fp]");
@@ -984,9 +1228,11 @@
       });
 
       document.documentElement.setAttribute("data-theme", localStorage.getItem(STORAGE_THEME_KEY) || "dark");
+      syncSessionUi();
+      const initialHash = norm(window.location.hash.replace(/^#/, ""));
+      setView(initialHash === "admin" || initialHash === "agente" ? initialHash : "cliente", false);
       loadInventory();
     })();
   </script>
 </body>
 </html>
-```[cite: 7]
