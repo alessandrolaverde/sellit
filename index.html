@@ -552,12 +552,14 @@
       "use strict";
       const PAGE_SIZE = 15;
       const CLIENT_WA_NUMBER = "584144313935";
-      const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbxVjHZTCPRVHBqQpeBl5PxhPKii_gbjc9UBnSjNKFk8rJQ-V-5Az4KAozvYw8MNe3aR_w/exec";
+      const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbymbGoGDGfQTMqQc5yjvFApKsJosXTnRafPl66BnDjpjJhnpg7euh-DuOdiC0ivEy0tKQ/exec";
       const STORAGE_API_KEY = "SELLIT_API_URL";
       const STORAGE_FAV_KEY = "SELLIT_FAVORITOS";
       const STORAGE_SESSION_KEY = "SELLIT_SESSION_V2";
       const STORAGE_AGENTS_KEY = "SELLIT_AGENTES_DB_V1";
       const STORAGE_THEME_KEY = "SELLIT_THEME";
+      const STORAGE_INV_CACHE_KEY = "SELLIT_INV_CACHE_V1";
+      const INV_CACHE_TTL_MS = 1000 * 60 * 15;
 
       const USE_EXTERNAL_ROLE_FILES = false;
       const ADMIN_SHEET_URL = "admin.html";
@@ -573,9 +575,17 @@
       let onlyFeatured = false;
       let isRegisterMode = false;
       let activeView = "cliente";
+      let isLoadingInventory = false;
 
       const el = (id) => document.getElementById(id);
-      const getApiUrl = () => (localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API_URL).trim() || DEFAULT_API_URL;
+      const getApiUrl = () => {
+        const stored = (localStorage.getItem(STORAGE_API_KEY) || "").trim();
+        if (!stored || stored.includes("AKfycbxVjHZTCPRVHBqQpeBl5PxhPKii_gbjc9UBnSjNKFk8rJQ-V-5Az4KAozvYw8MNe3aR_w")) {
+          localStorage.setItem(STORAGE_API_KEY, DEFAULT_API_URL);
+          return DEFAULT_API_URL;
+        }
+        return stored;
+      };
       const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
       const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const toNum = (v) => { const n = Number(String(v ?? "").replace(/[^0-9.-]/g, "")); return Number.isFinite(n) ? n : 0; };
@@ -616,6 +626,22 @@
         { key: "terreno", label: "Terrenos" },
         { key: "parcela", label: "Parcelas" }
       ];
+
+      function readInventoryCache_() {
+        try {
+          const raw = localStorage.getItem(STORAGE_INV_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed?.items) || !parsed.items.length) return null;
+          return parsed;
+        } catch (_) { return null; }
+      }
+
+      function writeInventoryCache_(items) {
+        try {
+          localStorage.setItem(STORAGE_INV_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items }));
+        } catch (_) {}
+      }
 
       function getSession() {
         try {
@@ -1218,53 +1244,100 @@
         }).join("") : '<tr><td colspan="3" style="color:var(--muted);">Sin datos suficientes</td></tr>';
       }
 
-      function fetchWithTimeout(url, opts, timeoutMs = 12000) {
+      function fetchWithTimeout(url, opts, timeoutMs = 15000) {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
         return fetch(url, { ...(opts || {}), signal: ctrl ? ctrl.signal : undefined }).finally(() => { if (timer) clearTimeout(timer); });
       }
 
-      async function loadInventory() {
+      async function loadInventory(opts = {}) {
+        const forceRefresh = Boolean(opts.force);
+        if (isLoadingInventory) return;
+
+        const cached = readInventoryCache_();
+        if (cached && !allRows.length) {
+          allRows = cached.items;
+          populateLocations();
+          applyFilters(true);
+          renderComparativa();
+          renderRolePanels();
+          const fresh = Date.now() - Number(cached.savedAt || 0) < INV_CACHE_TTL_MS;
+          if (fresh && !forceRefresh) {
+            el("counterText").textContent = `Mostrando ${filteredRows.length} registros (en caché)`;
+            return;
+          }
+        }
+
+        isLoadingInventory = true;
+        const btnRefresh = el("btnRefresh");
+        const btnAdminRefresh = el("btnAdminRefresh");
+        if (btnRefresh) btnRefresh.disabled = true;
+        if (btnAdminRefresh) btnAdminRefresh.disabled = true;
+
         const baseUrl = getApiUrl();
         const sep = baseUrl.includes("?") ? "&" : "?";
-        const pageSize = 500;
+        const pageSize = 1000;
         const seen = new Set();
         const merged = [];
+        let prevSig = "";
 
-        el("counterText").textContent = "Cargando registros…";
+        if (!allRows.length) {
+          el("counterText").textContent = "Cargando registros…";
+        }
+
         try {
-          let offset = 0, page = 1;
-          while (page <= 40) {
-            const url = `${baseUrl}${sep}offset=${offset}&page=${page}&limit=${pageSize}&_t=${Date.now()}`;
-            const res = await fetchWithTimeout(url, { cache: "no-store" }, 12000);
+          let offset = 0;
+          let page = 1;
+
+          while (page <= 15) {
+            const cacheFlag = forceRefresh && page === 1 ? "&nocache=1&force=1" : "";
+            const url = `${baseUrl}${sep}offset=${offset}&page=${page}&limit=${pageSize}${cacheFlag}`;
+            const res = await fetchWithTimeout(url, { cache: "no-store" }, 15000);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const items = Array.isArray(data) ? data : (data.items || data.rows || data.data || []);
             if (!items.length) break;
 
+            const sig = `${items.length}:${rowFingerprint(items[0])}:${rowFingerprint(items[items.length - 1])}`;
+            if (sig === prevSig) break;
+            prevSig = sig;
+
             let added = 0;
             for (const it of items) {
               const key = rowFingerprint(it);
-              if (!seen.has(key)) { seen.add(key); merged.push(it); added++; }
+              if (!seen.has(key)) {
+                seen.add(key);
+                merged.push(it);
+                added++;
+              }
             }
-            el("counterText").textContent = `Cargando registros… (${merged.length})`;
+
+            el("counterText").textContent = `Actualizando registros… (${merged.length})`;
             if (items.length < pageSize || added === 0) break;
+
             offset += items.length;
             page += 1;
           }
 
-          allRows = merged;
-          populateLocations();
-          applyFilters(true);
-          renderComparativa();
-          renderRolePanels();
-        } catch (err) {
           if (merged.length) {
-            allRows = merged; populateLocations(); applyFilters(true); renderComparativa(); renderRolePanels();
-          } else {
+            allRows = merged;
+            writeInventoryCache_(merged);
+            populateLocations();
+            applyFilters(true);
+            renderComparativa();
+            renderRolePanels();
+          }
+        } catch (err) {
+          if (!allRows.length) {
             el("counterText").textContent = "Error cargando inventario";
             el("cardsGrid").innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
+          } else {
+            el("counterText").textContent = `Mostrando ${allRows.length} registros (sin conexión nueva)`;
           }
+        } finally {
+          isLoadingInventory = false;
+          if (btnRefresh) btnRefresh.disabled = false;
+          if (btnAdminRefresh) btnAdminRefresh.disabled = false;
         }
       }
 
@@ -1298,7 +1371,7 @@
 
       document.querySelectorAll(".nav-tab").forEach((btn) => btn.addEventListener("click", () => setView(btn.getAttribute("data-view"), true)));
       el("adminTipoFilter")?.addEventListener("change", renderRolePanels);
-      el("btnAdminRefresh").addEventListener("click", () => { loadInventory(); syncAgentsFromBackend(); });
+      el("btnAdminRefresh").addEventListener("click", () => { loadInventory({ force: true }); syncAgentsFromBackend(); });
       el("btnAdminGoCliente").addEventListener("click", () => setView("cliente", true));
       el("btnAgenteGoCliente").addEventListener("click", () => setView("cliente", true));
       el("adminAgentSearch")?.addEventListener("input", renderAdminAgentsTable);
@@ -1413,7 +1486,7 @@
       );
       el("filterSearch").addEventListener("input", () => applyFilters(true));
       el("compZoneFilter").addEventListener("input", renderComparativa);
-      el("btnRefresh").addEventListener("click", loadInventory);
+      el("btnRefresh").addEventListener("click", () => loadInventory({ force: true }));
       el("btnClear").addEventListener("click", () => {
         ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = ""));
         el("chkInventario").checked = true; el("chkFavoritos").checked = false;
