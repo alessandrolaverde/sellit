@@ -673,7 +673,7 @@
 
       const STORAGE_API_KEY = "SELLIT_API_URL";
       const STORAGE_API_VER_KEY = "SELLIT_API_VER";
-      const API_VERSION = "2027-01-01-bep20-binance";
+      const API_VERSION = "2027-01-01-akfycbymb-exec";
       const STORAGE_FAV_KEY = "SELLIT_FAVORITOS";
       const STORAGE_SESSION_KEY = "SELLIT_SESSION_V2";
       const STORAGE_AGENTS_KEY = "SELLIT_AGENTES_DB_V1";
@@ -724,7 +724,7 @@
 
         const stored = (localStorage.getItem(STORAGE_API_KEY) || "").trim();
         const ver = localStorage.getItem(STORAGE_API_VER_KEY);
-        if (ver !== API_VERSION || !/^https:\/\/script\.google\.com\/macros\/s\//i.test(stored)) {
+        if (ver !== API_VERSION || stored !== DEFAULT_API_URL) {
           localStorage.setItem(STORAGE_API_KEY, DEFAULT_API_URL);
           localStorage.setItem(STORAGE_API_VER_KEY, API_VERSION);
           return DEFAULT_API_URL;
@@ -732,7 +732,7 @@
         return stored;
       };
 
-      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
       const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const toNum = (v) => { const n = Number(String(v ?? "").replace(/[^0-9.-]/g, "")); return Number.isFinite(n) ? n : 0; };
       const fmtUsd = (n) => { const num = Number(n); if (!isFinite(num) || num <= 0) return "Consultar"; return num < 100 ? "$" + num.toFixed(1) : "$" + Math.round(num).toLocaleString("en-US"); };
