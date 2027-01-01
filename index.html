@@ -143,12 +143,12 @@
     .range-box { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
     .range-box input { width: 104px; padding: 7px 9px; font-size: 12.5px; }
 
-    .map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px 16px; box-shadow: var(--shadow-card); margin-bottom: 18px; }
+    .map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px 16px; box-shadow: var(--shadow-card); margin-top: 16px; margin-bottom: 18px; }
     .map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
     .map-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .map-title { font-size: 13.5px; font-weight: 850; color: var(--ink); }
     .map-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .inventory-map { width: 100%; height: 300px; border-radius: 12px; border: 1px solid var(--line-strong); overflow: hidden; background: var(--surface-2); z-index: 1; }
+    #inventoryMap { width: 100%; height: 300px; border-radius: 12px; border: 1px solid var(--line-strong); overflow: hidden; background: var(--surface-2); z-index: 1; }
     .map-pin { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px; background: #0284c7; color: #fff; font-size: 11.5px; font-weight: 900; border: 2px solid #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); transform: translate(-50%, -50%); white-space: nowrap; }
     .map-pin.is-active { background: #f59e0b; color: #111827; }
 
@@ -290,7 +290,6 @@
     </div>
   </header>
 
-  <!-- HOJA 1: CLIENTE (Solo Inventario y Favoritos, sin mapa) -->
   <main id="viewCliente" class="shell is-hidden">
     <section>
       <div class="hero-row">
@@ -337,6 +336,7 @@
         <div class="filter-foot">
           <div class="toggle-group">
             <label id="lblInventario"><input id="chkInventario" type="checkbox" checked /> <span id="txtInventario">Inventario (0)</span></label>
+            <label id="lblRequerimientos"><input id="chkRequerimientos" type="checkbox" /> <span id="txtRequerimientos">Requerimientos (0)</span></label>
             <label id="lblFavoritos"><input id="chkFavoritos" type="checkbox" /> <span id="txtFavoritos">Favoritos (0)</span></label>
           </div>
           <div class="ranges-wrap">
@@ -400,7 +400,6 @@
     </aside>
   </main>
 
-  <!-- HOJA 2: ADMINISTRADOR (Inventario, Requerimientos, Favoritos + Mapa) -->
   <main id="viewAdmin" class="shell single-col is-hidden">
     <section class="panel-card">
       <div class="panel-head">
@@ -433,22 +432,11 @@
       </div>
 
       <div class="panel-kpis">
+        <div class="kpi"><div class="kpi-k">Total registros</div><div id="admTotal" class="kpi-v">—</div><div class="kpi-s">Base consolidada</div></div>
         <div class="kpi"><div class="kpi-k">Inventario</div><div id="admInv" class="kpi-v">—</div><div class="kpi-s">Fichas activas</div></div>
         <div class="kpi"><div class="kpi-k">Requerimientos</div><div id="admReq" class="kpi-v">—</div><div class="kpi-s">Solicitudes captación</div></div>
-        <div class="kpi"><div class="kpi-k">Favoritos</div><div id="admFav" class="kpi-v">—</div><div class="kpi-s">En este navegador</div></div>
         <div class="kpi"><div class="kpi-k">Destacados</div><div id="admFeat" class="kpi-v">—</div><div class="kpi-s">Selección VIP/PRO</div></div>
       </div>
-
-      <section class="map-panel" aria-label="Mapa de propiedades · Administrador">
-        <div class="map-head">
-          <div class="map-title-wrap">
-            <span class="map-title">Mapa de propiedades · Admin</span>
-            <span id="mapSummaryAdmin" class="map-sub">Haz clic en una zona para filtrar</span>
-          </div>
-          <button id="btnClearMapZoneAdmin" class="btn is-hidden" type="button">Quitar filtro de mapa</button>
-        </div>
-        <div id="inventoryMapAdmin" class="inventory-map"></div>
-      </section>
 
       <div class="panel-grid-2">
         <div class="panel-box">
@@ -519,7 +507,6 @@
     </section>
   </main>
 
-  <!-- HOJA 3: AGENTES (Inventario, Requerimientos, Favoritos + Mapa + Suscripción) -->
   <main id="viewAgente" class="shell single-col">
     <section class="panel-card">
       <div class="panel-head">
@@ -538,17 +525,6 @@
         <div class="kpi"><div class="kpi-k">Favoritos guardados</div><div id="agtFav" class="kpi-v">—</div><div class="kpi-s">En este navegador</div></div>
         <div class="kpi"><div class="kpi-k">Estado plan</div><div id="agtPlanStatus" class="kpi-v" style="font-size:14px;">Prueba 7d</div><div id="agtPlanExpiry" class="kpi-s">Sin pago aún</div></div>
       </div>
-
-      <section class="map-panel" aria-label="Mapa de propiedades · Agentes">
-        <div class="map-head">
-          <div class="map-title-wrap">
-            <span class="map-title">Mapa de propiedades · Agentes</span>
-            <span id="mapSummaryAgente" class="map-sub">Haz clic en una zona para filtrar</span>
-          </div>
-          <button id="btnClearMapZoneAgente" class="btn is-hidden" type="button">Quitar filtro de mapa</button>
-        </div>
-        <div id="inventoryMapAgente" class="inventory-map"></div>
-      </section>
 
       <div class="panel-grid-2" style="margin-bottom:16px;">
         <div class="panel-box">
@@ -615,6 +591,17 @@
           </table>
         </div>
       </div>
+
+      <section id="mapPanel" class="map-panel" aria-label="Mapa de propiedades">
+        <div class="map-head">
+          <div class="map-title-wrap">
+            <span class="map-title">Mapa de propiedades</span>
+            <span id="mapSummary" class="map-sub">Haz clic en una zona para filtrar</span>
+          </div>
+          <button id="btnClearMapZone" class="btn is-hidden" type="button">Quitar filtro de mapa</button>
+        </div>
+        <div id="inventoryMap"></div>
+      </section>
 
       <section id="agentReceiptCard" class="receipt-card is-hidden" aria-label="Mi recibo de suscripción">
         <div class="receipt-badge">Suscripción activa · 30 días</div>
@@ -719,7 +706,8 @@
       let isRegisterMode = false;
       let activeView = "agente";
       let isLoadingInventory = false;
-      const maps = {};
+      let mapInstance = null;
+      let mapMarkersLayer = null;
 
       const el = (id) => document.getElementById(id);
 
@@ -920,8 +908,8 @@
           if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
         }
         renderRolePanels();
-        if (target === "admin" || target === "agente") {
-          setTimeout(() => renderMapForRole(target), 40);
+        if (target === "agente") {
+          setTimeout(() => { ensureMap(); renderMapMarkers(); }, 40);
         }
         if (target === "admin") syncAgentsFromBackend();
       }
@@ -982,13 +970,20 @@
         return tipo ? rx.test(tipo) : rx.test(desc);
       }
       function matchesCurrentFilters(r, opts = {}) {
-        if (isRequirementRow(r) || isNoiseRow(r)) return false;
+        const isReq = isRequirementRow(r);
+        if (isNoiseRow(r)) return false;
         if (!opts.ignoreFeatured && onlyFeatured && !isFeaturedRow(r)) return false;
         const tipoVal = el("filterTipo").value, searchQ = norm(el("filterSearch").value), opQ = norm(el("filterOp").value);
-        const ubiVal = el("filterUbicacion").value, showInv = Boolean(el("chkInventario")?.checked), onlyFavs = Boolean(el("chkFavoritos")?.checked);
+        const ubiVal = el("filterUbicacion").value, showInv = Boolean(el("chkInventario")?.checked), showReq = Boolean(el("chkRequerimientos")?.checked), onlyFavs = Boolean(el("chkFavoritos")?.checked);
         const minUsd = el("filterMinUsd").value !== "" ? toNum(el("filterMinUsd").value) : null, maxUsd = el("filterMaxUsd").value !== "" ? toNum(el("filterMaxUsd").value) : null;
         const minM2 = el("filterMinM2").value !== "" ? toNum(el("filterMinM2").value) : null, maxM2 = el("filterMaxM2").value !== "" ? toNum(el("filterMaxM2").value) : null;
-        if (!opts.ignoreFavs) { if (onlyFavs && !isFavoriteRow(r)) return false; if (!onlyFavs && !showInv) return false; }
+        if (!opts.ignoreFavs) {
+          if (onlyFavs && !isFavoriteRow(r)) return false;
+          if (!onlyFavs) {
+            if (isReq && !showReq) return false;
+            if (!isReq && !showInv) return false;
+          }
+        }
         if (tipoVal && !matchTipoExacto(r, tipoVal)) return false;
         if (opQ && !norm(r.Operacion).includes(opQ)) return false;
         const macroZone = normalizeMacroZone(r);
@@ -1006,28 +1001,23 @@
 
       function updateCounts() {
         const invRows = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
+        const reqRows = allRows.filter((r) => isRequirementRow(r) && !isNoiseRow(r));
         if (el("txtInventario")) el("txtInventario").textContent = `Inventario (${invRows.length})`;
-        if (el("txtFavoritos")) el("txtFavoritos").textContent = `Favoritos (${invRows.filter((r) => isFavoriteRow(r)).length})`;
+        if (el("txtRequerimientos")) el("txtRequerimientos").textContent = `Requerimientos (${reqRows.length})`;
+        if (el("txtFavoritos")) el("txtFavoritos").textContent = `Favoritos (${allRows.filter((r) => !isNoiseRow(r) && isFavoriteRow(r)).length})`;
       }
 
-      function ensureMap(roleKey) {
-        const containerId = roleKey === "admin" ? "inventoryMapAdmin" : "inventoryMapAgente";
-        const container = el(containerId);
-        if (!container || typeof L === "undefined") return null;
-        if (!maps[roleKey]) {
-          const map = L.map(containerId, { center: [10.215, -68.005], zoom: 11, scrollWheelZoom: false });
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(map);
-          const layer = L.layerGroup().addTo(map);
-          maps[roleKey] = { map, layer };
-        }
-        return maps[roleKey];
+      function ensureMap() {
+        if (mapInstance || typeof L === "undefined" || !el("inventoryMap")) return;
+        mapInstance = L.map("inventoryMap", { center: [10.215, -68.005], zoom: 11, scrollWheelZoom: false });
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(mapInstance);
+        mapMarkersLayer = L.layerGroup().addTo(mapInstance);
       }
 
-      function renderMapForRole(roleKey) {
-        const entry = ensureMap(roleKey);
-        if (!entry) return;
-        const { map, layer } = entry;
-        layer.clearLayers();
+      function renderMapMarkers() {
+        ensureMap();
+        if (!mapInstance || !mapMarkersLayer) return;
+        mapMarkersLayer.clearLayers();
 
         const baseRows = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
         const counts = new Map();
@@ -1037,12 +1027,10 @@
           counts.set(z, (counts.get(z) || 0) + 1);
         }
 
-        const suffix = roleKey === "admin" ? "Admin" : "Agente";
-        const btnClear = el(`btnClearMapZone${suffix}`);
-        const summary = el(`mapSummary${suffix}`);
-        if (btnClear) btnClear.classList.toggle("is-hidden", !selectedCompZone);
-        if (summary) {
-          summary.textContent = selectedCompZone
+        const btnClearMap = el("btnClearMapZone");
+        if (btnClearMap) btnClearMap.classList.toggle("is-hidden", !selectedCompZone);
+        if (el("mapSummary")) {
+          el("mapSummary").textContent = selectedCompZone
             ? `Filtrado por zona: ${selectedCompZone}`
             : `${baseRows.length} propiedades en ${counts.size} zonas · Haz clic en un pin`;
         }
@@ -1066,13 +1054,13 @@
             applyFilters(true);
             renderComparativa();
           });
-          marker.addTo(layer);
+          marker.addTo(mapMarkersLayer);
         }
 
         if (bounds.length > 1 && !selectedCompZone) {
-          map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 });
+          mapInstance.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 });
         }
-        map.invalidateSize();
+        mapInstance.invalidateSize();
       }
 
       function applyFilters(resetPage = true) {
@@ -1082,8 +1070,7 @@
         if (resetPage) currentPage = 1;
         const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
-        renderFeatured(); renderCards(); renderPager(totalPages);
-        if (activeView === "admin" || activeView === "agente") renderMapForRole(activeView);
+        renderFeatured(); renderCards(); renderPager(totalPages); renderMapMarkers();
       }
 
       function renderAdminAgentsTable() {
@@ -1156,9 +1143,9 @@
           }
         }
 
+        el("admTotal").textContent = String(baseRows.length);
         el("admInv").textContent = String(invRows.length);
         el("admReq").textContent = String(reqRows.length);
-        el("admFav").textContent = String(favCount);
         el("admFeat").textContent = String(featRows.length);
 
         const zoneCounts = new Map();
@@ -1185,7 +1172,7 @@
 
       function cardHtml(r, rowIndex, isFeaturedCard = false) {
         const id = String(r.ID || "").trim(), fp = rowFingerprint(r), primaryFavKey = id || fp;
-        const toneCls = toneClassForRow(r), cat = String(r.Categoria || "INVENTARIO").toUpperCase();
+        const toneCls = toneClassForRow(r), cat = String(r.Categoria || (isRequirementRow(r) ? "REQUERIMIENTO" : "INVENTARIO")).toUpperCase();
         const op = String(r.Operacion || "Venta").trim(), opCls = norm(op).includes("alquiler") ? "alquiler" : "";
         const tipo = cleanTipoLabel(r.Tipo_Inmueble), zona = resolveCardLocation(r);
         const gallery = extractGalleryUrls(r), img = gallery[0] || normalizeImageUrl(r.Imagen_URL), imgFallback = fallbackImageUrl(r.Imagen_URL);
@@ -1355,13 +1342,16 @@
         }
       }
 
-      const chkInv = el("chkInventario"), chkFav = el("chkFavoritos");
-      if (chkInv) chkInv.addEventListener("change", () => { if (chkInv.checked && chkFav?.checked) chkFav.checked = false; applyFilters(true); });
+      const chkInv = el("chkInventario"), chkReq = el("chkRequerimientos"), chkFav = el("chkFavoritos");
+      if (chkInv) chkInv.addEventListener("change", () => { if (chkFav?.checked) chkFav.checked = false; if (!chkInv.checked && !chkReq?.checked && chkReq) chkReq.checked = true; applyFilters(true); });
+      if (chkReq) chkReq.addEventListener("change", () => { if (chkFav?.checked) chkFav.checked = false; if (!chkInv?.checked && !chkReq.checked && chkInv) chkInv.checked = true; applyFilters(true); });
       if (chkFav) chkFav.addEventListener("change", () => { if (chkFav.checked && chkInv) chkInv.checked = false; if (!chkFav.checked && chkInv && !chkInv.checked) chkInv.checked = true; applyFilters(true); });
 
-      const clearMapZone = () => { selectedCompZone = ""; applyFilters(true); renderComparativa(); };
-      el("btnClearMapZoneAdmin")?.addEventListener("click", clearMapZone);
-      el("btnClearMapZoneAgente")?.addEventListener("click", clearMapZone);
+      el("btnClearMapZone")?.addEventListener("click", () => {
+        selectedCompZone = "";
+        applyFilters(true);
+        renderComparativa();
+      });
 
       function setAuthMode(register) {
         isRegisterMode = Boolean(register);
@@ -1502,7 +1492,7 @@
       el("filterSearch").addEventListener("input", () => applyFilters(true));
       el("compZoneFilter").addEventListener("input", renderComparativa);
       el("btnRefresh").addEventListener("click", () => loadInventory({ force: true }));
-      el("btnClear").addEventListener("click", () => { ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = "")); el("chkInventario").checked = true; el("chkFavoritos").checked = false; selectedCompZone = ""; onlyFeatured = false; el("btnFeaturedFilter").classList.remove("is-active"); applyFilters(true); renderComparativa(); });
+      el("btnClear").addEventListener("click", () => { ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = "")); el("chkInventario").checked = true; if (el("chkRequerimientos")) el("chkRequerimientos").checked = false; el("chkFavoritos").checked = false; selectedCompZone = ""; onlyFeatured = false; el("btnFeaturedFilter").classList.remove("is-active"); applyFilters(true); renderComparativa(); });
       el("btnFeaturedPrev").addEventListener("click", () => el("featuredTrack").scrollBy({ left: -920, behavior: "smooth" }));
       el("btnFeaturedNext").addEventListener("click", () => el("featuredTrack").scrollBy({ left: 920, behavior: "smooth" }));
       el("btnCloseDetail").addEventListener("click", () => el("detailModal").classList.remove("open"));
