@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SELLit · Inventario y Comparativa</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
       --bg: #070d1a;
@@ -142,6 +143,15 @@
     .range-box { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
     .range-box input { width: 104px; padding: 7px 9px; font-size: 12.5px; }
 
+    .map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px 16px; box-shadow: var(--shadow-card); margin-bottom: 18px; }
+    .map-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .map-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .map-title { font-size: 13.5px; font-weight: 850; color: var(--ink); }
+    .map-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .inventory-map { width: 100%; height: 300px; border-radius: 12px; border: 1px solid var(--line-strong); overflow: hidden; background: var(--surface-2); z-index: 1; }
+    .map-pin { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px; background: #0284c7; color: #fff; font-size: 11.5px; font-weight: 900; border: 2px solid #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); transform: translate(-50%, -50%); white-space: nowrap; }
+    .map-pin.is-active { background: #f59e0b; color: #111827; }
+
     .featured-band { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px 16px 16px; box-shadow: var(--shadow-card); }
     .featured-band.is-empty { display: none; }
     .featured-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -267,7 +277,6 @@
 
       <div id="roleTabs" class="nav-tabs is-empty" role="tablist" aria-label="Paneles de rol SELLit">
         <button id="tabAdmin" class="nav-tab is-hidden" data-view="admin" type="button">2. Admin</button>
-        <button id="tabAgente" class="nav-tab is-hidden" data-view="agente" type="button">3. Agentes</button>
       </div>
 
       <div class="top-actions">
@@ -281,8 +290,8 @@
     </div>
   </header>
 
-  <!-- HOJA 1: INVENTARIO -->
-  <main id="viewCliente" class="shell">
+  <!-- HOJA 1: CLIENTE (Solo Inventario y Favoritos, sin mapa) -->
+  <main id="viewCliente" class="shell is-hidden">
     <section>
       <div class="hero-row">
         <h1>Inventario</h1>
@@ -391,7 +400,7 @@
     </aside>
   </main>
 
-  <!-- HOJA 2: ADMIN -->
+  <!-- HOJA 2: ADMINISTRADOR (Inventario, Requerimientos, Favoritos + Mapa) -->
   <main id="viewAdmin" class="shell single-col is-hidden">
     <section class="panel-card">
       <div class="panel-head">
@@ -424,11 +433,22 @@
       </div>
 
       <div class="panel-kpis">
-        <div class="kpi"><div class="kpi-k">Total registros</div><div id="admTotal" class="kpi-v">—</div><div class="kpi-s">Base consolidada</div></div>
         <div class="kpi"><div class="kpi-k">Inventario</div><div id="admInv" class="kpi-v">—</div><div class="kpi-s">Fichas activas</div></div>
         <div class="kpi"><div class="kpi-k">Requerimientos</div><div id="admReq" class="kpi-v">—</div><div class="kpi-s">Solicitudes captación</div></div>
+        <div class="kpi"><div class="kpi-k">Favoritos</div><div id="admFav" class="kpi-v">—</div><div class="kpi-s">En este navegador</div></div>
         <div class="kpi"><div class="kpi-k">Destacados</div><div id="admFeat" class="kpi-v">—</div><div class="kpi-s">Selección VIP/PRO</div></div>
       </div>
+
+      <section class="map-panel" aria-label="Mapa de propiedades · Administrador">
+        <div class="map-head">
+          <div class="map-title-wrap">
+            <span class="map-title">Mapa de propiedades · Admin</span>
+            <span id="mapSummaryAdmin" class="map-sub">Haz clic en una zona para filtrar</span>
+          </div>
+          <button id="btnClearMapZoneAdmin" class="btn is-hidden" type="button">Quitar filtro de mapa</button>
+        </div>
+        <div id="inventoryMapAdmin" class="inventory-map"></div>
+      </section>
 
       <div class="panel-grid-2">
         <div class="panel-box">
@@ -452,7 +472,7 @@
       <div class="panel-box" style="margin-top:18px;">
         <div class="panel-head" style="margin-bottom:12px;">
           <div>
-            <h3 style="margin:0;font-size:16px;">Directorio y Validación de Pagos BEP-20</h3>
+            <h3 style="margin:0;font-size:16px;">Directorio y Validación de Pagos BEP-20 / Binance</h3>
             <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">Aprueba pagos de 1 USDT (prueba) o 30 días para emitir recibo en pantalla y correo automático.</p>
           </div>
           <input id="adminAgentSearch" type="search" placeholder="Buscar nombre, correo, agencia o TxHash…" style="min-width:240px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;" />
@@ -499,8 +519,8 @@
     </section>
   </main>
 
-  <!-- HOJA 3: PORTAL (SIN RÓTULO DE AGENTE) -->
-  <main id="viewAgente" class="shell single-col is-hidden">
+  <!-- HOJA 3: AGENTES (Inventario, Requerimientos, Favoritos + Mapa + Suscripción) -->
+  <main id="viewAgente" class="shell single-col">
     <section class="panel-card">
       <div class="panel-head">
         <div>
@@ -519,9 +539,20 @@
         <div class="kpi"><div class="kpi-k">Estado plan</div><div id="agtPlanStatus" class="kpi-v" style="font-size:14px;">Prueba 7d</div><div id="agtPlanExpiry" class="kpi-s">Sin pago aún</div></div>
       </div>
 
+      <section class="map-panel" aria-label="Mapa de propiedades · Agentes">
+        <div class="map-head">
+          <div class="map-title-wrap">
+            <span class="map-title">Mapa de propiedades · Agentes</span>
+            <span id="mapSummaryAgente" class="map-sub">Haz clic en una zona para filtrar</span>
+          </div>
+          <button id="btnClearMapZoneAgente" class="btn is-hidden" type="button">Quitar filtro de mapa</button>
+        </div>
+        <div id="inventoryMapAgente" class="inventory-map"></div>
+      </section>
+
       <div class="panel-grid-2" style="margin-bottom:16px;">
         <div class="panel-box">
-          <h3>Pago de Suscripción · BSC (BEP-20)</h3>
+          <h3>Pago de Suscripción · BSC (BEP-20) &amp; Binance</h3>
           <div class="bep-box">
             <div class="qr-frame">
               <img id="bep20QrImg" src="" alt="QR Depósito USDT BEP-20" onerror="this.style.display='none';document.getElementById('qrFallbackText').style.display='block';" />
@@ -541,13 +572,28 @@
             </div>
           </div>
 
+          <div class="panel-box" style="margin-top:12px;border-color:rgba(245,158,11,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <h3 style="margin:0;">Binance Pay / Transferencia Binance (BEP-20)</h3>
+              <span class="featured-badge">Binance · Hoja 3</span>
+            </div>
+            <p style="margin:6px 0 8px;font-size:12.5px;color:var(--muted);">
+              Envía USDT por <strong>Binance</strong> seleccionando red <strong>BNB Smart Chain (BEP-20)</strong> hacia la dirección indicada y pega el TxHash o ID de orden de Binance en el formulario.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnUseBinanceTx" class="btn btn-gold" type="button">Usar formato Binance</button>
+              <button id="btnCopyBinanceInfo" class="btn" type="button">Copiar datos Binance</button>
+              <button id="btnBinance30d" class="btn" type="button">Monto 30d (USDT)</button>
+            </div>
+          </div>
+
           <form id="bep20PaymentForm" style="margin-top:14px;">
             <div class="field">
               <label for="payEmail">Correo para recibo formal</label>
               <input id="payEmail" type="email" placeholder="ejemplo@correo.com" />
             </div>
             <div class="field">
-              <label for="payTxHash">Hash de transacción (TxHash BEP-20)</label>
+              <label for="payTxHash">Hash de transacción (TxHash BEP-20 / Binance)</label>
               <input id="payTxHash" type="text" placeholder="0x..." required />
             </div>
             <div class="field">
@@ -586,7 +632,6 @@
     <p>&copy; 2027 SELLit · Alessandro Laverde — Ing. Civil / Analista Financiero / Agente Inmobiliario.</p>
   </footer>
 
-  <!-- Auth Modal -->
   <div id="authModal" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal">
       <button id="btnCloseAuth" class="modal-close" type="button" aria-label="Cerrar">✕</button>
@@ -605,7 +650,7 @@
             <div class="field"><label for="regEdad">Edad</label><input id="regEdad" type="number" min="18" max="99" placeholder="Ej: 35" /></div>
             <div class="field"><label for="regFechaNac">Fecha de nacimiento</label><input id="regFechaNac" type="date" /></div>
           </div>
-          <div class="field"><label for="regPago">Nota de pago (opcional)</label><input id="regPago" type="text" placeholder="Prueba 7 días / 1 USDT BEP-20" /></div>
+          <div class="field"><label for="regPago">Nota de pago (opcional)</label><input id="regPago" type="text" placeholder="Prueba 7 días / 1 USDT BEP-20 / Binance" /></div>
         </div>
         <div class="field"><label for="authUser">Correo o usuario</label><input id="authUser" type="text" autocomplete="username" /></div>
         <div class="field"><label for="authPass">Contraseña</label><input id="authPass" type="password" autocomplete="current-password" /></div>
@@ -619,7 +664,6 @@
     </div>
   </div>
 
-  <!-- Detalle -->
   <div id="detailModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-wide">
       <button id="btnCloseDetail" class="modal-close" type="button">✕</button>
@@ -627,6 +671,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     (function () {
       "use strict";
@@ -641,13 +686,27 @@
 
       const STORAGE_API_KEY = "SELLIT_API_URL";
       const STORAGE_API_VER_KEY = "SELLIT_API_VER";
-      const API_VERSION = "2027-01-01-bep20-final";
+      const API_VERSION = "2027-01-01-bep20-binance";
       const STORAGE_FAV_KEY = "SELLIT_FAVORITOS";
       const STORAGE_SESSION_KEY = "SELLIT_SESSION_V2";
       const STORAGE_AGENTS_KEY = "SELLIT_AGENTES_DB_V1";
       const STORAGE_RECEIPTS_KEY = "SELLIT_RECIBOS_V1";
       const STORAGE_THEME_KEY = "SELLIT_THEME";
       const STORAGE_INV_CACHE_KEY = "SELLIT_INV_CACHE_V1";
+
+      const ZONE_COORDS = {
+        "Naguanagua": [10.255, -68.015],
+        "Valencia Norte": [10.215, -68.008],
+        "San Diego": [10.254, -67.953],
+        "Zona Ind. Castillito": [10.232, -67.968],
+        "Zona Ind. Valencia": [10.184, -68.016],
+        "Guacara": [10.228, -67.877],
+        "Los Guayos": [10.185, -67.943],
+        "Tocuyito / Libertador": [10.114, -68.075],
+        "Puerto Cabello": [10.473, -68.012],
+        "Eje ARC": [10.195, -67.905],
+        "Valencia (Otros)": [10.162, -68.007]
+      };
 
       let allRows = [];
       let filteredRows = [];
@@ -658,8 +717,9 @@
       let selectedCompZone = "";
       let onlyFeatured = false;
       let isRegisterMode = false;
-      let activeView = "cliente";
+      let activeView = "agente";
       let isLoadingInventory = false;
+      const maps = {};
 
       const el = (id) => document.getElementById(id);
 
@@ -684,7 +744,7 @@
         return stored;
       };
 
-      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
       const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const toNum = (v) => { const n = Number(String(v ?? "").replace(/[^0-9.-]/g, "")); return Number.isFinite(n) ? n : 0; };
       const fmtUsd = (n) => { const num = Number(n); if (!isFinite(num) || num <= 0) return "Consultar"; return num < 100 ? "$" + num.toFixed(1) : "$" + Math.round(num).toLocaleString("en-US"); };
@@ -759,7 +819,7 @@
           <div class="receipt-item"><small>Monto / Red</small><strong>${esc(r.amountUsdt || 1)} ${esc(r.asset || "USDT")} · ${esc(r.network || "BSC (BEP-20)")}</strong></div>
           <div class="receipt-item"><small>Inicio de vigencia</small><strong>${esc(r.activatedAt || "Hoy")} (VET)</strong></div>
           <div class="receipt-item"><small>Vencimiento (+30 días)</small><strong>${esc(r.expiresAt || "—")} (VET)</strong></div>
-          <div class="receipt-item" style="grid-column:1 / -1;"><small>TxHash</small><strong style="font-family:monospace;font-size:11.5px;">${esc(r.txHash || "Pendiente / Manual")}</strong></div>
+          <div class="receipt-item" style="grid-column:1 / -1;"><small>TxHash / Referencia</small><strong style="font-family:monospace;font-size:11.5px;">${esc(r.txHash || "Pendiente / Manual")}</strong></div>
         `;
         card.classList.remove("is-hidden");
       }
@@ -833,13 +893,12 @@
       function syncSessionUi() {
         const s = getSession();
         const role = s ? normalizeRole(s.rol) : "cliente";
-        const badge = el("sessionBadge"), btnLogin = el("btnOpenLogin"), btnRegister = el("btnOpenRegister"), btnLogout = el("btnLogout"), roleTabs = el("roleTabs"), tabAdmin = el("tabAdmin"), tabAgente = el("tabAgente");
-        tabAdmin.classList.add("is-hidden"); tabAgente.classList.add("is-hidden"); roleTabs.classList.add("is-empty");
+        const badge = el("sessionBadge"), btnLogin = el("btnOpenLogin"), btnRegister = el("btnOpenRegister"), btnLogout = el("btnLogout"), roleTabs = el("roleTabs"), tabAdmin = el("tabAdmin");
+        tabAdmin.classList.add("is-hidden"); roleTabs.classList.add("is-empty");
         if (s) {
           badge.textContent = `${s.usuario || "Usuario"} · ${role.toUpperCase()}`;
           badge.classList.remove("is-hidden"); btnLogin.classList.add("is-hidden"); btnRegister.classList.add("is-hidden"); btnLogout.classList.remove("is-hidden");
-          if (role === "admin") { roleTabs.classList.remove("is-empty"); tabAdmin.classList.remove("is-hidden"); tabAgente.classList.remove("is-hidden"); }
-          else if (role === "agente") { roleTabs.classList.remove("is-empty"); tabAgente.classList.remove("is-hidden"); }
+          if (role === "admin") { roleTabs.classList.remove("is-empty"); tabAdmin.classList.remove("is-hidden"); }
           if (s.email && el("payEmail") && !el("payEmail").value) el("payEmail").value = s.email;
         } else {
           badge.classList.add("is-hidden"); btnLogin.classList.remove("is-hidden"); btnRegister.classList.remove("is-hidden"); btnLogout.classList.add("is-hidden");
@@ -861,6 +920,9 @@
           if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
         }
         renderRolePanels();
+        if (target === "admin" || target === "agente") {
+          setTimeout(() => renderMapForRole(target), 40);
+        }
         if (target === "admin") syncAgentsFromBackend();
       }
 
@@ -948,6 +1010,71 @@
         if (el("txtFavoritos")) el("txtFavoritos").textContent = `Favoritos (${invRows.filter((r) => isFavoriteRow(r)).length})`;
       }
 
+      function ensureMap(roleKey) {
+        const containerId = roleKey === "admin" ? "inventoryMapAdmin" : "inventoryMapAgente";
+        const container = el(containerId);
+        if (!container || typeof L === "undefined") return null;
+        if (!maps[roleKey]) {
+          const map = L.map(containerId, { center: [10.215, -68.005], zoom: 11, scrollWheelZoom: false });
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(map);
+          const layer = L.layerGroup().addTo(map);
+          maps[roleKey] = { map, layer };
+        }
+        return maps[roleKey];
+      }
+
+      function renderMapForRole(roleKey) {
+        const entry = ensureMap(roleKey);
+        if (!entry) return;
+        const { map, layer } = entry;
+        layer.clearLayers();
+
+        const baseRows = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
+        const counts = new Map();
+        for (const r of baseRows) {
+          const z = normalizeMacroZone(r);
+          if (!ZONE_COORDS[z]) continue;
+          counts.set(z, (counts.get(z) || 0) + 1);
+        }
+
+        const suffix = roleKey === "admin" ? "Admin" : "Agente";
+        const btnClear = el(`btnClearMapZone${suffix}`);
+        const summary = el(`mapSummary${suffix}`);
+        if (btnClear) btnClear.classList.toggle("is-hidden", !selectedCompZone);
+        if (summary) {
+          summary.textContent = selectedCompZone
+            ? `Filtrado por zona: ${selectedCompZone}`
+            : `${baseRows.length} propiedades en ${counts.size} zonas · Haz clic en un pin`;
+        }
+
+        const bounds = [];
+        for (const [zone, count] of counts.entries()) {
+          const coords = ZONE_COORDS[zone];
+          if (!coords) continue;
+          bounds.push(coords);
+          const isActive = norm(selectedCompZone) === norm(zone);
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="map-pin${isActive ? " is-active" : ""}" title="${esc(zone)}">${count}</div>`,
+            iconSize: [0, 0]
+          });
+          const marker = L.marker(coords, { icon });
+          marker.bindTooltip(`${zone} (${count})`, { direction: "top" });
+          marker.on("click", () => {
+            selectedCompZone = norm(selectedCompZone) === norm(zone) ? "" : zone;
+            el("filterUbicacion").value = "";
+            applyFilters(true);
+            renderComparativa();
+          });
+          marker.addTo(layer);
+        }
+
+        if (bounds.length > 1 && !selectedCompZone) {
+          map.fitBounds(bounds, { padding: [24, 24], maxZoom: 12 });
+        }
+        map.invalidateSize();
+      }
+
       function applyFilters(resetPage = true) {
         updateCounts();
         filteredRows = allRows.filter((r) => matchesCurrentFilters(r));
@@ -956,6 +1083,7 @@
         const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
         renderFeatured(); renderCards(); renderPager(totalPages);
+        if (activeView === "admin" || activeView === "agente") renderMapForRole(activeView);
       }
 
       function renderAdminAgentsTable() {
@@ -1028,9 +1156,9 @@
           }
         }
 
-        el("admTotal").textContent = String(baseRows.length);
         el("admInv").textContent = String(invRows.length);
         el("admReq").textContent = String(reqRows.length);
+        el("admFav").textContent = String(favCount);
         el("admFeat").textContent = String(featRows.length);
 
         const zoneCounts = new Map();
@@ -1231,6 +1359,10 @@
       if (chkInv) chkInv.addEventListener("change", () => { if (chkInv.checked && chkFav?.checked) chkFav.checked = false; applyFilters(true); });
       if (chkFav) chkFav.addEventListener("change", () => { if (chkFav.checked && chkInv) chkInv.checked = false; if (!chkFav.checked && chkInv && !chkInv.checked) chkInv.checked = true; applyFilters(true); });
 
+      const clearMapZone = () => { selectedCompZone = ""; applyFilters(true); renderComparativa(); };
+      el("btnClearMapZoneAdmin")?.addEventListener("click", clearMapZone);
+      el("btnClearMapZoneAgente")?.addEventListener("click", clearMapZone);
+
       function setAuthMode(register) {
         isRegisterMode = Boolean(register);
         el("authTitle").textContent = isRegisterMode ? "Registrarse" : "Iniciar sesión";
@@ -1262,6 +1394,37 @@
         catch (_) { el("payMsg").textContent = bep20Wallet; }
       });
 
+      el("btnUseBinanceTx")?.addEventListener("click", () => {
+        const txInput = el("payTxHash");
+        const amtInput = el("payAmount");
+        if (amtInput && !amtInput.dataset.userEdited) amtInput.value = String(bep20Amount || 1);
+        if (txInput) {
+          txInput.placeholder = "TxHash BEP-20 (0x...) o Order ID de Binance";
+          txInput.focus();
+        }
+        if (el("payMsg")) el("payMsg").textContent = "Listo para registrar pago vía Binance (red BEP-20).";
+      });
+
+      el("btnCopyBinanceInfo")?.addEventListener("click", async () => {
+        const txt = `Binance (${bep20Asset} · ${bep20Network}): ${bep20Wallet} · Monto prueba: ${bep20Amount} ${bep20Asset}`;
+        try {
+          await navigator.clipboard.writeText(txt);
+          if (el("payMsg")) el("payMsg").textContent = "Datos de Binance copiados.";
+        } catch (_) {
+          if (el("payMsg")) el("payMsg").textContent = txt;
+        }
+      });
+
+      el("btnBinance30d")?.addEventListener("click", () => {
+        const amtInput = el("payAmount");
+        if (amtInput) {
+          amtInput.dataset.userEdited = "1";
+          amtInput.value = "15";
+          amtInput.focus();
+        }
+        if (el("payMsg")) el("payMsg").textContent = "Monto mensual (15 USDT) cargado para Binance BEP-20.";
+      });
+
       el("bep20PaymentForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const s = getSession();
@@ -1272,7 +1435,7 @@
         const msg = el("payMsg");
         msg.classList.remove("msg-err");
         if (!usuario || !txHash) { msg.textContent = "Inicia sesión o ingresa tu usuario y TxHash."; msg.classList.add("msg-err"); return; }
-        msg.textContent = "Enviando comprobante BEP-20…";
+        msg.textContent = "Enviando comprobante BEP-20 / Binance…";
         try {
           const res = await fetchWithTimeout(getApiUrl(), {
             method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1436,7 +1599,7 @@
       syncThemeIcon(); syncSessionUi();
       syncPaymentConfigFromBackend();
       const initialHash = norm(window.location.hash.replace(/^#/, ""));
-      setView(initialHash === "admin" || initialHash === "agente" ? initialHash : "cliente", false);
+      setView(initialHash === "admin" || initialHash === "cliente" ? initialHash : "agente", false);
       loadInventory();
     })();
   </script>
