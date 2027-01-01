@@ -73,14 +73,14 @@
     button, input, select { font-family: inherit; }
 
     .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
-    .topbar-inner { max-width: 1540px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .topbar-inner { max-width: 1540px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand-title { font-size: 22px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 52%, #34d399 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     html[data-theme="light"] .brand-title { background: linear-gradient(90deg, #0f172a 0%, #0284c7 55%, #059669 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .brand-sub { font-size: 12px; color: var(--muted); }
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .nav-tabs { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 3px; }
-    .nav-tabs.is-empty { display: none; }
+    .nav-tab.is-empty, .nav-tabs.is-empty { display: none; }
     .nav-tab { border: 0; background: transparent; color: var(--muted); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 750; cursor: pointer; }
     .nav-tab.active { background: var(--accent); color: var(--accent-ink); }
     .session-pill { font-size: 12px; font-weight: 700; color: var(--live); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 6px 10px; border-radius: 999px; }
@@ -94,22 +94,37 @@
     .btn-gold.is-active { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 4px var(--gold-soft); }
     .btn-wa { background: #16a34a; border-color: #15803d; color: #fff; padding: 6px 10px; font-size: 12px; }
     .btn-danger { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.45); color: var(--danger); }
+    .btn-live { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.45); color: var(--live); font-weight: 750; }
     .theme-btn { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 10px; font-size: 16px; }
 
-    .shell { max-width: 1540px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 20px; align-items: start; }
+    .shell { max-width: 1540px; margin: 0 auto; padding: 18px 16px; width: 100%; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 365px; gap: 20px; align-items: start; }
     .shell.single-col { grid-template-columns: 1fr; }
     @media (max-width: 1180px) { .shell { grid-template-columns: 1fr; } }
 
-    .panel-card { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card); }
-    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-    .panel-head h1 { margin: 0; font-size: 22px; font-weight: 850; }
+    .panel-card { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-card); }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .panel-head h1 { margin: 0; font-size: 21px; font-weight: 850; }
     .panel-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .panel-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .panel-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 900px) { .panel-kpis { grid-template-columns: repeat(2, 1fr); } }
-    .panel-grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    .panel-grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
     @media (max-width: 1020px) { .panel-grid-2 { grid-template-columns: 1fr; } }
-    .panel-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; }
+    .panel-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 15px; }
     .panel-box h3 { margin: 0 0 10px; font-size: 14px; font-weight: 800; }
+
+    .bep-box { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: center; }
+    @media (max-width: 640px) { .bep-box { grid-template-columns: 1fr; } }
+    .qr-frame { background: #ffffff; border-radius: 14px; padding: 10px; text-align: center; border: 1px solid var(--line-strong); }
+    .qr-frame img { width: 100%; max-width: 156px; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+    .wallet-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; color: var(--accent); }
+
+    .receipt-card { background: var(--surface); border: 1px solid rgba(52, 211, 153, 0.45); border-left: 4px solid var(--live); border-radius: 16px; padding: 18px; margin-top: 16px; box-shadow: var(--shadow-card); }
+    .receipt-badge { display: inline-block; font-size: 11px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.05em; color: var(--live); background: rgba(52, 211, 153, 0.14); padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .receipt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    @media (max-width: 600px) { .receipt-grid { grid-template-columns: 1fr; } }
+    .receipt-item { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+    .receipt-item small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .receipt-item strong { font-size: 13px; word-break: break-word; }
 
     .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
     .hero-row h1 { margin: 0; font-size: 22px; font-weight: 850; letter-spacing: -0.03em; background: linear-gradient(90deg, var(--ink) 0%, var(--accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -119,7 +134,7 @@
     .filter-panel { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-card); margin-bottom: 18px; }
     .filter-grid { display: grid; grid-template-columns: 245px minmax(190px, 1.4fr) 160px 205px auto; gap: 10px; align-items: center; }
     @media (max-width: 960px) { .filter-grid { grid-template-columns: 1fr 1fr; } }
-    .filter-grid input, .filter-grid select, .range-box input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 13px; color: var(--ink); outline: none; }
+    .filter-grid input, .filter-grid select, .range-box input, .panel-box input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 13px; color: var(--ink); outline: none; }
     .filter-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .toggle-group { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--ink-2); }
     .toggle-group label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -206,7 +221,7 @@
     .pct-v { font-size: 12px; font-weight: 850; margin-top: 2px; }
     .tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
     .tbl th { text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; border-bottom: 1px solid var(--line); padding: 6px 4px; }
-    .tbl td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+    .tbl td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .tbl tr.active-zone { background: var(--accent-soft); }
     .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
     .zone-sub { display: block; font-size: 10px; color: var(--muted); }
@@ -312,8 +327,8 @@
 
         <div class="filter-foot">
           <div class="toggle-group">
-            <label id="lblInventario"><input id="chkInventario" type="checkbox" checked /> Inventario (0)</label>
-            <label id="lblFavoritos"><input id="chkFavoritos" type="checkbox" /> Favoritos (0)</label>
+            <label id="lblInventario"><input id="chkInventario" type="checkbox" checked /> <span id="txtInventario">Inventario (0)</span></label>
+            <label id="lblFavoritos"><input id="chkFavoritos" type="checkbox" /> <span id="txtFavoritos">Favoritos (0)</span></label>
           </div>
           <div class="ranges-wrap">
             <div class="range-box">
@@ -437,10 +452,10 @@
       <div class="panel-box" style="margin-top:18px;">
         <div class="panel-head" style="margin-bottom:12px;">
           <div>
-            <h3 style="margin:0;font-size:16px;">Directorio y Control de Agentes (conectado a Hoja 3)</h3>
-            <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">Inscripción, tiempo activo, datos personales, captaciones, contactos, pago y control de acceso.</p>
+            <h3 style="margin:0;font-size:16px;">Directorio y Validación de Pagos BEP-20</h3>
+            <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">Aprueba pagos de 1 USDT (prueba) o 30 días para emitir recibo en pantalla y correo automático.</p>
           </div>
-          <input id="adminAgentSearch" type="search" placeholder="Buscar nombre, correo, agencia o teléfono…" style="min-width:260px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;" />
+          <input id="adminAgentSearch" type="search" placeholder="Buscar nombre, correo, agencia o TxHash…" style="min-width:240px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;" />
         </div>
 
         <div class="panel-kpis" style="margin-bottom:14px;">
@@ -451,15 +466,15 @@
         </div>
 
         <div style="overflow-x:auto;">
-          <table class="tbl" style="min-width:980px;">
+          <table class="tbl" style="min-width:1040px;">
             <thead>
               <tr>
-                <th>Agente / Contacto</th>
+                <th>Agente / Correo</th>
                 <th>Agencia / Datos</th>
-                <th>Inscripción / Tiempo</th>
-                <th class="num">Captaciones</th>
-                <th class="num">Contactado</th>
-                <th>Pago registro</th>
+                <th>Inscripción / Vigencia</th>
+                <th class="num">Capt.</th>
+                <th class="num">WA</th>
+                <th>Pago / TxHash</th>
                 <th>Estado</th>
                 <th class="num">Acciones</th>
               </tr>
@@ -470,16 +485,27 @@
           </table>
         </div>
       </div>
+
+      <section id="adminReceiptCard" class="receipt-card is-hidden" aria-label="Recibo emitido">
+        <div class="receipt-badge">Recibo emitido · 30 días activos</div>
+        <h3 style="margin:0 0 4px;">Gracias por suscribirte a SELLit</h3>
+        <p id="adminReceiptSub" style="margin:0;font-size:13px;color:var(--muted);"></p>
+        <div id="adminReceiptGrid" class="receipt-grid"></div>
+        <div class="top-actions">
+          <button class="btn btn-accent" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+          <button id="btnHideAdminReceipt" class="btn" type="button">Ocultar recibo</button>
+        </div>
+      </section>
     </section>
   </main>
 
-  <!-- HOJA 3: AGENTES -->
+  <!-- HOJA 3: PORTAL (SIN RÓTULO DE AGENTE) -->
   <main id="viewAgente" class="shell single-col is-hidden">
     <section class="panel-card">
       <div class="panel-head">
         <div>
-          <h1>Portal de Agentes</h1>
-          <p id="agenteSubtitle">Workspace operativo para asesores inmobiliarios</p>
+          <h1>Suscripción y Captación</h1>
+          <p id="agenteSubtitle">Workspace operativo · 7 días de prueba gratis</p>
         </div>
         <div class="top-actions">
           <button id="btnAgenteGoCliente" class="btn btn-accent" type="button">Explorar inventario</button>
@@ -490,21 +516,74 @@
         <div class="kpi"><div class="kpi-k">Inventario disponible</div><div id="agtInv" class="kpi-v">—</div><div class="kpi-s">Listo para compartir</div></div>
         <div class="kpi"><div class="kpi-k">Requerimientos activos</div><div id="agtReq" class="kpi-v">—</div><div class="kpi-s">Captación / búsqueda</div></div>
         <div class="kpi"><div class="kpi-k">Favoritos guardados</div><div id="agtFav" class="kpi-v">—</div><div class="kpi-s">En este navegador</div></div>
-        <div class="kpi"><div class="kpi-k">Destacados</div><div id="agtFeat" class="kpi-v">—</div><div class="kpi-s">Prioridad comercial</div></div>
+        <div class="kpi"><div class="kpi-k">Estado plan</div><div id="agtPlanStatus" class="kpi-v" style="font-size:14px;">Prueba 7d</div><div id="agtPlanExpiry" class="kpi-s">Sin pago aún</div></div>
       </div>
 
-      <div class="panel-box">
-        <h3>Últimos requerimientos para captación</h3>
-        <table class="tbl">
-          <thead><tr><th>Tipo</th><th>Zona</th><th>Operación</th></tr></thead>
-          <tbody id="agenteReqBody"><tr><td colspan="3" style="color:var(--muted);">Cargando…</td></tr></tbody>
-        </table>
+      <div class="panel-grid-2" style="margin-bottom:16px;">
+        <div class="panel-box">
+          <h3>Pago de Suscripción · BSC (BEP-20)</h3>
+          <div class="bep-box">
+            <div class="qr-frame">
+              <img id="bep20QrImg" src="" alt="QR Depósito USDT BEP-20" onerror="this.style.display='none';document.getElementById('qrFallbackText').style.display='block';" />
+              <div id="qrFallbackText" style="display:none;font-size:11px;color:#111827;padding:12px 4px;font-weight:700;">
+                QR BEP-20<br/><span style="font-weight:400;">Escanea la dirección USDT</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+                Red: <strong id="bep20NetworkLabel" style="color:var(--ink);">BSC (BEP-20)</strong> · Activo: <strong id="bep20AssetLabel" style="color:var(--ink);">USDT</strong> · Prueba: <strong id="bep20AmountLabel" style="color:var(--live);">1 USDT</strong>
+              </div>
+              <div id="bep20WalletText" class="wallet-code">0x3f61b9dad9e9ca96fff3897140b7baed4aa525a7</div>
+              <div class="top-actions" style="margin-top:8px;">
+                <button id="btnCopyWallet" class="btn" type="button">Copiar dirección</button>
+                <button id="btnShowMyReceipt" class="btn btn-live is-hidden" type="button">Ver mi recibo</button>
+              </div>
+            </div>
+          </div>
+
+          <form id="bep20PaymentForm" style="margin-top:14px;">
+            <div class="field">
+              <label for="payEmail">Correo para recibo formal</label>
+              <input id="payEmail" type="email" placeholder="ejemplo@correo.com" />
+            </div>
+            <div class="field">
+              <label for="payTxHash">Hash de transacción (TxHash BEP-20)</label>
+              <input id="payTxHash" type="text" placeholder="0x..." required />
+            </div>
+            <div class="field">
+              <label for="payAmount">Monto enviado (USDT)</label>
+              <input id="payAmount" type="number" step="0.01" min="0.01" value="1" />
+            </div>
+            <button id="btnSubmitTxHash" class="btn btn-accent" style="width:100%;justify-content:center;" type="submit">
+              Enviar comprobante para verificación
+            </button>
+            <div id="payMsg" class="msg" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="panel-box">
+          <h3>Últimos requerimientos para captación</h3>
+          <table class="tbl">
+            <thead><tr><th>Tipo</th><th>Zona</th><th>Operación</th></tr></thead>
+            <tbody id="agenteReqBody"><tr><td colspan="3" style="color:var(--muted);">Cargando…</td></tr></tbody>
+          </table>
+        </div>
       </div>
+
+      <section id="agentReceiptCard" class="receipt-card is-hidden" aria-label="Mi recibo de suscripción">
+        <div class="receipt-badge">Suscripción activa · 30 días</div>
+        <h3 style="margin:0 0 4px;">Gracias por suscribirte a SELLit</h3>
+        <p id="agentReceiptSub" style="margin:0;font-size:13px;color:var(--muted);"></p>
+        <div id="agentReceiptGrid" class="receipt-grid"></div>
+        <div class="top-actions">
+          <button class="btn btn-accent" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+      </section>
     </section>
   </main>
 
   <footer class="foot">
-    <p>&copy; 2026 SELLit. Todos los derechos reservados.</p>
+    <p>&copy; 2027 SELLit · Alessandro Laverde — Ing. Civil / Analista Financiero / Agente Inmobiliario.</p>
   </footer>
 
   <!-- Auth Modal -->
@@ -513,19 +592,20 @@
       <button id="btnCloseAuth" class="modal-close" type="button" aria-label="Cerrar">✕</button>
       <div class="modal-brand">
         <div class="modal-logo">SELL<span>it</span></div>
-        <div class="modal-subtitle">Acceso de cuenta</div>
+        <div class="modal-subtitle">Acceso de cuenta · 7 días de prueba gratis</div>
       </div>
       <div class="modal-top"><h3 id="authTitle">Iniciar sesión</h3></div>
       <form id="authForm" novalidate>
         <div id="registerFields" style="display:none;">
           <div class="field"><label for="regNombre">Nombre completo</label><input id="regNombre" type="text" autocomplete="name" /></div>
+          <div class="field"><label for="regEmail">Correo electrónico (recibo formal)</label><input id="regEmail" type="email" autocomplete="email" placeholder="nombre@correo.com" /></div>
           <div class="field"><label for="regTelefono">Teléfono / WhatsApp</label><input id="regTelefono" type="tel" autocomplete="tel" placeholder="Ej: 0414-0000000" /></div>
           <div class="field"><label for="regAgencia">Agencia / Inmobiliaria</label><input id="regAgencia" type="text" placeholder="Ej: Independiente, RE/MAX, etc." /></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="field"><label for="regEdad">Edad</label><input id="regEdad" type="number" min="18" max="99" placeholder="Ej: 35" /></div>
             <div class="field"><label for="regFechaNac">Fecha de nacimiento</label><input id="regFechaNac" type="date" /></div>
           </div>
-          <div class="field"><label for="regPago">Pago / Comprobante de registro</label><input id="regPago" type="text" placeholder="Ej: $20 Zelle / Ref 123456" /></div>
+          <div class="field"><label for="regPago">Nota de pago (opcional)</label><input id="regPago" type="text" placeholder="Prueba 7 días / 1 USDT BEP-20" /></div>
         </div>
         <div class="field"><label for="authUser">Correo o usuario</label><input id="authUser" type="text" autocomplete="username" /></div>
         <div class="field"><label for="authPass">Contraseña</label><input id="authPass" type="password" autocomplete="current-password" /></div>
@@ -540,7 +620,7 @@
   </div>
 
   <!-- Detalle -->
-  <div id="detailModal" class="backdrop">
+  <div id="detailModal" class="backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-wide">
       <button id="btnCloseDetail" class="modal-close" type="button">✕</button>
       <div id="detailContent"></div>
@@ -553,17 +633,21 @@
       const PAGE_SIZE = 15;
       const CLIENT_WA_NUMBER = "584144313935";
       const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbymbGoGDGfQTMqQc5yjvFApKsJosXTnRafPl66BnDjpjJhnpg7euh-DuOdiC0ivEy0tKQ/exec";
+      let bep20Wallet = "0x3f61b9dad9e9ca96fff3897140b7baed4aa525a7";
+      let bep20Network = "BSC (BEP-20)";
+      let bep20Asset = "USDT";
+      let bep20Amount = 1;
+      const BEP20_QR_IMAGE_URL = "";
+
       const STORAGE_API_KEY = "SELLIT_API_URL";
+      const STORAGE_API_VER_KEY = "SELLIT_API_VER";
+      const API_VERSION = "2027-01-01-bep20-final";
       const STORAGE_FAV_KEY = "SELLIT_FAVORITOS";
       const STORAGE_SESSION_KEY = "SELLIT_SESSION_V2";
       const STORAGE_AGENTS_KEY = "SELLIT_AGENTES_DB_V1";
+      const STORAGE_RECEIPTS_KEY = "SELLIT_RECIBOS_V1";
       const STORAGE_THEME_KEY = "SELLIT_THEME";
       const STORAGE_INV_CACHE_KEY = "SELLIT_INV_CACHE_V1";
-      const INV_CACHE_TTL_MS = 1000 * 60 * 15;
-
-      const USE_EXTERNAL_ROLE_FILES = false;
-      const ADMIN_SHEET_URL = "admin.html";
-      const AGENT_SHEET_URL = "agente.html";
 
       let allRows = [];
       let filteredRows = [];
@@ -578,14 +662,28 @@
       let isLoadingInventory = false;
 
       const el = (id) => document.getElementById(id);
+
       const getApiUrl = () => {
+        try {
+          const qp = new URLSearchParams(window.location.search).get("api");
+          if (qp && /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/i.test(qp.trim())) {
+            const clean = qp.trim();
+            localStorage.setItem(STORAGE_API_KEY, clean);
+            localStorage.setItem(STORAGE_API_VER_KEY, API_VERSION);
+            return clean;
+          }
+        } catch (_) {}
+
         const stored = (localStorage.getItem(STORAGE_API_KEY) || "").trim();
-        if (!stored || stored.includes("AKfycbxVjHZTCPRVHBqQpeBl5PxhPKii_gbjc9UBnSjNKFk8rJQ-V-5Az4KAozvYw8MNe3aR_w")) {
+        const ver = localStorage.getItem(STORAGE_API_VER_KEY);
+        if (ver !== API_VERSION || !/^https:\/\/script\.google\.com\/macros\/s\//i.test(stored)) {
           localStorage.setItem(STORAGE_API_KEY, DEFAULT_API_URL);
+          localStorage.setItem(STORAGE_API_VER_KEY, API_VERSION);
           return DEFAULT_API_URL;
         }
         return stored;
       };
+
       const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
       const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const toNum = (v) => { const n = Number(String(v ?? "").replace(/[^0-9.-]/g, "")); return Number.isFinite(n) ? n : 0; };
@@ -610,38 +708,20 @@
       };
 
       const TIPO_CATALOG = [
-        { key: "apartamento", label: "Apartamentos" },
-        { key: "casa", label: "Casas" },
-        { key: "casa comercial", label: "Casas comerciales" },
-        { key: "quinta", label: "Quintas" },
-        { key: "townhouse", label: "Townhouses" },
-        { key: "galpon", label: "Galpones / Naves industriales" },
-        { key: "deposito", label: "Depósitos / Almacenes" },
-        { key: "local", label: "Locales comerciales" },
-        { key: "fondo de comercio", label: "Fondos de comercio" },
-        { key: "oficina", label: "Oficinas" },
-        { key: "consultorio", label: "Consultorios" },
-        { key: "edificio", label: "Edificios" },
-        { key: "anexo", label: "Anexos" },
-        { key: "terreno", label: "Terrenos" },
-        { key: "parcela", label: "Parcelas" }
+        { key: "apartamento", label: "Apartamentos" }, { key: "casa", label: "Casas" },
+        { key: "casa comercial", label: "Casas comerciales" }, { key: "quinta", label: "Quintas" },
+        { key: "townhouse", label: "Townhouses" }, { key: "galpon", label: "Galpones / Naves industriales" },
+        { key: "deposito", label: "Depósitos / Almacenes" }, { key: "local", label: "Locales comerciales" },
+        { key: "fondo de comercio", label: "Fondos de comercio" }, { key: "oficina", label: "Oficinas" },
+        { key: "consultorio", label: "Consultorios" }, { key: "edificio", label: "Edificios" },
+        { key: "anexo", label: "Anexos" }, { key: "terreno", label: "Terrenos" }, { key: "parcela", label: "Parcelas" }
       ];
 
       function readInventoryCache_() {
-        try {
-          const raw = localStorage.getItem(STORAGE_INV_CACHE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed?.items) || !parsed.items.length) return null;
-          return parsed;
-        } catch (_) { return null; }
+        try { const raw = localStorage.getItem(STORAGE_INV_CACHE_KEY); if (!raw) return null; const p = JSON.parse(raw); return Array.isArray(p?.items) && p.items.length ? p : null; } catch (_) { return null; }
       }
-
-      function writeInventoryCache_(items) {
-        try {
-          localStorage.setItem(STORAGE_INV_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items }));
-        } catch (_) {}
-      }
+      function writeInventoryCache_(items) { try { localStorage.setItem(STORAGE_INV_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items })); } catch (_) {} }
+      function clearInventoryCache_() { try { localStorage.removeItem(STORAGE_INV_CACHE_KEY); } catch (_) {} }
 
       function getSession() {
         try {
@@ -652,7 +732,6 @@
           return s;
         } catch (_) { return null; }
       }
-
       function normalizeRole(rol) {
         const r = norm(rol);
         if (r === "admin" || r === "administrador") return "admin";
@@ -660,48 +739,46 @@
         return "cliente";
       }
 
-      function loadAgentsDb() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_AGENTS_KEY) || "[]"); }
-        catch (_) { return []; }
+      function loadAgentsDb() { try { return JSON.parse(localStorage.getItem(STORAGE_AGENTS_KEY) || "[]"); } catch (_) { return []; } }
+      function saveAgentsDb(list) { localStorage.setItem(STORAGE_AGENTS_KEY, JSON.stringify(list)); }
+
+      function loadReceiptsMap() { try { return JSON.parse(localStorage.getItem(STORAGE_RECEIPTS_KEY) || "{}"); } catch (_) { return {}; } }
+      function saveReceipt(usuarioKey, receipt) {
+        if (!usuarioKey || !receipt) return;
+        const map = loadReceiptsMap();
+        map[norm(usuarioKey)] = receipt;
+        localStorage.setItem(STORAGE_RECEIPTS_KEY, JSON.stringify(map));
       }
 
-      function saveAgentsDb(list) {
-        localStorage.setItem(STORAGE_AGENTS_KEY, JSON.stringify(list));
-      }
-
-      function tiempoDesde(isoDate) {
-        if (!isoDate) return "Sin fecha";
-        const ms = Date.now() - new Date(isoDate).getTime();
-        if (!Number.isFinite(ms) || ms < 0) return "Hoy";
-        const dias = Math.floor(ms / 86400000);
-        if (dias === 0) return "Hoy";
-        if (dias === 1) return "1 día";
-        if (dias < 30) return `${dias} días`;
-        const meses = Math.floor(dias / 30);
-        return meses === 1 ? "1 mes" : `${meses} meses`;
+      function renderReceiptCard(targetCardId, targetSubId, targetGridId, r) {
+        const card = el(targetCardId);
+        if (!card || !r) return;
+        el(targetSubId).textContent = `A nombre de ${r.nombre || r.usuario} · Correo: ${r.email || "—"}`;
+        el(targetGridId).innerHTML = `
+          <div class="receipt-item"><small>Folio</small><strong>${esc(r.receiptId || "SELLIT-OK")}</strong></div>
+          <div class="receipt-item"><small>Monto / Red</small><strong>${esc(r.amountUsdt || 1)} ${esc(r.asset || "USDT")} · ${esc(r.network || "BSC (BEP-20)")}</strong></div>
+          <div class="receipt-item"><small>Inicio de vigencia</small><strong>${esc(r.activatedAt || "Hoy")} (VET)</strong></div>
+          <div class="receipt-item"><small>Vencimiento (+30 días)</small><strong>${esc(r.expiresAt || "—")} (VET)</strong></div>
+          <div class="receipt-item" style="grid-column:1 / -1;"><small>TxHash</small><strong style="font-family:monospace;font-size:11.5px;">${esc(r.txHash || "Pendiente / Manual")}</strong></div>
+        `;
+        card.classList.remove("is-hidden");
       }
 
       function upsertAgent(data) {
         const list = loadAgentsDb();
         const key = norm(data.usuario);
         const idx = list.findIndex((a) => norm(a.usuario) === key);
-        if (idx >= 0) {
-          list[idx] = { ...list[idx], ...data };
-        } else {
-          list.push({
-            usuario: key,
-            nombre: data.nombre || key,
-            telefono: data.telefono || "",
-            agencia: data.agencia || "Independiente",
-            edad: data.edad || "",
-            fechaNacimiento: data.fechaNacimiento || "",
-            fechaInscripcion: data.fechaInscripcion || new Date().toISOString(),
-            pagoRegistro: data.pagoRegistro || "Pendiente",
-            captaciones: toNum(data.captaciones),
-            vecesContactado: toNum(data.vecesContactado),
-            bloqueado: Boolean(data.bloqueado)
-          });
-        }
+        if (idx >= 0) list[idx] = { ...list[idx], ...data };
+        else list.push({
+          usuario: key, nombre: data.nombre || key, email: data.email || "",
+          telefono: data.telefono || "", agencia: data.agencia || "Independiente",
+          edad: data.edad || "", fechaNacimiento: data.fechaNacimiento || "",
+          fechaInscripcion: data.fechaInscripcion || new Date().toISOString(),
+          pagoRegistro: data.pagoRegistro || "Prueba 7 días",
+          estadoCuenta: data.estadoCuenta || "trial",
+          txHash: data.txHash || "", expiresAt: data.expiresAt || "", reciboId: data.reciboId || "",
+          captaciones: toNum(data.captaciones), vecesContactado: toNum(data.vecesContactado), bloqueado: Boolean(data.bloqueado)
+        });
         saveAgentsDb(list);
       }
 
@@ -710,11 +787,27 @@
         if (!k) return;
         const list = loadAgentsDb();
         const agent = list.find((a) => norm(a.nombre) === k || norm(a.usuario) === k);
-        if (agent) {
-          agent.vecesContactado = toNum(agent.vecesContactado) + 1;
-          saveAgentsDb(list);
-          renderAdminAgentsTable();
-        }
+        if (agent) { agent.vecesContactado = toNum(agent.vecesContactado) + 1; saveAgentsDb(list); renderAdminAgentsTable(); }
+      }
+
+      async function syncPaymentConfigFromBackend() {
+        try {
+          const base = getApiUrl();
+          const sep = base.includes("?") ? "&" : "?";
+          const res = await fetchWithTimeout(`${base}${sep}action=payment_config&_t=${Date.now()}`, { cache: "no-store" }, 8000);
+          if (!res.ok) return;
+          const cfg = await res.json();
+          if (!cfg || !cfg.ok) return;
+          if (cfg.wallet) bep20Wallet = String(cfg.wallet).trim();
+          if (cfg.network) bep20Network = String(cfg.network).trim();
+          if (cfg.asset) bep20Asset = String(cfg.asset).trim();
+          if (cfg.testAmountUsdt) bep20Amount = Number(cfg.testAmountUsdt) || 1;
+          if (el("bep20WalletText")) el("bep20WalletText").textContent = bep20Wallet;
+          if (el("bep20NetworkLabel")) el("bep20NetworkLabel").textContent = bep20Network;
+          if (el("bep20AssetLabel")) el("bep20AssetLabel").textContent = bep20Asset;
+          if (el("bep20AmountLabel")) el("bep20AmountLabel").textContent = `${bep20Amount} ${bep20Asset}`;
+          if (el("payAmount") && !el("payAmount").dataset.userEdited) el("payAmount").value = String(bep20Amount);
+        } catch (_) {}
       }
 
       async function syncAgentsFromBackend() {
@@ -730,8 +823,7 @@
           for (const r of remoteList) {
             const key = norm(r.usuario || r.email);
             if (!key) continue;
-            const prev = localMap.get(key) || {};
-            localMap.set(key, { ...prev, ...r, usuario: key });
+            localMap.set(key, { ...(localMap.get(key) || {}), ...r, usuario: key });
           }
           saveAgentsDb(Array.from(localMap.values()));
           renderAdminAgentsTable();
@@ -741,84 +833,47 @@
       function syncSessionUi() {
         const s = getSession();
         const role = s ? normalizeRole(s.rol) : "cliente";
-        const badge = el("sessionBadge");
-        const btnLogin = el("btnOpenLogin");
-        const btnRegister = el("btnOpenRegister");
-        const btnLogout = el("btnLogout");
-        const roleTabs = el("roleTabs");
-        const tabAdmin = el("tabAdmin");
-        const tabAgente = el("tabAgente");
-
-        tabAdmin.classList.add("is-hidden");
-        tabAgente.classList.add("is-hidden");
-        roleTabs.classList.add("is-empty");
-
+        const badge = el("sessionBadge"), btnLogin = el("btnOpenLogin"), btnRegister = el("btnOpenRegister"), btnLogout = el("btnLogout"), roleTabs = el("roleTabs"), tabAdmin = el("tabAdmin"), tabAgente = el("tabAgente");
+        tabAdmin.classList.add("is-hidden"); tabAgente.classList.add("is-hidden"); roleTabs.classList.add("is-empty");
         if (s) {
           badge.textContent = `${s.usuario || "Usuario"} · ${role.toUpperCase()}`;
-          badge.classList.remove("is-hidden");
-          btnLogin.classList.add("is-hidden");
-          btnRegister.classList.add("is-hidden");
-          btnLogout.classList.remove("is-hidden");
-
-          if (role === "admin") {
-            roleTabs.classList.remove("is-empty");
-            tabAdmin.classList.remove("is-hidden");
-            tabAgente.classList.remove("is-hidden");
-          } else if (role === "agente") {
-            roleTabs.classList.remove("is-empty");
-            tabAgente.classList.remove("is-hidden");
-          }
+          badge.classList.remove("is-hidden"); btnLogin.classList.add("is-hidden"); btnRegister.classList.add("is-hidden"); btnLogout.classList.remove("is-hidden");
+          if (role === "admin") { roleTabs.classList.remove("is-empty"); tabAdmin.classList.remove("is-hidden"); tabAgente.classList.remove("is-hidden"); }
+          else if (role === "agente") { roleTabs.classList.remove("is-empty"); tabAgente.classList.remove("is-hidden"); }
+          if (s.email && el("payEmail") && !el("payEmail").value) el("payEmail").value = s.email;
         } else {
-          badge.classList.add("is-hidden");
-          btnLogin.classList.remove("is-hidden");
-          btnRegister.classList.remove("is-hidden");
-          btnLogout.classList.add("is-hidden");
+          badge.classList.add("is-hidden"); btnLogin.classList.remove("is-hidden"); btnRegister.classList.remove("is-hidden"); btnLogout.classList.add("is-hidden");
         }
       }
 
       function setView(viewName, updateHash = true) {
-        const s = getSession();
-        const role = s ? normalizeRole(s.rol) : "cliente";
-
+        const s = getSession(), role = s ? normalizeRole(s.rol) : "cliente";
         let target = viewName;
         if (target === "admin" && role !== "admin") target = "cliente";
         if (target === "agente" && role !== "admin" && role !== "agente") target = "cliente";
-
         activeView = target;
         el("viewCliente").classList.toggle("is-hidden", target !== "cliente");
         el("viewAdmin").classList.toggle("is-hidden", target !== "admin");
         el("viewAgente").classList.toggle("is-hidden", target !== "agente");
-
-        document.querySelectorAll(".nav-tab").forEach((btn) => {
-          btn.classList.toggle("active", btn.getAttribute("data-view") === target);
-        });
-
+        document.querySelectorAll(".nav-tab").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-view") === target));
         if (updateHash) {
           const nextHash = target === "cliente" ? "" : `#${target}`;
-          if (window.location.hash !== nextHash) {
-            history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
-          }
+          if (window.location.hash !== nextHash) history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
         }
-
         renderRolePanels();
         if (target === "admin") syncAgentsFromBackend();
       }
 
       function redirectByRole(rol) {
-        const role = normalizeRole(rol);
-        if (USE_EXTERNAL_ROLE_FILES && role === "admin") { window.location.href = ADMIN_SHEET_URL; return; }
-        if (USE_EXTERNAL_ROLE_FILES && role === "agente") { window.location.href = AGENT_SHEET_URL; return; }
         syncSessionUi();
+        const role = normalizeRole(rol);
         setView(role === "admin" ? "admin" : role === "agente" ? "agente" : "cliente", true);
       }
 
       const NEED_REGEX = /\b(solicito|solicito\s+captador|necesito|requiero|busco\s+captador|se\s+solicita|se\s+requiere|se\s+necesita|en\s+busca\s+de|cliente\s+busca|andamos\s+buscando)\b/i;
-      function isRequirementRow(r) {
-        const cat = norm(r?.Categoria), esReq = norm(r?.Es_Requerimiento), origen = norm(r?.Origen);
-        const text = norm([r?.Tipo_Inmueble, r?.Descripcion].join(" "));
-        return cat === "requerimiento" || cat === "requerimientos" || esReq === "si" || esReq === "true" || esReq === "1" || origen.includes("requerimiento") || NEED_REGEX.test(text);
-      }
-
+      const NOISE_REGEX = /\b(prospero\s+ano\s+nuevo|feliz\s+ano\s+nuevo|que\s+el\s+202[67]\s+multiplique)\b/i;
+      function isRequirementRow(r) { const cat = norm(r?.Categoria), esReq = norm(r?.Es_Requerimiento), origen = norm(r?.Origen), text = norm([r?.Tipo_Inmueble, r?.Descripcion].join(" ")); return cat === "requerimiento" || cat === "requerimientos" || esReq === "si" || esReq === "true" || esReq === "1" || origen.includes("requerimiento") || NEED_REGEX.test(text); }
+      function isNoiseRow(r) { return NOISE_REGEX.test(norm(r?.Descripcion)) && !toNum(r?.Precio_USD) && !toNum(r?.Metraje_M2); }
       function toneClassForRow(r) {
         const hay = `${norm(r?.Tipo_Inmueble)} ${norm(r?.Descripcion)}`;
         if (TIPO_RULES.galpon.test(hay) || TIPO_RULES.deposito.test(hay)) return "tone-galpon";
@@ -828,56 +883,20 @@
         if (TIPO_RULES.casa.test(hay) || TIPO_RULES.quinta.test(hay) || TIPO_RULES.townhouse.test(hay) || TIPO_RULES.anexo.test(hay)) return "tone-casa";
         return "tone-apto";
       }
-
       function rowFingerprint(it) {
         if (it && it.ID !== undefined && String(it.ID).trim() !== "") return `ID:${String(it.ID).trim()}`;
         return ["FP", norm(it?.Tipo_Inmueble), norm(it?.Operacion), norm(it?.Zona || it?.Ciudad_Municipio), toNum(it?.Precio_USD), toNum(it?.Metraje_M2), norm(it?.Corredor), norm(it?.Descripcion).slice(0, 60)].join("|");
       }
-
-      function favKeysForRow(r) {
-        const keys = [];
-        if (r && r.ID !== undefined && String(r.ID).trim() !== "") { const id = String(r.ID).trim(); keys.push(id, `ID:${id}`); }
-        keys.push(rowFingerprint(r));
-        return keys;
-      }
-
+      function favKeysForRow(r) { const keys = []; if (r && r.ID !== undefined && String(r.ID).trim() !== "") { const id = String(r.ID).trim(); keys.push(id, `ID:${id}`); } keys.push(rowFingerprint(r)); return keys; }
       function isFavoriteRow(r) { return favKeysForRow(r).some((k) => favoritos.has(k)); }
-      function isFeaturedRow(r) {
-        const flag = norm(r?.Destacado || r?.Plan || r?.Origen);
-        return r?.Destacado === true || flag === "true" || flag === "vip" || flag === "pro" || flag === "destacado" || flag.includes("manual_admin") || toNum(r?.Orden_Destacado) > 0;
-      }
-
-      function extractDriveId(raw) {
-        const m = String(raw || "").match(/\/d\/([a-zA-Z0-9_-]+)/) || String(raw || "").match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(raw || "").match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
-        return m && m[1] ? m[1] : "";
-      }
-
-      function toDisplayUrl(raw) {
-        const first = String(raw || "").trim();
-        if (!/^https?:\/\//i.test(first)) return "";
-        const id = extractDriveId(first);
-        return id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : first;
-      }
-
-      function extractGalleryUrls(r) {
-        const rawList = Array.isArray(r?.Imagenes_URL) ? r.Imagenes_URL : String(r?.Imagenes_URL || r?.Imagen_URL || "").split(/[\n,|]+/);
-        return rawList.map((u) => toDisplayUrl(u)).filter(Boolean).slice(0, 12);
-      }
-
-      function normalizeImageUrl(raw) {
-        const first = String(raw || "").split(/[\n,|]+/).map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s));
-        return first ? toDisplayUrl(first) : "";
-      }
-
-      function fallbackImageUrl(raw) {
-        const first = String(raw || "").split(/[\n,|]+/).map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s));
-        const id = extractDriveId(first);
-        return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : "";
-      }
-
+      function isFeaturedRow(r) { const flag = norm(r?.Destacado || r?.Plan || r?.Origen); return r?.Destacado === true || flag === "true" || flag === "vip" || flag === "pro" || flag === "destacado" || flag.includes("manual_admin") || toNum(r?.Orden_Destacado) > 0; }
+      function extractDriveId(raw) { const m = String(raw || "").match(/\/d\/([a-zA-Z0-9_-]+)/) || String(raw || "").match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(raw || "").match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/); return m && m[1] ? m[1] : ""; }
+      function toDisplayUrl(raw) { const first = String(raw || "").trim(); if (!/^https?:\/\//i.test(first)) return ""; const id = extractDriveId(first); return id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : first; }
+      function extractGalleryUrls(r) { const rawList = Array.isArray(r?.Imagenes_URL) ? r.Imagenes_URL : String(r?.Imagenes_URL || r?.Imagen_URL || "").split(/[\n,|]+/); return rawList.map((u) => toDisplayUrl(u)).filter(Boolean).slice(0, 12); }
+      function normalizeImageUrl(raw) { const first = String(raw || "").split(/[\n,|]+/).map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s)); return first ? toDisplayUrl(first) : ""; }
+      function fallbackImageUrl(raw) { const first = String(raw || "").split(/[\n,|]+/).map((s) => s.trim()).find((s) => /^https?:\/\//i.test(s)); const id = extractDriveId(first); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : ""; }
       function cleanTipoLabel(raw) { return String(raw || "").replace(/\s+/g, " ").trim() || "Inmueble"; }
       function resolveCardLocation(r) { return String(r.Zona || r.Ciudad_Municipio || "Sin ubicación").trim() || "Sin ubicación"; }
-
       function normalizeMacroZone(r) {
         const txt = norm([r.Zona, r.Ciudad_Municipio, r.Descripcion].join(" "));
         if (/\b(castillito|san diego.*industrial|industrial.*san diego)\b/i.test(txt)) return "Zona Ind. Castillito";
@@ -893,34 +912,21 @@
         if (/\b(valencia)\b/i.test(txt)) return "Valencia (Otros)";
         return "Otras Zonas";
       }
-
       function matchTipoExacto(r, tipoVal) {
-        const t = norm(tipoVal);
-        if (!t) return true;
-        const tipo = norm(r?.Tipo_Inmueble), desc = norm(r?.Descripcion);
-        const rx = TIPO_RULES[t];
+        const t = norm(tipoVal); if (!t) return true;
+        const tipo = norm(r?.Tipo_Inmueble), desc = norm(r?.Descripcion), rx = TIPO_RULES[t];
         if (!rx) return (tipo || desc).includes(t);
-        if (t === "casa") {
-          return !TIPO_RULES["casa comercial"].test(tipo) && (tipo ? rx.test(tipo) : rx.test(desc));
-        }
+        if (t === "casa") return !TIPO_RULES["casa comercial"].test(tipo) && (tipo ? rx.test(tipo) : rx.test(desc));
         return tipo ? rx.test(tipo) : rx.test(desc);
       }
-
       function matchesCurrentFilters(r, opts = {}) {
-        if (isRequirementRow(r)) return false;
+        if (isRequirementRow(r) || isNoiseRow(r)) return false;
         if (!opts.ignoreFeatured && onlyFeatured && !isFeaturedRow(r)) return false;
-
         const tipoVal = el("filterTipo").value, searchQ = norm(el("filterSearch").value), opQ = norm(el("filterOp").value);
         const ubiVal = el("filterUbicacion").value, showInv = Boolean(el("chkInventario")?.checked), onlyFavs = Boolean(el("chkFavoritos")?.checked);
-        const minUsd = el("filterMinUsd").value !== "" ? toNum(el("filterMinUsd").value) : null;
-        const maxUsd = el("filterMaxUsd").value !== "" ? toNum(el("filterMaxUsd").value) : null;
-        const minM2 = el("filterMinM2").value !== "" ? toNum(el("filterMinM2").value) : null;
-        const maxM2 = el("filterMaxM2").value !== "" ? toNum(el("filterMaxM2").value) : null;
-
-        if (!opts.ignoreFavs) {
-          if (onlyFavs && !isFavoriteRow(r)) return false;
-          if (!onlyFavs && !showInv) return false;
-        }
+        const minUsd = el("filterMinUsd").value !== "" ? toNum(el("filterMinUsd").value) : null, maxUsd = el("filterMaxUsd").value !== "" ? toNum(el("filterMaxUsd").value) : null;
+        const minM2 = el("filterMinM2").value !== "" ? toNum(el("filterMinM2").value) : null, maxM2 = el("filterMaxM2").value !== "" ? toNum(el("filterMaxM2").value) : null;
+        if (!opts.ignoreFavs) { if (onlyFavs && !isFavoriteRow(r)) return false; if (!onlyFavs && !showInv) return false; }
         if (tipoVal && !matchTipoExacto(r, tipoVal)) return false;
         if (opQ && !norm(r.Operacion).includes(opQ)) return false;
         const macroZone = normalizeMacroZone(r);
@@ -937,86 +943,59 @@
       }
 
       function updateCounts() {
-        const invRows = allRows.filter((r) => !isRequirementRow(r));
-        const invFavs = invRows.filter((r) => isFavoriteRow(r)).length;
-        el("lblInventario").innerHTML = `<input id="chkInventario" type="checkbox" ${el("chkInventario")?.checked ? "checked" : ""} /> Inventario (${invRows.length})`;
-        el("lblFavoritos").innerHTML = `<input id="chkFavoritos" type="checkbox" ${el("chkFavoritos")?.checked ? "checked" : ""} /> Favoritos (${invFavs})`;
-        bindCheckboxes();
+        const invRows = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
+        if (el("txtInventario")) el("txtInventario").textContent = `Inventario (${invRows.length})`;
+        if (el("txtFavoritos")) el("txtFavoritos").textContent = `Favoritos (${invRows.filter((r) => isFavoriteRow(r)).length})`;
       }
 
       function applyFilters(resetPage = true) {
         updateCounts();
         filteredRows = allRows.filter((r) => matchesCurrentFilters(r));
-        featuredRows = allRows.filter((r) => !isRequirementRow(r) && isFeaturedRow(r) && matchesCurrentFilters(r, { ignoreFavs: true }));
+        featuredRows = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r) && isFeaturedRow(r) && matchesCurrentFilters(r, { ignoreFavs: true }));
         if (resetPage) currentPage = 1;
         const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
         if (currentPage > totalPages) currentPage = totalPages;
-        renderFeatured();
-        renderCards();
-        renderPager(totalPages);
+        renderFeatured(); renderCards(); renderPager(totalPages);
       }
 
       function renderAdminAgentsTable() {
-        const tbody = el("adminAgentsBody");
-        if (!tbody) return;
+        const tbody = el("adminAgentsBody"); if (!tbody) return;
         const q = norm(el("adminAgentSearch")?.value || "");
         const agents = loadAgentsDb();
-
         const countsByAgent = new Map();
-        for (const r of allRows) {
-          if (isRequirementRow(r)) continue;
-          const k = norm(r.Corredor || "");
-          if (k) countsByAgent.set(k, (countsByAgent.get(k) || 0) + 1);
-        }
+        for (const r of allRows) { if (isRequirementRow(r)) continue; const k = norm(r.Corredor || ""); if (k) countsByAgent.set(k, (countsByAgent.get(k) || 0) + 1); }
 
         let activos = 0, bloqueados = 0, totalContactos = 0;
-        for (const a of agents) {
-          if (a.bloqueado) bloqueados++; else activos++;
-          totalContactos += toNum(a.vecesContactado);
-        }
-
+        for (const a of agents) { if (a.bloqueado) bloqueados++; else activos++; totalContactos += toNum(a.vecesContactado); }
         el("admAgtTotal").textContent = String(agents.length);
         el("admAgtActivos").textContent = String(activos);
         el("admAgtBloq").textContent = String(bloqueados);
         el("admAgtContactos").textContent = String(totalContactos);
 
-        const filtered = q
-          ? agents.filter((a) => norm([a.nombre, a.usuario, a.telefono, a.agencia, a.pagoRegistro].join(" ")).includes(q))
-          : agents;
-
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">Sin agentes registrados aún.</td></tr>';
-          return;
-        }
+        const filtered = q ? agents.filter((a) => norm([a.nombre, a.usuario, a.email, a.telefono, a.agencia, a.pagoRegistro, a.txHash].join(" ")).includes(q)) : agents;
+        if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" style="color:var(--muted);">Sin agentes registrados aún.</td></tr>'; return; }
 
         tbody.innerHTML = filtered.map((a) => {
           const capAuto = countsByAgent.get(norm(a.nombre)) || 0;
           const captaciones = Math.max(toNum(a.captaciones), capAuto);
           const fechaTxt = a.fechaInscripcion ? new Date(a.fechaInscripcion).toLocaleDateString("es-VE") : "—";
+          const expTxt = a.expiresAt ? new Date(a.expiresAt).toLocaleDateString("es-VE") : "—";
           const estadoBadge = a.bloqueado
             ? `<span style="color:var(--danger);font-weight:800;">BLOQUEADO</span>`
-            : `<span style="color:var(--live);font-weight:800;">ACTIVO</span>`;
+            : `<span style="color:var(--live);font-weight:800;">${esc(String(a.estadoCuenta || "ACTIVO").toUpperCase())}</span>`;
+          const txShort = a.txHash ? `${String(a.txHash).slice(0, 12)}…` : "Sin hash";
 
           return `
             <tr>
-              <td>
-                <strong>${esc(a.nombre)}</strong>
-                <span class="zone-sub">${esc(a.usuario)}</span>
-                <span class="zone-sub">${esc(a.telefono || "Sin teléfono")}</span>
-              </td>
-              <td>
-                <strong>${esc(a.agencia || "Independiente")}</strong>
-                <span class="zone-sub">Edad: ${esc(a.edad || "—")} · Nac: ${esc(a.fechaNacimiento || "—")}</span>
-              </td>
-              <td>
-                <strong>${esc(fechaTxt)}</strong>
-                <span class="zone-sub">Hace ${esc(tiempoDesde(a.fechaInscripcion))}</span>
-              </td>
+              <td><strong>${esc(a.nombre)}</strong><span class="zone-sub">${esc(a.usuario)}</span><span class="zone-sub">${esc(a.email || a.telefono || "—")}</span></td>
+              <td><strong>${esc(a.agencia || "Independiente")}</strong><span class="zone-sub">Edad: ${esc(a.edad || "—")}</span></td>
+              <td><strong>${esc(fechaTxt)}</strong><span class="zone-sub">Vence: ${esc(expTxt)}</span></td>
               <td class="num"><strong>${captaciones}</strong></td>
               <td class="num"><strong>${toNum(a.vecesContactado)}</strong></td>
-              <td>${esc(a.pagoRegistro || "Pendiente")}</td>
+              <td><strong>${esc(a.pagoRegistro || "Prueba 7d")}</strong><span class="zone-sub" style="font-family:monospace;">${esc(txShort)}</span></td>
               <td>${estadoBadge}</td>
               <td class="num" style="white-space:nowrap;">
+                <button class="btn btn-live" style="padding:5px 8px;font-size:11px;" data-agt-confirm="${esc(a.usuario)}" type="button">Confirmar 30d</button>
                 <button class="btn" style="padding:5px 8px;font-size:11px;" data-agt-toggle="${esc(a.usuario)}" type="button">${a.bloqueado ? "Activar" : "Bloquear"}</button>
                 <button class="btn btn-danger" style="padding:5px 8px;font-size:11px;" data-agt-del="${esc(a.usuario)}" type="button">Borrar</button>
               </td>
@@ -1026,17 +1005,27 @@
       }
 
       function renderRolePanels() {
-        const s = getSession();
-        const tipoSel = el("adminTipoFilter")?.value || "";
+        const s = getSession(), tipoSel = el("adminTipoFilter")?.value || "";
         const baseRows = tipoSel ? allRows.filter((r) => matchTipoExacto(r, tipoSel)) : allRows;
-        const invRows = baseRows.filter((r) => !isRequirementRow(r));
+        const invRows = baseRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
         const reqRows = baseRows.filter((r) => isRequirementRow(r));
         const featRows = invRows.filter((r) => isFeaturedRow(r));
-        const favCount = allRows.filter((r) => !isRequirementRow(r) && isFavoriteRow(r)).length;
+        const favCount = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r) && isFavoriteRow(r)).length;
 
         if (s) {
           el("adminSubtitle").textContent = `Conectado como ${s.nombre || s.usuario} (${s.usuario}) · Rol: ${s.rol}`;
-          el("agenteSubtitle").textContent = `Conectado como ${s.nombre || s.usuario} (${s.usuario}) · Rol: ${s.rol}`;
+          el("agenteSubtitle").textContent = `Conectado como ${s.nombre || s.usuario} (${s.usuario}) · 7 días de prueba gratis`;
+          const ag = loadAgentsDb().find((a) => norm(a.usuario) === norm(s.usuario));
+          const receipts = loadReceiptsMap();
+          const myReceipt = receipts[norm(s.usuario)];
+          if (ag) {
+            el("agtPlanStatus").textContent = String(ag.estadoCuenta || "trial").toUpperCase();
+            el("agtPlanExpiry").textContent = ag.expiresAt ? `Vence: ${new Date(ag.expiresAt).toLocaleDateString("es-VE")}` : "Prueba 7 días";
+          }
+          if (myReceipt) {
+            el("btnShowMyReceipt").classList.remove("is-hidden");
+            renderReceiptCard("agentReceiptCard", "agentReceiptSub", "agentReceiptGrid", myReceipt);
+          }
         }
 
         el("admTotal").textContent = String(baseRows.length);
@@ -1045,43 +1034,30 @@
         el("admFeat").textContent = String(featRows.length);
 
         const zoneCounts = new Map();
-        for (const r of invRows) {
-          const z = normalizeMacroZone(r);
-          zoneCounts.set(z, (zoneCounts.get(z) || 0) + 1);
-        }
+        for (const r of invRows) { const z = normalizeMacroZone(r); zoneCounts.set(z, (zoneCounts.get(z) || 0) + 1); }
         const topZones = Array.from(zoneCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
-        el("adminZonesBody").innerHTML = topZones.length
-          ? topZones.map(([z, n]) => `<tr><td><strong>${esc(z)}</strong></td><td class="num">${n}</td></tr>`).join("")
-          : '<tr><td colspan="2" style="color:var(--muted);">Sin datos</td></tr>';
+        el("adminZonesBody").innerHTML = topZones.length ? topZones.map(([z, n]) => `<tr><td><strong>${esc(z)}</strong></td><td class="num">${n}</td></tr>`).join("") : '<tr><td colspan="2" style="color:var(--muted);">Sin datos</td></tr>';
 
         el("adminTiposBody").innerHTML = TIPO_CATALOG.map((t) => {
           const rowsT = allRows.filter((r) => matchTipoExacto(r, t.key));
-          const invT = rowsT.filter((r) => !isRequirementRow(r));
+          const invT = rowsT.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
           const reqT = rowsT.filter((r) => isRequirementRow(r));
           const featT = invT.filter((r) => isFeaturedRow(r));
-          const activeRow = norm(tipoSel) === norm(t.key) ? ' class="active-zone"' : "";
-          return `<tr${activeRow}><td><strong>${esc(t.label)}</strong></td><td class="num">${rowsT.length}</td><td class="num">${invT.length}</td><td class="num">${reqT.length}</td><td class="num">${featT.length}</td></tr>`;
+          return `<tr${norm(tipoSel) === norm(t.key) ? ' class="active-zone"' : ""}><td><strong>${esc(t.label)}</strong></td><td class="num">${rowsT.length}</td><td class="num">${invT.length}</td><td class="num">${reqT.length}</td><td class="num">${featT.length}</td></tr>`;
         }).join("");
 
-        const allInv = allRows.filter((r) => !isRequirementRow(r));
+        const allInv = allRows.filter((r) => !isRequirementRow(r) && !isNoiseRow(r));
         const allReq = allRows.filter((r) => isRequirementRow(r));
-        const allFeat = allInv.filter((r) => isFeaturedRow(r));
         el("agtInv").textContent = String(allInv.length);
         el("agtReq").textContent = String(allReq.length);
         el("agtFav").textContent = String(favCount);
-        el("agtFeat").textContent = String(allFeat.length);
-
-        el("agenteReqBody").innerHTML = allReq.length
-          ? allReq.slice(0, 10).map((r) => `<tr><td>${esc(cleanTipoLabel(r.Tipo_Inmueble))}</td><td>${esc(resolveCardLocation(r))}</td><td>${esc(r.Operacion || "—")}</td></tr>`).join("")
-          : '<tr><td colspan="3" style="color:var(--muted);">No hay requerimientos cargados</td></tr>';
-
+        el("agenteReqBody").innerHTML = allReq.length ? allReq.slice(0, 10).map((r) => `<tr><td>${esc(cleanTipoLabel(r.Tipo_Inmueble))}</td><td>${esc(resolveCardLocation(r))}</td><td>${esc(r.Operacion || "—")}</td></tr>`).join("") : '<tr><td colspan="3" style="color:var(--muted);">No hay requerimientos cargados</td></tr>';
         renderAdminAgentsTable();
       }
 
       function cardHtml(r, rowIndex, isFeaturedCard = false) {
         const id = String(r.ID || "").trim(), fp = rowFingerprint(r), primaryFavKey = id || fp;
-        const toneCls = toneClassForRow(r);
-        const cat = String(r.Categoria || "INVENTARIO").toUpperCase();
+        const toneCls = toneClassForRow(r), cat = String(r.Categoria || "INVENTARIO").toUpperCase();
         const op = String(r.Operacion || "Venta").trim(), opCls = norm(op).includes("alquiler") ? "alquiler" : "";
         const tipo = cleanTipoLabel(r.Tipo_Inmueble), zona = resolveCardLocation(r);
         const gallery = extractGalleryUrls(r), img = gallery[0] || normalizeImageUrl(r.Imagen_URL), imgFallback = fallbackImageUrl(r.Imagen_URL);
@@ -1089,14 +1065,8 @@
         const waNum = String(r.WhatsApp || CLIENT_WA_NUMBER).replace(/[^0-9]/g, "") || CLIENT_WA_NUMBER;
         const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent(`Hola, me interesa: ${tipo} en ${zona} (${op}, ${priceLabel}).`)}`;
         const isFav = isFavoriteRow(r);
-
-        const mediaInner = img
-          ? `<img src="${esc(img)}" alt="${esc(tipo)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="${esc(imgFallback)}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.replaceWith(Object.assign(document.createElement('div'),{className:'media-empty',textContent:'Sin foto'}));}" />${gallery.length > 1 ? `<span class="photo-count">1/${gallery.length} fotos</span>` : ""}`
-          : `<div class="media-empty">Sin foto</div>`;
-
-        const thumbsHtml = gallery.length > 1
-          ? `<div class="thumb-strip">${gallery.slice(1, 4).map((u, i) => `<img src="${esc(u)}" alt="Miniatura ${i + 2}" loading="lazy" referrerpolicy="no-referrer" />`).join("")}</div>`
-          : "";
+        const mediaInner = img ? `<img src="${esc(img)}" alt="${esc(tipo)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="${esc(imgFallback)}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.replaceWith(Object.assign(document.createElement('div'),{className:'media-empty',textContent:'Sin foto'}));}" />${gallery.length > 1 ? `<span class="photo-count">1/${gallery.length} fotos</span>` : ""}` : `<div class="media-empty">Sin foto</div>`;
+        const thumbsHtml = gallery.length > 1 ? `<div class="thumb-strip">${gallery.slice(1, 4).map((u, i) => `<img src="${esc(u)}" alt="Miniatura ${i + 2}" loading="lazy" referrerpolicy="no-referrer" />`).join("")}</div>` : "";
 
         return `
           <article class="card ${toneCls}" data-open-fp="${esc(fp)}">
@@ -1151,35 +1121,21 @@
       }
 
       function renderCards() {
-        const grid = el("cardsGrid"), total = filteredRows.length;
-        const onlyFavs = Boolean(el("chkFavoritos")?.checked);
+        const grid = el("cardsGrid"), total = filteredRows.length, onlyFavs = Boolean(el("chkFavoritos")?.checked);
         el("counterText").textContent = onlyFeatured ? `Mostrando ${total} destacados` : `Mostrando ${total} registros`;
         if (!total) { grid.innerHTML = '<div class="empty">Sin resultados para los filtros seleccionados.</div>'; return; }
-
         if (onlyFavs) {
           const groups = new Map();
-          filteredRows.forEach((r, idx) => {
-            const label = getFavGroupLabel(r);
-            if (!groups.has(label)) groups.set(label, []);
-            groups.get(label).push({ r, idx });
-          });
-
+          filteredRows.forEach((r, idx) => { const label = getFavGroupLabel(r); if (!groups.has(label)) groups.set(label, []); groups.get(label).push({ r, idx }); });
           const htmlParts = [];
           for (const item of TIPO_CATALOG) {
             const items = groups.get(item.label);
             if (!items || !items.length) continue;
-            htmlParts.push(`
-              <div class="fav-group-header">
-                <div class="fav-group-title">${esc(item.label)}</div>
-                <div class="fav-group-count">${items.length} ${items.length === 1 ? "propiedad" : "propiedades"}</div>
-              </div>
-            `);
+            htmlParts.push(`<div class="fav-group-header"><div class="fav-group-title">${esc(item.label)}</div><div class="fav-group-count">${items.length} ${items.length === 1 ? "propiedad" : "propiedades"}</div></div>`);
             htmlParts.push(items.map(({ r, idx }) => cardHtml(r, idx, false)).join(""));
           }
-          grid.innerHTML = htmlParts.join("");
-          return;
+          grid.innerHTML = htmlParts.join(""); return;
         }
-
         const start = (currentPage - 1) * PAGE_SIZE;
         grid.innerHTML = filteredRows.slice(start, start + PAGE_SIZE).map((r, idx) => cardHtml(r, start + idx, false)).join("");
       }
@@ -1187,37 +1143,24 @@
       function renderPager(totalPages) {
         const box = el("pagination");
         if (!filteredRows.length || Boolean(el("chkFavoritos")?.checked)) { box.innerHTML = ""; return; }
-        box.innerHTML = `
-          <button class="btn" type="button" data-page="1" ${currentPage === 1 ? "disabled" : ""}>«</button>
-          <button class="btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>Anterior</button>
-          <span class="pager-label">Página ${currentPage} de ${totalPages}</span>
-          <button class="btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Siguiente</button>
-          <button class="btn" type="button" data-page="${totalPages}" ${currentPage === totalPages ? "disabled" : ""}>»</button>
-        `;
+        box.innerHTML = `<button class="btn" type="button" data-page="1" ${currentPage === 1 ? "disabled" : ""}>«</button><button class="btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>Anterior</button><span class="pager-label">Página ${currentPage} de ${totalPages}</span><button class="btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Siguiente</button><button class="btn" type="button" data-page="${totalPages}" ${currentPage === totalPages ? "disabled" : ""}>»</button>`;
       }
 
       function percentiles(sorted, p) { if (!sorted.length) return 0; const idx = (sorted.length - 1) * p, lo = Math.floor(idx), hi = Math.ceil(idx); return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo); }
-      function classifyOperacion(r) {
-        const op = norm(r.Operacion), precio = toNum(r.Precio_USD);
-        if (op.includes("alquil") || op.includes("arrend")) return "ALQUILER";
-        if (op.includes("vent")) return "VENTA";
-        return precio > 0 && precio < 15000 ? "ALQUILER" : "VENTA";
-      }
-
+      function classifyOperacion(r) { const op = norm(r.Operacion), precio = toNum(r.Precio_USD); if (op.includes("alquil") || op.includes("arrend")) return "ALQUILER"; if (op.includes("vent")) return "VENTA"; return precio > 0 && precio < 15000 ? "ALQUILER" : "VENTA"; }
       function populateLocations() {
         const select = el("filterUbicacion"), prev = select.value, set = new Set();
-        for (const r of allRows) { if (isRequirementRow(r)) continue; const z = normalizeMacroZone(r); if (z !== "Otras Zonas") set.add(z); }
+        for (const r of allRows) { if (isRequirementRow(r) || isNoiseRow(r)) continue; const z = normalizeMacroZone(r); if (z !== "Otras Zonas") set.add(z); }
         const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
         select.innerHTML = '<option value="">Todas las ubicaciones</option>' + sorted.map((z) => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
         if (prev && sorted.includes(prev)) select.value = prev;
       }
-
       function renderComparativa() {
         const tipoVal = el("filterTipo").value, zoneQ = norm(el("compZoneFilter").value), valid = [], byZone = new Map();
         const tipoText = el("filterTipo").selectedOptions?.[0]?.textContent || "Todos los tipos";
         el("segLabel").textContent = `${activeCompOp === "ALQUILER" ? "Alquiler" : "Venta"} · ${tipoVal ? tipoText : "Todos los tipos"}`;
         for (const r of allRows) {
-          if (isRequirementRow(r) || classifyOperacion(r) !== activeCompOp || (tipoVal && !matchTipoExacto(r, tipoVal))) continue;
+          if (isRequirementRow(r) || isNoiseRow(r) || classifyOperacion(r) !== activeCompOp || (tipoVal && !matchTipoExacto(r, tipoVal))) continue;
           const zona = normalizeMacroZone(r); if (zona === "Otras Zonas") continue;
           const precio = toNum(r.Precio_USD), m2 = toNum(r.Metraje_M2) || toNum(r.Metraje_Terreno_M2);
           if (precio <= 0 || m2 <= 0) continue;
@@ -1225,23 +1168,15 @@
           const key = norm(zona); if (!byZone.has(key)) byZone.set(key, { zone: zona, vals: [] }); byZone.get(key).vals.push(pm2);
         }
         valid.sort((a, b) => a - b);
-        const p25 = percentiles(valid, 0.25), p50 = percentiles(valid, 0.5), p75 = percentiles(valid, 0.75);
-        const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
-        el("kpiP50").textContent = valid.length ? fmtUsd(p50) : "—";
-        el("kpiClose").textContent = valid.length ? fmtUsd(p50 * 0.86) : "—";
-        el("kpiSamples").textContent = `${valid.length} muestras válidas`;
-        el("kpiAvg").textContent = valid.length ? `Prom: ${fmtUsd(avg)}` : "Prom: —";
-        el("bandP25").textContent = valid.length ? fmtUsd(p25) : "—";
-        el("bandP50").textContent = valid.length ? fmtUsd(p50) : "—";
-        el("bandP75").textContent = valid.length ? fmtUsd(p75) : "—";
+        const p25 = percentiles(valid, 0.25), p50 = percentiles(valid, 0.5), p75 = percentiles(valid, 0.75), avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
+        el("kpiP50").textContent = valid.length ? fmtUsd(p50) : "—"; el("kpiClose").textContent = valid.length ? fmtUsd(p50 * 0.86) : "—";
+        el("kpiSamples").textContent = `${valid.length} muestras válidas`; el("kpiAvg").textContent = valid.length ? `Prom: ${fmtUsd(avg)}` : "Prom: —";
+        el("bandP25").textContent = valid.length ? fmtUsd(p25) : "—"; el("bandP50").textContent = valid.length ? fmtUsd(p50) : "—"; el("bandP75").textContent = valid.length ? fmtUsd(p75) : "—";
         let zones = Array.from(byZone.values()).map((g) => { g.vals.sort((a, b) => a - b); const med = percentiles(g.vals, 0.5); return { zone: g.zone, count: g.vals.length, median: med, close: med * 0.86 }; });
         if (zoneQ) zones = zones.filter((z) => norm(z.zone).includes(zoneQ));
         zones.sort((a, b) => b.count - a.count);
         const top = zones.slice(0, 12), maxClose = Math.max(...top.map((z) => z.close), 1);
-        el("compTableBody").innerHTML = top.length ? top.map((z) => {
-          const pct = Math.max(6, Math.round((z.close / maxClose) * 100)), isAct = norm(selectedCompZone) === norm(z.zone);
-          return `<tr data-comp-zone="${esc(z.zone)}" class="${isAct ? "active-zone" : ""}" style="cursor:pointer;"><td><strong>${esc(z.zone)}</strong><span class="zone-sub">Med: ${esc(fmtUsd(z.median))}/m²</span><span class="mini-bar"><i style="width:${pct}%"></i></span></td><td class="num">${z.count}</td><td class="num"><strong>${esc(fmtUsd(z.close))}</strong></td></tr>`;
-        }).join("") : '<tr><td colspan="3" style="color:var(--muted);">Sin datos suficientes</td></tr>';
+        el("compTableBody").innerHTML = top.length ? top.map((z) => `<tr data-comp-zone="${esc(z.zone)}" class="${norm(selectedCompZone) === norm(z.zone) ? "active-zone" : ""}" style="cursor:pointer;"><td><strong>${esc(z.zone)}</strong><span class="zone-sub">Med: ${esc(fmtUsd(z.median))}/m²</span><span class="mini-bar"><i style="width:${Math.max(6, Math.round((z.close / maxClose) * 100))}%"></i></span></td><td class="num">${z.count}</td><td class="num"><strong>${esc(fmtUsd(z.close))}</strong></td></tr>`).join("") : '<tr><td colspan="3" style="color:var(--muted);">Sin datos suficientes</td></tr>';
       }
 
       function fetchWithTimeout(url, opts, timeoutMs = 15000) {
@@ -1253,105 +1188,54 @@
       async function loadInventory(opts = {}) {
         const forceRefresh = Boolean(opts.force);
         if (isLoadingInventory) return;
-
+        if (forceRefresh) clearInventoryCache_();
         const cached = readInventoryCache_();
         if (cached && !allRows.length) {
-          allRows = cached.items;
-          populateLocations();
-          applyFilters(true);
-          renderComparativa();
-          renderRolePanels();
-          const fresh = Date.now() - Number(cached.savedAt || 0) < INV_CACHE_TTL_MS;
-          if (fresh && !forceRefresh) {
-            el("counterText").textContent = `Mostrando ${filteredRows.length} registros (en caché)`;
-            return;
-          }
+          allRows = cached.items; populateLocations(); applyFilters(true); renderComparativa(); renderRolePanels();
+          el("counterText").textContent = `Mostrando ${filteredRows.length} registros (sincronizando…)`;
         }
-
         isLoadingInventory = true;
-        const btnRefresh = el("btnRefresh");
-        const btnAdminRefresh = el("btnAdminRefresh");
-        if (btnRefresh) btnRefresh.disabled = true;
-        if (btnAdminRefresh) btnAdminRefresh.disabled = true;
-
-        const baseUrl = getApiUrl();
-        const sep = baseUrl.includes("?") ? "&" : "?";
-        const pageSize = 1000;
-        const seen = new Set();
-        const merged = [];
+        const btnRefresh = el("btnRefresh"), btnAdminRefresh = el("btnAdminRefresh");
+        if (btnRefresh) btnRefresh.disabled = true; if (btnAdminRefresh) btnAdminRefresh.disabled = true;
+        const baseUrl = getApiUrl(), sep = baseUrl.includes("?") ? "&" : "?", pageSize = 500, seen = new Set(), merged = [];
         let prevSig = "";
-
-        if (!allRows.length) {
-          el("counterText").textContent = "Cargando registros…";
-        }
-
+        if (!allRows.length) el("counterText").textContent = "Cargando registros…";
         try {
-          let offset = 0;
-          let page = 1;
-
-          while (page <= 15) {
-            const cacheFlag = forceRefresh && page === 1 ? "&nocache=1&force=1" : "";
-            const url = `${baseUrl}${sep}offset=${offset}&page=${page}&limit=${pageSize}${cacheFlag}`;
-            const res = await fetchWithTimeout(url, { cache: "no-store" }, 15000);
+          let offset = 0, page = 1;
+          while (page <= 10) {
+            const res = await fetchWithTimeout(`${baseUrl}${sep}offset=${offset}&limit=${pageSize}&nocache=1&_t=${Date.now()}`, { cache: "no-store" }, 15000);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
+            if (data && data.ok === false) throw new Error(data.error || data.message || "Error del backend");
             const items = Array.isArray(data) ? data : (data.items || data.rows || data.data || []);
             if (!items.length) break;
-
             const sig = `${items.length}:${rowFingerprint(items[0])}:${rowFingerprint(items[items.length - 1])}`;
-            if (sig === prevSig) break;
-            prevSig = sig;
-
+            if (sig === prevSig) break; prevSig = sig;
             let added = 0;
-            for (const it of items) {
-              const key = rowFingerprint(it);
-              if (!seen.has(key)) {
-                seen.add(key);
-                merged.push(it);
-                added++;
-              }
-            }
-
+            for (const it of items) { const key = rowFingerprint(it); if (!seen.has(key)) { seen.add(key); merged.push(it); added++; } }
             el("counterText").textContent = `Actualizando registros… (${merged.length})`;
             if (items.length < pageSize || added === 0) break;
-
-            offset += items.length;
-            page += 1;
+            offset += items.length; page += 1;
           }
-
-          if (merged.length) {
-            allRows = merged;
-            writeInventoryCache_(merged);
-            populateLocations();
-            applyFilters(true);
-            renderComparativa();
-            renderRolePanels();
-          }
+          if (merged.length) { allRows = merged; writeInventoryCache_(merged); populateLocations(); applyFilters(true); renderComparativa(); renderRolePanels(); }
+          else if (!allRows.length) { el("counterText").textContent = "Sin registros disponibles"; el("cardsGrid").innerHTML = '<div class="empty">No se encontraron registros en el inventario.</div>'; }
         } catch (err) {
-          if (!allRows.length) {
-            el("counterText").textContent = "Error cargando inventario";
-            el("cardsGrid").innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
-          } else {
-            el("counterText").textContent = `Mostrando ${allRows.length} registros (sin conexión nueva)`;
-          }
+          if (!allRows.length) { el("counterText").textContent = "Error cargando inventario"; el("cardsGrid").innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`; }
         } finally {
           isLoadingInventory = false;
-          if (btnRefresh) btnRefresh.disabled = false;
-          if (btnAdminRefresh) btnAdminRefresh.disabled = false;
+          if (btnRefresh) btnRefresh.disabled = false; if (btnAdminRefresh) btnAdminRefresh.disabled = false;
         }
       }
 
-      function bindCheckboxes() {
-        const chkInv = el("chkInventario"), chkFav = el("chkFavoritos");
-        if (chkInv) chkInv.onchange = () => { if (chkInv.checked && chkFav?.checked) chkFav.checked = false; applyFilters(true); };
-        if (chkFav) chkFav.onchange = () => { if (chkFav.checked && chkInv) chkInv.checked = false; if (!chkFav.checked && chkInv && !chkInv.checked) chkInv.checked = true; applyFilters(true); };
-      }
+      const chkInv = el("chkInventario"), chkFav = el("chkFavoritos");
+      if (chkInv) chkInv.addEventListener("change", () => { if (chkInv.checked && chkFav?.checked) chkFav.checked = false; applyFilters(true); });
+      if (chkFav) chkFav.addEventListener("change", () => { if (chkFav.checked && chkInv) chkInv.checked = false; if (!chkFav.checked && chkInv && !chkInv.checked) chkInv.checked = true; applyFilters(true); });
 
       function setAuthMode(register) {
         isRegisterMode = Boolean(register);
         el("authTitle").textContent = isRegisterMode ? "Registrarse" : "Iniciar sesión";
         el("registerFields").style.display = isRegisterMode ? "block" : "none";
-        el("btnSubmitAuth").textContent = isRegisterMode ? "Crear cuenta" : "Entrar";
+        el("btnSubmitAuth").textContent = isRegisterMode ? "Crear cuenta (7d gratis)" : "Entrar";
         el("switchText").textContent = isRegisterMode ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?";
         el("btnToggleAuthMode").textContent = isRegisterMode ? "Iniciar sesión" : "Registrarse";
         el("authMsg").textContent = "";
@@ -1361,13 +1245,7 @@
       el("btnOpenRegister").addEventListener("click", () => { setAuthMode(true); el("authModal").classList.add("open"); });
       el("btnCloseAuth").addEventListener("click", () => el("authModal").classList.remove("open"));
       el("btnToggleAuthMode").addEventListener("click", () => setAuthMode(!isRegisterMode));
-
-      el("btnLogout").addEventListener("click", () => {
-        sessionStorage.removeItem(STORAGE_SESSION_KEY);
-        localStorage.removeItem(STORAGE_SESSION_KEY);
-        syncSessionUi();
-        setView("cliente", true);
-      });
+      el("btnLogout").addEventListener("click", () => { sessionStorage.removeItem(STORAGE_SESSION_KEY); localStorage.removeItem(STORAGE_SESSION_KEY); syncSessionUi(); setView("cliente", true); });
 
       document.querySelectorAll(".nav-tab").forEach((btn) => btn.addEventListener("click", () => setView(btn.getAttribute("data-view"), true)));
       el("adminTipoFilter")?.addEventListener("change", renderRolePanels);
@@ -1375,153 +1253,133 @@
       el("btnAdminGoCliente").addEventListener("click", () => setView("cliente", true));
       el("btnAgenteGoCliente").addEventListener("click", () => setView("cliente", true));
       el("adminAgentSearch")?.addEventListener("input", renderAdminAgentsTable);
+      el("btnHideAdminReceipt")?.addEventListener("click", () => el("adminReceiptCard").classList.add("is-hidden"));
+      el("btnShowMyReceipt")?.addEventListener("click", () => el("agentReceiptCard").classList.remove("is-hidden"));
+      el("payAmount")?.addEventListener("input", () => { el("payAmount").dataset.userEdited = "1"; });
 
-      window.addEventListener("hashchange", () => {
-        const h = norm(window.location.hash.replace(/^#/, ""));
-        setView(h === "admin" || h === "agente" ? h : "cliente", false);
+      el("btnCopyWallet")?.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(bep20Wallet); el("payMsg").textContent = "Dirección BEP-20 copiada."; }
+        catch (_) { el("payMsg").textContent = bep20Wallet; }
       });
+
+      el("bep20PaymentForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const s = getSession();
+        const usuario = s?.usuario || el("authUser").value.trim().toLowerCase();
+        const email = el("payEmail").value.trim();
+        const txHash = el("payTxHash").value.trim();
+        const amountUsdt = Number(el("payAmount").value || bep20Amount);
+        const msg = el("payMsg");
+        msg.classList.remove("msg-err");
+        if (!usuario || !txHash) { msg.textContent = "Inicia sesión o ingresa tu usuario y TxHash."; msg.classList.add("msg-err"); return; }
+        msg.textContent = "Enviando comprobante BEP-20…";
+        try {
+          const res = await fetchWithTimeout(getApiUrl(), {
+            method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "submit_pago_bep20", usuario, email, txHash, amountUsdt })
+          }, 12000);
+          const data = await res.json();
+          if (!data?.ok) { msg.textContent = data?.error || "No se pudo registrar el pago."; msg.classList.add("msg-err"); return; }
+          upsertAgent({ usuario, email, txHash, estadoCuenta: "pending_verification", pagoRegistro: `Por verificar (${amountUsdt} ${bep20Asset})` });
+          renderRolePanels();
+          msg.textContent = data.message || "Comprobante enviado. Pendiente de verificación.";
+        } catch (err) {
+          msg.textContent = `Error: ${err?.message || err}`; msg.classList.add("msg-err");
+        }
+      });
+
+      window.addEventListener("hashchange", () => { const h = norm(window.location.hash.replace(/^#/, "")); setView(h === "admin" || h === "agente" ? h : "cliente", false); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") { el("authModal").classList.remove("open"); el("detailModal").classList.remove("open"); } });
+      ["authModal", "detailModal"].forEach((id) => el(id).addEventListener("click", (e) => { if (e.target === el(id)) el(id).classList.remove("open"); }));
 
       el("authForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const submitBtn = el("btnSubmitAuth"), msgBox = el("authMsg");
         const usuario = el("authUser").value.trim().toLowerCase(), password = el("authPass").value;
-
         msgBox.classList.remove("msg-err");
         if (!usuario || !password) { msgBox.textContent = "Completa usuario y contraseña."; msgBox.classList.add("msg-err"); return; }
         if (isRegisterMode && password.length < 6) { msgBox.textContent = "La contraseña debe tener al menos 6 caracteres."; msgBox.classList.add("msg-err"); return; }
-
         const localAgent = loadAgentsDb().find((a) => norm(a.usuario) === usuario);
-        if (!isRegisterMode && localAgent && localAgent.bloqueado) {
-          msgBox.textContent = "Tu acceso ha sido bloqueado por el administrador.";
-          msgBox.classList.add("msg-err");
-          return;
-        }
-
-        submitBtn.disabled = true;
-        msgBox.textContent = isRegisterMode ? "Creando cuenta…" : "Verificando acceso…";
-
+        if (!isRegisterMode && localAgent && localAgent.bloqueado) { msgBox.textContent = "Tu acceso ha sido bloqueado por el administrador."; msgBox.classList.add("msg-err"); return; }
+        submitBtn.disabled = true; msgBox.textContent = isRegisterMode ? "Creando cuenta…" : "Verificando acceso…";
         try {
+          const emailReg = el("regEmail").value.trim() || (usuario.includes("@") ? usuario : "");
           const payload = isRegisterMode
-            ? {
-                action: "register_agente",
-                usuario,
-                nombre: el("regNombre").value.trim(),
-                telefono: el("regTelefono").value.trim(),
-                agencia: el("regAgencia").value.trim() || "Independiente",
-                edad: el("regEdad").value.trim(),
-                fechaNacimiento: el("regFechaNac").value,
-                pagoRegistro: el("regPago").value.trim() || "Pendiente",
-                password
-              }
+            ? { action: "register_agente", usuario, email: emailReg, nombre: el("regNombre").value.trim(), telefono: el("regTelefono").value.trim(), agencia: el("regAgencia").value.trim() || "Independiente", edad: el("regEdad").value.trim(), fechaNacimiento: el("regFechaNac").value, pagoRegistro: el("regPago").value.trim() || "Prueba 7 días", password }
             : { action: "login_agente_v2", usuario, password };
-
-          const res = await fetchWithTimeout(getApiUrl(), {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          }, 12000);
-
-          const rawText = await res.text();
-          let data = null;
-          try { data = JSON.parse(rawText); } catch (_) { data = null; }
-
+          const res = await fetchWithTimeout(getApiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }, 12000);
+          const data = await res.json();
           if (!res.ok || !data || !data.ok) {
             msgBox.textContent = data?.error || data?.message || `Respuesta inválida (${res.status}).`;
             msgBox.classList.add("msg-err");
+            if (data?.expired) {
+              const expSession = { token: "", usuario, nombre: usuario, rol: "asesor", email: usuario.includes("@") ? usuario : "", expiresAt: Date.now() + 3600000 };
+              sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(expSession));
+              localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(expSession));
+              el("authModal").classList.remove("open");
+              syncSessionUi(); setView("agente", true);
+            }
             return;
           }
-
           if (isRegisterMode) {
-            upsertAgent({
-              usuario,
-              nombre: el("regNombre").value.trim() || usuario,
-              telefono: el("regTelefono").value.trim(),
-              agencia: el("regAgencia").value.trim() || "Independiente",
-              edad: el("regEdad").value.trim(),
-              fechaNacimiento: el("regFechaNac").value,
-              fechaInscripcion: new Date().toISOString(),
-              pagoRegistro: el("regPago").value.trim() || "Pendiente",
-              captaciones: 0,
-              vecesContactado: 0,
-              bloqueado: false
-            });
+            upsertAgent({ usuario, email: emailReg, nombre: el("regNombre").value.trim() || usuario, telefono: el("regTelefono").value.trim(), agencia: el("regAgencia").value.trim() || "Independiente", edad: el("regEdad").value.trim(), fechaNacimiento: el("regFechaNac").value, fechaInscripcion: new Date().toISOString(), expiresAt: data.trialExpiresAt || "", estadoCuenta: data.estadoCuenta || "trial", pagoRegistro: el("regPago").value.trim() || "Prueba 7 días", captaciones: 0, vecesContactado: 0, bloqueado: false });
           } else if (!localAgent) {
-            upsertAgent({
-              usuario,
-              nombre: data.session?.nombre || usuario,
-              fechaInscripcion: new Date().toISOString(),
-              pagoRegistro: "Registrado en backend",
-              bloqueado: false
-            });
+            upsertAgent({ usuario, fechaInscripcion: new Date().toISOString(), pagoRegistro: "Registrado en backend", bloqueado: false });
           }
-
-          const session = {
-            token: data.session?.token || "ok",
-            usuario: data.session?.usuario || usuario,
-            nombre: data.session?.nombre || usuario,
-            rol: data.session?.rol || "asesor",
-            expiresAt: Date.now() + 8 * 60 * 60 * 1000
-          };
-          sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
-          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
-          el("authModal").classList.remove("open");
-          redirectByRole(session.rol);
+          const session = { token: data.session?.token || "ok", usuario: data.session?.usuario || usuario, nombre: data.session?.nombre || usuario, email: emailReg || (usuario.includes("@") ? usuario : ""), rol: data.session?.rol || "asesor", expiresAt: Date.now() + 8 * 60 * 60 * 1000 };
+          sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session)); localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session));
+          el("authModal").classList.remove("open"); redirectByRole(session.rol);
         } catch (err) {
-          msgBox.textContent = `Error de conexión: ${err?.message || err}`;
-          msgBox.classList.add("msg-err");
-        } finally {
-          submitBtn.disabled = false;
-        }
+          msgBox.textContent = `Error de conexión: ${err?.message || err}`; msgBox.classList.add("msg-err");
+        } finally { submitBtn.disabled = false; }
       });
 
-      el("btnFeaturedFilter").addEventListener("click", () => {
-        onlyFeatured = !onlyFeatured;
-        el("btnFeaturedFilter").classList.toggle("is-active", onlyFeatured);
-        el("btnFeaturedFilter").setAttribute("aria-pressed", String(onlyFeatured));
-        applyFilters(true);
-      });
-
-      ["filterTipo", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) =>
-        el(id).addEventListener("change", () => { if (id === "filterUbicacion") selectedCompZone = ""; applyFilters(true); renderComparativa(); })
-      );
+      el("btnFeaturedFilter").addEventListener("click", () => { onlyFeatured = !onlyFeatured; el("btnFeaturedFilter").classList.toggle("is-active", onlyFeatured); el("btnFeaturedFilter").setAttribute("aria-pressed", String(onlyFeatured)); applyFilters(true); });
+      ["filterTipo", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2"].forEach((id) => el(id).addEventListener("change", () => { if (id === "filterUbicacion") selectedCompZone = ""; applyFilters(true); renderComparativa(); }));
       el("filterSearch").addEventListener("input", () => applyFilters(true));
       el("compZoneFilter").addEventListener("input", renderComparativa);
       el("btnRefresh").addEventListener("click", () => loadInventory({ force: true }));
-      el("btnClear").addEventListener("click", () => {
-        ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = ""));
-        el("chkInventario").checked = true; el("chkFavoritos").checked = false;
-        selectedCompZone = ""; onlyFeatured = false; el("btnFeaturedFilter").classList.remove("is-active");
-        applyFilters(true); renderComparativa();
-      });
+      el("btnClear").addEventListener("click", () => { ["filterTipo", "filterSearch", "filterOp", "filterUbicacion", "filterMinUsd", "filterMaxUsd", "filterMinM2", "filterMaxM2", "compZoneFilter"].forEach((id) => (el(id).value = "")); el("chkInventario").checked = true; el("chkFavoritos").checked = false; selectedCompZone = ""; onlyFeatured = false; el("btnFeaturedFilter").classList.remove("is-active"); applyFilters(true); renderComparativa(); });
       el("btnFeaturedPrev").addEventListener("click", () => el("featuredTrack").scrollBy({ left: -920, behavior: "smooth" }));
       el("btnFeaturedNext").addEventListener("click", () => el("featuredTrack").scrollBy({ left: 920, behavior: "smooth" }));
       el("btnCloseDetail").addEventListener("click", () => el("detailModal").classList.remove("open"));
-      function syncThemeIcon() {
-        const isLight = document.documentElement.getAttribute("data-theme") === "light";
-        el("btnTheme").textContent = isLight ? "☀" : "☾";
-      }
-      el("btnTheme").addEventListener("click", () => {
-        const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
-        localStorage.setItem(STORAGE_THEME_KEY, next);
-        document.documentElement.setAttribute("data-theme", next);
-        syncThemeIcon();
-      });
+      function syncThemeIcon() { el("btnTheme").textContent = document.documentElement.getAttribute("data-theme") === "light" ? "☀" : "☾"; }
+      el("btnTheme").addEventListener("click", () => { const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"; localStorage.setItem(STORAGE_THEME_KEY, next); document.documentElement.setAttribute("data-theme", next); syncThemeIcon(); });
 
-      document.body.addEventListener("click", (e) => {
+      document.body.addEventListener("click", async (e) => {
+        const agtConfirm = e.target.closest?.("[data-agt-confirm]");
+        if (agtConfirm) {
+          const u = norm(agtConfirm.getAttribute("data-agt-confirm"));
+          const agent = loadAgentsDb().find((a) => norm(a.usuario) === u);
+          agtConfirm.disabled = true;
+          try {
+            const res = await fetchWithTimeout(getApiUrl(), {
+              method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "confirmar_pago_agente", usuario: u, email: agent?.email || "", txHash: agent?.txHash || "", amountUsdt: bep20Amount })
+            }, 12000);
+            const data = await res.json();
+            if (data?.ok && data.receipt) {
+              saveReceipt(u, data.receipt);
+              upsertAgent({ usuario: u, estadoCuenta: "active", pagoRegistro: `Pagado (${data.receipt.amountUsdt} ${bep20Asset})`, reciboId: data.receipt.receiptId, bloqueado: false });
+              renderReceiptCard("adminReceiptCard", "adminReceiptSub", "adminReceiptGrid", data.receipt);
+              renderAdminAgentsTable();
+              alert(`Pago confirmado. Folio: ${data.receipt.receiptId} · Correo enviado: ${data.emailSent ? "Sí" : "Revisar"}`);
+            } else {
+              alert(data?.error || "No se pudo confirmar el pago.");
+            }
+          } catch (err) {
+            alert(`Error confirmando pago: ${err?.message || err}`);
+          } finally { agtConfirm.disabled = false; }
+          return;
+        }
+
         const agtToggle = e.target.closest?.("[data-agt-toggle]");
         if (agtToggle) {
           const u = norm(agtToggle.getAttribute("data-agt-toggle"));
-          const list = loadAgentsDb();
-          const item = list.find((a) => norm(a.usuario) === u);
+          const list = loadAgentsDb(), item = list.find((a) => norm(a.usuario) === u);
           if (item) {
-            item.bloqueado = !item.bloqueado;
-            saveAgentsDb(list);
-            renderAdminAgentsTable();
-            fetchWithTimeout(getApiUrl(), {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "set_agente_bloqueado", usuario: u, bloqueado: item.bloqueado })
-            }, 6000).catch(() => {});
+            item.bloqueado = !item.bloqueado; saveAgentsDb(list); renderAdminAgentsTable();
+            fetchWithTimeout(getApiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "set_agente_bloqueado", usuario: u, bloqueado: item.bloqueado }) }, 6000).catch(() => {});
           }
           return;
         }
@@ -1530,13 +1388,8 @@
         if (agtDel) {
           const u = norm(agtDel.getAttribute("data-agt-del"));
           if (confirm(`¿Eliminar definitivamente el acceso de ${u}?`)) {
-            saveAgentsDb(loadAgentsDb().filter((a) => norm(a.usuario) !== u));
-            renderAdminAgentsTable();
-            fetchWithTimeout(getApiUrl(), {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "delete_agente", usuario: u })
-            }, 6000).catch(() => {});
+            saveAgentsDb(loadAgentsDb().filter((a) => norm(a.usuario) !== u)); renderAdminAgentsTable();
+            fetchWithTimeout(getApiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete_agente", usuario: u }) }, 6000).catch(() => {});
           }
           return;
         }
@@ -1545,13 +1398,7 @@
         if (waBtn) {
           const corredor = waBtn.getAttribute("data-wa-agent") || "";
           incrementAgentContact(corredor);
-          if (corredor) {
-            fetchWithTimeout(getApiUrl(), {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "increment_contacto", corredor })
-            }, 6000).catch(() => {});
-          }
+          if (corredor) fetchWithTimeout(getApiUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "increment_contacto", corredor }) }, 6000).catch(() => {});
           return;
         }
 
@@ -1564,9 +1411,7 @@
           const alreadyFav = row ? isFavoriteRow(row) : keys.some((k) => favoritos.has(k));
           if (alreadyFav) keys.forEach((k) => favoritos.delete(k)); else if (keys.length) favoritos.add(keys[0]);
           localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(Array.from(favoritos)));
-          applyFilters(false);
-          renderRolePanels();
-          return;
+          applyFilters(false); renderRolePanels(); return;
         }
 
         const openCard = e.target.closest?.("article.card[data-open-fp]");
@@ -1574,35 +1419,22 @@
           const r = allRows.find((row) => rowFingerprint(row) === openCard.getAttribute("data-open-fp"));
           if (!r) return;
           const gallery = extractGalleryUrls(r), tipo = cleanTipoLabel(r.Tipo_Inmueble), zona = resolveCardLocation(r);
-          el("detailContent").innerHTML = `
-            <div class="modal-top"><h3>${esc(tipo)} · ${esc(zona)}</h3></div>
-            ${gallery.length ? `<div class="gallery-strip">${gallery.map((u, i) => `<img src="${esc(u)}" alt="Foto ${i + 1}" referrerpolicy="no-referrer" />`).join("")}</div>` : ""}
-            <div class="detail-meta">
-              <div class="detail-box"><small>Precio</small><strong>${esc(fmtUsd(r.Precio_USD))}</strong></div>
-              <div class="detail-box"><small>Metraje</small><strong>${r.Metraje_M2 ? `${esc(r.Metraje_M2)} m²` : "—"}</strong></div>
-              <div class="detail-box"><small>Asesor</small><strong>${esc(r.Corredor || "SELLit")}</strong></div>
-            </div>
-            <p style="font-size:13.5px;line-height:1.55;color:var(--ink-2);white-space:pre-line;">${esc(r.Descripcion || "Sin descripción")}</p>
-          `;
-          el("detailModal").classList.add("open");
-          return;
+          el("detailContent").innerHTML = `<div class="modal-top"><h3>${esc(tipo)} · ${esc(zona)}</h3></div>${gallery.length ? `<div class="gallery-strip">${gallery.map((u, i) => `<img src="${esc(u)}" alt="Foto ${i + 1}" referrerpolicy="no-referrer" />`).join("")}</div>` : ""}<div class="detail-meta"><div class="detail-box"><small>Precio</small><strong>${esc(fmtUsd(r.Precio_USD))}</strong></div><div class="detail-box"><small>Metraje</small><strong>${r.Metraje_M2 ? `${esc(r.Metraje_M2)} m²` : "—"}</strong></div><div class="detail-box"><small>Asesor</small><strong>${esc(r.Corredor || "SELLit")}</strong></div></div><p style="font-size:13.5px;line-height:1.55;color:var(--ink-2);white-space:pre-line;">${esc(r.Descripcion || "Sin descripción")}</p>`;
+          el("detailModal").classList.add("open"); return;
         }
 
         const pgBtn = e.target.closest?.("[data-page]");
-        if (pgBtn && !pgBtn.disabled) {
-          const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-          currentPage = Math.min(totalPages, Math.max(1, Number(pgBtn.getAttribute("data-page")) || 1));
-          renderCards(); renderPager(totalPages); window.scrollTo({ top: 0, behavior: "smooth" }); return;
-        }
+        if (pgBtn && !pgBtn.disabled) { const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE)); currentPage = Math.min(totalPages, Math.max(1, Number(pgBtn.getAttribute("data-page")) || 1)); renderCards(); renderPager(totalPages); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         const compOp = e.target.closest?.("[data-comp-op]")?.getAttribute("data-comp-op");
         if (compOp) { activeCompOp = compOp; document.querySelectorAll(".op-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-comp-op") === activeCompOp)); renderComparativa(); return; }
         const zoneRow = e.target.closest?.("tr[data-comp-zone]");
         if (zoneRow) { const z = zoneRow.getAttribute("data-comp-zone") || ""; selectedCompZone = norm(selectedCompZone) === norm(z) ? "" : z; el("filterUbicacion").value = ""; applyFilters(true); renderComparativa(); }
       });
 
+      if (BEP20_QR_IMAGE_URL && el("bep20QrImg")) el("bep20QrImg").src = BEP20_QR_IMAGE_URL;
       document.documentElement.setAttribute("data-theme", localStorage.getItem(STORAGE_THEME_KEY) || "dark");
-      syncThemeIcon();
-      syncSessionUi();
+      syncThemeIcon(); syncSessionUi();
+      syncPaymentConfigFromBackend();
       const initialHash = norm(window.location.hash.replace(/^#/, ""));
       setView(initialHash === "admin" || initialHash === "agente" ? initialHash : "cliente", false);
       loadInventory();
